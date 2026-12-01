@@ -37,17 +37,17 @@ body.fs .hsb{display:block}
 #rooms::-webkit-scrollbar{display:none}
 #rooms a{flex:0 0 auto;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:500;font-size:14px;white-space:nowrap;color:var(--mute);background:var(--field);transition:background .15s,color .15s}
 #rooms a.on{background:var(--ink);color:var(--paper)}
-#rooms a small{font-size:12px;font-weight:400;opacity:.7;margin-left:8px}
-#rooms a small:empty{display:none}
-#right{grid-area:cd;background:var(--card);padding:26px 20px 72px;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px 18px;align-content:start;transition:background .4s}
+#rooms .br{flex-basis:100%;height:0}#rooms a.lp{font-weight:600}#rooms a.rm{font-size:13px;padding:6px 13px}
+@media (max-width:999px){#rooms .br{display:none}}
+#right{grid-area:cd;background:var(--card);padding:26px 20px 72px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px 18px;align-content:start;transition:background .4s}
 .hd{grid-column:1;min-width:0}
 #ren{font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
 #rname{font-size:30px;line-height:1.08;font-weight:600;margin:0;letter-spacing:-.022em;text-wrap:balance}
 .dims{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-#imgs{grid-column:2;display:grid;gap:8px;align-content:start}
-#imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:10px;cursor:zoom-in}
-#imgs.big{grid-column:1/-1;grid-row:2}
-#imgs.big img{aspect-ratio:auto;cursor:zoom-out}
+#imgs{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:6px}#imgs::-webkit-scrollbar{display:none}
+#imgs img{flex:0 0 auto;height:112px;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:10px;cursor:zoom-in}
+#imgs.big{flex-direction:column;overflow:visible}
+#imgs.big img{height:auto;width:100%;aspect-ratio:auto;cursor:zoom-out}
 .body{grid-column:1/-1;display:grid;gap:22px;margin-top:14px;max-width:640px}
 .fld>label{display:block;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:inherit;border:0;border-radius:10px;padding:11px 13px;background:var(--field)}
@@ -80,12 +80,9 @@ label.ck input{accent-color:var(--ink);width:16px;height:16px}
 input[type=range]{width:100%;accent-color:var(--ink)}
 body.fs #stage{position:fixed;inset:0;height:auto;z-index:15}body.fs #bImm,body.fs #lvw,body.fs #bFurn,body.fs #bWD,body.fs #bIn,body.fs .wm,body.fs #rooms,body.fs #right,body.fs #bSun{display:none}body.fs #top{opacity:.55}
 #hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;padding:9px 16px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:13px;font-weight:500;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap}
-body.imm #hint{opacity:.9;animation:hintOut 1s 4.5s forwards}@keyframes hintOut{to{opacity:0}}
-body.imm{overflow:hidden}
-body.imm #stage{height:100vh;height:100dvh}
-body.imm #rooms{max-height:0;padding-top:0;padding-bottom:0;opacity:0;overflow:hidden;border-width:0;pointer-events:none}
-body.imm #right{display:none}
-@media (min-width:1000px){body.imm #app{grid-template-columns:1fr 0px}body.imm #stage{height:auto}body.imm #right{display:block;opacity:0;padding-left:0;padding-right:0;border-left-width:0;pointer-events:none;overflow:hidden}#right{transition:opacity .35s,background .4s}}
+@keyframes hintOut{to{opacity:0}}
+@media (max-width:999px){#bImm,#hint{display:none}}
+@media (min-width:1000px){body.imm #hint{opacity:.9;animation:hintOut 1s 4.5s forwards}body.imm{overflow:hidden}body.imm #rooms{max-height:0;padding-top:0;padding-bottom:0;opacity:0;overflow:hidden;border-width:0;pointer-events:none}body.imm #app{grid-template-columns:1fr 0px}body.imm #stage{height:auto}body.imm #right{display:block;opacity:0;padding-left:0;padding-right:0;border-left-width:0;pointer-events:none;overflow:hidden}#right{transition:opacity .35s,background .4s}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (min-width:1000px){
  #app{grid-template-columns:1fr 440px;grid-template-areas:"st cd" "ch cd";grid-template-rows:1fr auto;height:100%;transition:grid-template-columns .55s cubic-bezier(.2,.8,.2,1)}
@@ -97,6 +94,7 @@ body.imm #right{display:none}
 </style>
 </head>
 <body class="imm">
+<script>if(!matchMedia("(min-width:1000px)").matches)document.body.classList.remove("imm")</script>
 <div id="app">
  <div id="stage">
   <canvas id="c"></canvas>
@@ -121,7 +119,6 @@ body.imm #right{display:none}
   <div class="hd"><div id="ren" hidden></div><div id="rname"></div><div class="dims" id="dims" hidden></div></div>
   <div id="imgs"></div>
   <div class="body">
-   <div class="fld"><label for="owner">Whose room</label><input type="text" id="owner" placeholder="Name"></div>
    <div class="fld"><label>Materials</label><div id="mats"></div><button id="addMat" title="Add a material" aria-label="Add a material">+</button></div>
    <div class="fld"><label for="note">Notes</label><textarea id="note" placeholder="Add a note"></textarea></div>
    <div hidden><div id="pinlist"></div></div>
@@ -4202,12 +4199,12 @@ function syncLayers(){document.querySelectorAll('#layers input').forEach(i=>i.ch
 function bindCut(id,key,max,fmt){$(id).oninput=e=>{cut[key]=+e.target.value;$(id+'v').textContent=cut[key]>=max?'Off':fmt(cut[key]);roomClip=null;applyVis()}}
 bindCut('cutH','h',36,v=>(v+Z0).toFixed(1)+"'");bindCut('cutS','s',68,v=>v.toFixed(1));bindCut('cutE','e',51,v=>v.toFixed(1));
 $('cutR').onclick=()=>{cut={h:36,s:68,e:51};['cutH','cutS','cutE'].forEach((id,i)=>{$(id).value=[36,68,51][i];$(id+'v').textContent='Off'});roomClip=null;applyVis()};
-{let h='<a data-id="_house"><span>Whole house</span></a>';[1,2,0].forEach(l=>{ROOMS.filter(r=>r.level===l).forEach(r=>{h+='<a data-id="'+r.id+'"><span>'+r.name+'</span><small></small></a>'})});$('rooms').innerHTML=h;
- $('rooms').querySelectorAll('a').forEach(a=>a.onclick=()=>{const r=RB[a.dataset.id];select(r);goRoom(r);$('left').classList.remove('open')})}
+{let h='<a data-id="_house" class="lp"><span>Whole house</span></a>';[['0','L1','Garage level'],['1','L2','Living level'],['2','L3','Upper level']].forEach(l=>{h+='<a data-lv="'+l[0]+'" class="lp" title="'+l[2]+'"><span>'+l[1]+'</span></a>'});h+='<i class="br"></i>';[1,2,0].forEach(l=>{ROOMS.filter(r=>r.level===l).forEach(r=>{h+='<a data-id="'+r.id+'" class="rm"><span>'+r.name+'</span></a>'})});$('rooms').innerHTML=h;
+ $('rooms').querySelectorAll('a').forEach(a=>a.onclick=()=>{if(a.dataset.lv!=null){const l=+a.dataset.lv;if(cur.id!=='_house'&&cur.level!==l)select(HOUSE,true);setLevel(l);return}const r=RB[a.dataset.id];select(r);goRoom(r);$('left').classList.remove('open')})}
 /* levels + walls down */
 let lvl='all',wd=false;const LVF={0:155,1:164.73,2:175.96},LVC={0:163.15,1:174.15,2:184.85};
 function syncLvl(){$('bLv').textContent=LBL[lvl];document.querySelectorAll('#lv button[data-l]').forEach(b=>b.classList.toggle('on',String(lvl)===b.dataset.l));$('bWD').classList.toggle('on',wd);
- document.querySelectorAll('#rooms a').forEach(a=>{const r=RB[a.dataset.id];a.style.display=(lvl==='all'||r.id==='_house'||r.level===lvl)?'':'none'})}
+ document.querySelectorAll('#rooms a').forEach(a=>{if(a.dataset.lv!=null){a.classList.toggle('on',String(lvl)===a.dataset.lv);return}if(a.dataset.id==='_house'){a.classList.toggle('on',cur===HOUSE&&lvl==='all');return}const r=RB[a.dataset.id];a.style.display=(lvl!=='all'&&r.level===lvl)?'':'none'})}
 function setLevel(n,noFly){lvl=n;setInside(false);
  if(n==='all'){show.ROOF=show.L2=show.L1=show.L0=true;roomClip=null;wd=false}
  else{show.ROOF=false;show.L2=n>=2;show.L1=n>=1;show.L0=true;if(n===0)show.L1=false;roomClip=(wd?LVF[n]+3.6:LVC[n])-Z0}
@@ -4239,11 +4236,11 @@ const nightLights=[];[[25.5,35,24,1.3],[29,54,17,.9],[42,54,17,.9],[42,28,17,.7]
 /* ---------- annotations ---------- */
 function ann(r){return ANN[r.id]||{}}
 function hexOf(c){if(!c)return '#cccccc';if(c[0]==='#')return c;return COLORS[c]||(MD[c]?MD[c].c:'#cccccc')}
-function select(r,quiet){cur=r;document.querySelectorAll('#rooms a').forEach(a=>a.classList.toggle('on',a.dataset.id===r.id));
+function select(r,quiet){cur=r;document.querySelectorAll('#rooms a').forEach(a=>{if(a.dataset.id)a.classList.toggle('on',a.dataset.id===r.id)});
  const a=ann(r);$('rname').textContent=r.name;$('ren').textContent=r.level!=null?['Garage level','Living level','Upper level'][r.level]:'Bellevue, Washington';$('imgs').classList.remove('big');const on=document.querySelector('#rooms a.on');if(on&&on.scrollIntoView&&!quiet)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
  if(r.bb){const b=r.bb;let area=0;r.polys.forEach(p=>{let s=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];s+=p[i][0]*q[1]-q[0]*p[i][1]}area+=Math.abs(s)/2});
   $('dims').textContent='approx. '+ftin(b[2]-b[0])+' × '+ftin(b[3]-b[1])+' · '+Math.round(area)+' sq ft · '+ftin(r.zc-r.zf)+' ceiling'}else $('dims').textContent="Garage 155.00' · Living 164.73' · Upper 175.96' · Roof deck 187.33'";
- $('owner').value=a.owner!=null?a.owner:(r.owner||'');$('note').value=a.note!=null?a.note:(r.note||'');renderMats();renderPins();
+$('note').value=a.note!=null?a.note:(r.note||'');renderMats();renderPins();
  const im=$('imgs');im.innerHTML='';const list={kitchen:['kitchen','kitchen_r'],dining:['dining','pend'],living:['living'],_house:['street','deck']}[r.id]||[];im.style.display=list.length?'':'none';
  list.forEach(k=>{if(IMGS[k])im.insertAdjacentHTML('beforeend','<img src="'+IMGS[k]+'" alt="">')})}
 function matsOf(r){const a=ann(r);return a.mats||r.mats||[]}
@@ -4253,7 +4250,6 @@ function renderMats(){const box=$('mats');box.innerHTML='';const ms=matsOf(cur);
   const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Remove';x.onclick=()=>{edit(mm=>mm.splice(i,1));renderMats()};d.append(ci,ti,x);box.appendChild(d)})}
 function edit(fn,quiet){const a=ANN[cur.id]=ANN[cur.id]||{};a.mats=JSON.parse(JSON.stringify(matsOf(cur)));fn(a.mats);saveRoom(cur.id);if(!quiet)need=true}
 $('addMat').onclick=()=>{edit(mm=>mm.push({n:'',c:'#cccccc'}));renderMats();const t=document.querySelectorAll('#mats input[type=text]');t[t.length-1].focus()};
-$('owner').oninput=()=>{(ANN[cur.id]=ANN[cur.id]||{}).owner=$('owner').value;saveRoom(cur.id);badge()};
 $('note').oninput=()=>{(ANN[cur.id]=ANN[cur.id]||{}).note=$('note').value;saveRoom(cur.id)};
 function badge(){document.querySelectorAll('#rooms a').forEach(a=>{const s=a.querySelector('small');if(s){const r=RB[a.dataset.id];const o=(ANN[r.id]&&ANN[r.id].owner!=null)?ANN[r.id].owner:r.owner;s.textContent=o||''}})}
 function applyColor(k,hex){if(MAT[k]){MAT[k].color.set(hex).convertSRGBToLinear();if(MAT[k].userData.tex)MAT[k].color.multiplyScalar(1.1);need=true}}
@@ -4287,7 +4283,7 @@ function inFov(){const a=canvas.clientWidth/Math.max(1,canvas.clientHeight);retu
 function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&Math.abs(cam.aspect-w/h)>1e-4){cam.aspect=w/h;cam.updateProjectionMatrix();need=true;if(!touched&&!inside&&!panoOn){const hv=homeView();cam.position.set(...hv[0]);ctl.target.set(...hv[1])}}if(canvas.width!==Math.floor(w*DPR)||canvas.height!==Math.floor(h*DPR)){renderer.setSize(w,h,false);cam.aspect=w/h;if(typeof inside!=='undefined'&&inside)cam.fov=inFov();cam.updateProjectionMatrix();if(composer){composer.setSize(w,h);fxaa.material.uniforms.resolution.value.set(1/(w*DPR),1/(h*DPR))}need=true}}
 ctl.addEventListener('change',()=>need=true);
 function loop(now){requestAnimationFrame(loop);size();if(anim){anim(now);need=true}if(ctl.update())need=true;{const dn=inside?.35:Math.max(.8,Math.min(12,cam.position.distanceTo(ctl.target)*.06));if(Math.abs(dn-cam.near)>cam.near*.15){cam.near=dn;cam.far=inside?700:1100;cam.updateProjectionMatrix();need=true}}if(!inside){const gy=hgt(Math.max(-40,Math.min(110,cam.position.x)),Math.max(-40,Math.min(100,cam.position.z)))-Z0+2.5;if(cam.position.y<gy){cam.position.y=gy;need=true}if(ctl.target.y<1){ctl.target.y=1;need=true}}if(need){sky.position.copy(cam.position);if(panoOn){panoMesh.position.copy(cam.position);renderer.render(scene,cam);hsPlace();placePins();need=false}else if(composer&&HQ){try{composer.render()}catch(e){composer=null;renderer.render(scene,cam)}}else renderer.render(scene,cam);placePins();need=false}}
-{const hv=homeView();cam.position.set(...hv[0]);ctl.target.set(...hv[1])}applyVis();select(HOUSE,true);badge();requestAnimationFrame(loop);
+{const hv=homeView();cam.position.set(...hv[0]);ctl.target.set(...hv[1])}applyVis();select(HOUSE,true);syncLvl();badge();requestAnimationFrame(loop);
 window.__mph={pano:id=>{setInside(true);panoShow(id,false)},look:(x,z)=>{ctl.target.set(cam.position.x+x*.6,cam.position.y-.02,cam.position.z+z*.6);need=true},scene,sun,renderer,MAT,hq:v=>{HQ=v;need=true},ssao:()=>ssao,goRoom:id=>{select(RB[id]);goRoom(RB[id])},goInside:id=>{select(RB[id]);goInside()},lvl:(n,w)=>{wd=!!w;setLevel(n)},night:v=>setNight(v),view:k=>{setInside(false);roomClip=null;applyVis();cam.position.set(...VIEWS[k][0]);ctl.target.set(...VIEWS[k][1]);need=true},cam,ctl,show,applyVis,syncLayers,cutSet:(k,v)=>{cut[k]=v;applyVis()},set:(p,t)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);need=true}};
 })();
 </script>
