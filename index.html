@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meydenbauer Park House · 3D</title>
+<title>Hillside House · 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ body.fs #stage{position:fixed;inset:0;height:auto;z-index:15}body.fs #bImm,body.
 <div id="app">
  <div id="stage">
   <canvas id="c"></canvas>
-  <div class="wm">MEYDENBAUER</div>
+  <div class="wm">HILLSIDE</div>
   <div class="pill" id="top">
    <div id="lvw"><button id="bLv" title="Level" aria-label="Level"></button><div class="pill" id="lv"></div></div>
    <button id="bWD" title="Walls down" aria-label="Walls down"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 17l9 4 9-4"/><path d="M3 17v-4l9 4 9-4v4"/><path d="M3 13l9-4 9 4" opacity=".45"/><path d="M12 3v3M9.5 4.5L12 7l2.5-2.5" /></svg></button>
@@ -4237,7 +4237,7 @@ const nightLights=[];[[25.5,35,24,1.3],[29,54,17,.9],[42,54,17,.9],[42,28,17,.7]
 function ann(r){return ANN[r.id]||{}}
 function hexOf(c){if(!c)return '#cccccc';if(c[0]==='#')return c;return COLORS[c]||(MD[c]?MD[c].c:'#cccccc')}
 function select(r,quiet){cur=r;document.querySelectorAll('#rooms a').forEach(a=>{if(a.dataset.id)a.classList.toggle('on',a.dataset.id===r.id)});
- const a=ann(r);$('rname').textContent=r.name;$('ren').textContent=r.level!=null?['Garage level','Living level','Upper level'][r.level]:'Bellevue, Washington';$('imgs').classList.remove('big');const on=document.querySelector('#rooms a.on');if(on&&on.scrollIntoView&&!quiet)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+ const a=ann(r);$('rname').textContent=r.name;$('ren').textContent=r.level!=null?['Garage level','Living level','Upper level'][r.level]:'Pacific Northwest';$('imgs').classList.remove('big');const on=document.querySelector('#rooms a.on');if(on&&on.scrollIntoView&&!quiet)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
  if(r.bb){const b=r.bb;let area=0;r.polys.forEach(p=>{let s=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];s+=p[i][0]*q[1]-q[0]*p[i][1]}area+=Math.abs(s)/2});
   $('dims').textContent='approx. '+ftin(b[2]-b[0])+' × '+ftin(b[3]-b[1])+' · '+Math.round(area)+' sq ft · '+ftin(r.zc-r.zf)+' ceiling'}else $('dims').textContent="Garage 155.00' · Living 164.73' · Upper 175.96' · Roof deck 187.33'";
 $('note').value=a.note!=null?a.note:(r.note||'');renderMats();renderPins();
