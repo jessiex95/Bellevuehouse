@@ -10,7 +10,7 @@
 /* layout: model on top, a strip of rooms, then one quiet card for the selected room. Day and night share one set of tokens. */
 :root{--paper:#f3f2ef;--card:#fbfaf8;--ink:#17181a;--mute:#86847e;--line:#e3e0da;--field:#efede9;--glass:rgba(255,255,255,.78);--accent:#3d5c57;--pin:#c2452d;
  --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--label:#6b6862;--r:12px;
- --gbar:rgba(255,255,255,.45);--gbar-b:rgba(255,255,255,.65);--gpan:rgba(255,255,255,.55);--gpan-b:rgba(255,255,255,.6);--gin:rgba(255,255,255,.9);color-scheme:light}
+ --gbar:rgba(255,255,255,.45);--gbar-b:rgba(255,255,255,.65);--gpan:rgba(255,255,255,.5);--gpan-b:rgba(255,255,255,.55);--gin:rgba(255,255,255,.9);color-scheme:light}
 :root[data-mode="night"]{--paper:#0f1113;--card:#15181b;--ink:#ecebe7;--mute:#8b8e90;--line:#272b2f;--field:#1d2125;--glass:rgba(24,27,30,.72);--accent:#9cc3bb;--label:#a3a6a8;--gbar:rgba(21,24,27,.45);--gbar-b:rgba(255,255,255,.12);--gpan:rgba(21,24,27,.55);--gpan-b:rgba(255,255,255,.12);--gin:rgba(29,33,37,.92);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
@@ -39,6 +39,7 @@ body.fs .hsb{display:block}
 #rooms{grid-area:ch;max-height:260px;transition:max-height .5s cubic-bezier(.2,.8,.2,1),opacity .4s,padding .5s;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:14px 16px;scrollbar-width:none;border-bottom:1px solid var(--line)}
 #rooms::-webkit-scrollbar{display:none}
 #rooms .grp{flex:0 0 auto;display:flex;align-items:center;gap:2px}
+#rooms.none{display:none!important}
 #rooms .gl{flex:0 0 auto;font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--label);padding:0 8px 0 4px}
 #rooms .dv{flex:0 0 auto;width:1px;align-self:stretch;margin:4px 8px;background:var(--line)}
 #rooms a{flex:0 0 auto;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:400;font-size:13px;line-height:1.2;white-space:nowrap;color:var(--ink);transition:background .15s,color .15s}
@@ -54,7 +55,7 @@ body.fs .hsb{display:block}
 #imgs .hero img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);background:var(--gin);cursor:zoom-in}
 #imgs.big .hero img{aspect-ratio:auto;cursor:zoom-out}
 #imgs .bd{position:absolute;right:10px;top:10px;font:500 12px/1 var(--mono);padding:6px 9px;border-radius:8px;background:rgba(23,24,26,.6);color:#fff}
-#imgs figcaption{font:400 13px/1.4 var(--sans);color:var(--mute);margin-top:8px}
+#imgs figcaption{font:400 13px/1.4 var(--sans);color:var(--ink);opacity:.7;margin-top:8px}
 #imgs .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #imgs .th img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);cursor:pointer;opacity:.75;transition:opacity .15s}
 #imgs .th img.on,#imgs .th img:hover{opacity:1}
@@ -97,10 +98,18 @@ body.fs #stage{position:fixed;inset:0;height:auto;z-index:15}body.fs #bImm,body.
 @media (min-width:1000px){
  #app{grid-template-columns:1fr 440px;grid-template-areas:"st cd" "ch cd";grid-template-rows:1fr auto;height:100%;transition:grid-template-columns .55s cubic-bezier(.2,.8,.2,1)}
  #stage{height:auto}
- #app{background:#cfd8e2}:root[data-mode="night"] #app{background:var(--paper)}
- #rooms{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);grid-area:st;align-self:end;justify-self:center;max-width:calc(100% - 32px);z-index:3;margin-bottom:16px;padding:8px 10px;border:1px solid var(--gbar-b);border-radius:var(--r);background:var(--gbar);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 4px 16px rgba(0,0,0,.06)}
- #right{overflow-y:auto;padding:34px 30px 60px}
- body:not(.imm) #right{margin:12px 12px 12px 0;border-radius:var(--r);background:var(--gpan);border:1px solid var(--gpan-b);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 8px 32px rgba(0,0,0,.08)}
+ #app{grid-template-columns:1fr 452px;grid-template-areas:none;grid-template-rows:1fr auto}
+ #stage{grid-area:1/1/3/3}
+ #rooms{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);grid-area:1/1/3/2;align-self:end;justify-self:center;max-width:calc(100% - 32px);z-index:3;margin-bottom:16px;padding:8px 10px;border:1px solid var(--gbar-b);border-radius:var(--r);background:var(--gbar);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+ #right{grid-area:1/2/3/3;z-index:4;overflow-y:auto;padding:34px 30px 60px}
+ body:not(.imm) #top{right:478px}body:not(.imm) #meas{left:calc(50% - 226px)}
+ #right{transition:transform .6s cubic-bezier(.22,.9,.24,1),opacity .4s ease,background .4s;will-change:transform;margin:12px 12px 12px 0;border-radius:24px;background:var(--gpan);border:1px solid var(--gpan-b);backdrop-filter:blur(40px) saturate(2) brightness(1.04);-webkit-backdrop-filter:blur(40px) saturate(2) brightness(1.04);box-shadow:0 24px 64px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.18)}
+ :root[data-mode="night"] #right{box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06)}
+ body:not(.imm) #right::-webkit-scrollbar{width:0}
+ body.imm #app{grid-template-columns:1fr 452px}
+ body.imm #right{padding:34px 30px 60px;border-width:1px;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+ body:not(.imm) #top{transition:right .6s cubic-bezier(.22,.9,.24,1)}body.imm #top{transition:right .6s cubic-bezier(.22,.9,.24,1)}
+ body:not(.imm) #top{max-width:calc(100% - 640px)}
  html,body{overflow:hidden}
 }
 </style>
@@ -4213,19 +4222,20 @@ function syncLayers(){document.querySelectorAll('#layers input').forEach(i=>i.ch
 function bindCut(id,key,max,fmt){$(id).oninput=e=>{cut[key]=+e.target.value;$(id+'v').textContent=cut[key]>=max?'Off':fmt(cut[key]);roomClip=null;applyVis()}}
 bindCut('cutH','h',36,v=>(v+Z0).toFixed(1)+"'");bindCut('cutS','s',68,v=>v.toFixed(1));bindCut('cutE','e',51,v=>v.toFixed(1));
 $('cutR').onclick=()=>{cut={h:36,s:68,e:51};['cutH','cutS','cutE'].forEach((id,i)=>{$(id).value=[36,68,51][i];$(id+'v').textContent='Off'});roomClip=null;applyVis()};
-{let h='';[[1,'Living'],[2,'Upper'],[0,'Garage']].forEach(([l,t],i)=>{if(i)h+='<i class="dv"></i>';h+='<div class="grp"><span class="gl">'+t+'</span>';ROOMS.filter(r=>r.level===l).forEach(r=>{h+='<a data-id="'+r.id+'" class="rm"><span>'+r.name+'</span></a>'});h+='</div>'});$('rooms').innerHTML=h;
+{let h='';[[1,'Living'],[2,'Upper'],[0,'Garage']].forEach(([l,t],i)=>{h+='<div class="grp" data-l="'+l+'"><span class="gl">'+t+'</span>';ROOMS.filter(r=>r.level===l).forEach(r=>{h+='<a data-id="'+r.id+'" class="rm"><span>'+r.name+'</span></a>'});h+='</div>'});$('rooms').innerHTML=h;
  $('rooms').querySelectorAll('a').forEach(a=>a.onclick=()=>{if(a.dataset.lv!=null){const l=+a.dataset.lv;if(cur.id!=='_house'&&cur.level!==l)select(HOUSE,true);setLevel(l);return}const r=RB[a.dataset.id];select(r);goRoom(r);$('left').classList.remove('open')})}
 /* levels + walls down */
 let lvl='all',wd=false;const LVF={0:155,1:164.73,2:175.96},LVC={0:163.15,1:174.15,2:184.85};
 function syncLvl(){$('bLv').textContent=LBL[lvl];document.querySelectorAll('#lv button[data-l]').forEach(b=>b.classList.toggle('on',String(lvl)===b.dataset.l));$('bWD').classList.toggle('on',wd);
- document.querySelectorAll('#rooms a').forEach(a=>{if(a.dataset.lv!=null){a.classList.toggle('on',String(lvl)===a.dataset.lv);return}if(a.dataset.id==='_house'){a.classList.toggle('on',cur===HOUSE&&lvl==='all');return}})}
+ document.querySelectorAll('#rooms a').forEach(a=>{if(a.dataset.lv!=null){a.classList.toggle('on',String(lvl)===a.dataset.lv);return}if(a.dataset.id==='_house'){a.classList.toggle('on',cur===HOUSE&&lvl==='all');return}});
+ $('rooms').classList.toggle('none',lvl==='all');document.querySelectorAll('#rooms .grp').forEach(g=>g.style.display=String(lvl)===g.dataset.l?'':'none')}
 function setLevel(n,noFly){lvl=n;setInside(false);
  if(n==='all'){show.ROOF=show.L2=show.L1=show.L0=true;roomClip=null;wd=false}
  else{show.ROOF=false;show.L2=n>=2;show.L1=n>=1;show.L0=true;if(n===0)show.L1=false;roomClip=(wd?LVF[n]+3.6:LVC[n])-Z0}
  syncLayers();syncLvl();applyVis();
  if(!noFly){if(n==='all')fly(...VIEWS.Street);else{const y=LVF[n]-Z0;fly([27+52,y+70,33+74],[27,y,33])}}}
 var LBL={all:'All',2:'L3',1:'L2',0:'L1'};
-{const LVT=[['all','Whole house'],[1,'Living level'],[2,'Upper level'],[0,'Garage level']],LVN={all:'Whole',1:'Living',2:'Upper',0:'Garage'};
+{const LVT=[['all','Whole house'],[1,'Living level'],[2,'Upper level'],[0,'Garage level']],LVN={all:'Whole',1:'Living L1',2:'Upper L2',0:'Garage L0'};
  LVT.forEach(([l,t])=>{const b=document.createElement('button');b.dataset.l=l;b.title=t;b.setAttribute('aria-label',t);b.textContent=LVN[l];b.onclick=()=>{$('lvw').classList.remove('open');if(l==='all')goHome();else{if(cur.id!=='_house'&&cur.level!==l)select(HOUSE,true);setLevel(l)}};$('lv').appendChild(b)});
  $('bLv').onclick=e=>{e.stopPropagation();$('lvw').classList.toggle('open')};document.addEventListener('pointerdown',e=>{if(!$('lvw').contains(e.target))$('lvw').classList.remove('open')});
  $('bWD').onclick=()=>{wd=!wd;if(wd&&lvl==='all')lvl=1;setLevel(lvl)};syncLvl()}
@@ -4294,7 +4304,8 @@ hydrate(lsGet());
 function inFov(){const a=canvas.clientWidth/Math.max(1,canvas.clientHeight);return a>=1?Math.max(52,Math.min(66,2*Math.atan(Math.tan(.80)/a)*57.2958)):66}
 function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&Math.abs(cam.aspect-w/h)>1e-4){cam.aspect=w/h;cam.updateProjectionMatrix();need=true;if(!touched&&!inside&&!panoOn){const hv=homeView();cam.position.set(...hv[0]);ctl.target.set(...hv[1])}}if(canvas.width!==Math.floor(w*DPR)||canvas.height!==Math.floor(h*DPR)){renderer.setSize(w,h,false);cam.aspect=w/h;if(typeof inside!=='undefined'&&inside)cam.fov=inFov();cam.updateProjectionMatrix();if(composer){composer.setSize(w,h);fxaa.material.uniforms.resolution.value.set(1/(w*DPR),1/(h*DPR))}need=true}}
 ctl.addEventListener('change',()=>need=true);
-function loop(now){requestAnimationFrame(loop);size();if(anim){anim(now);need=true}if(ctl.update())need=true;{const dn=inside?.35:Math.max(.8,Math.min(12,cam.position.distanceTo(ctl.target)*.06));if(Math.abs(dn-cam.near)>cam.near*.15){cam.near=dn;cam.far=inside?700:1100;cam.updateProjectionMatrix();need=true}}if(!inside){const gy=hgt(Math.max(-40,Math.min(110,cam.position.x)),Math.max(-40,Math.min(100,cam.position.z)))-Z0+2.5;if(cam.position.y<gy){cam.position.y=gy;need=true}if(ctl.target.y<1){ctl.target.y=1;need=true}}if(need){sky.position.copy(cam.position);if(panoOn){panoMesh.position.copy(cam.position);renderer.render(scene,cam);hsPlace();placePins();need=false}else if(composer&&HQ){try{composer.render()}catch(e){composer=null;renderer.render(scene,cam)}}else renderer.render(scene,cam);placePins();need=false}}
+let vsh=0;function shiftView(){const w=canvas.clientWidth,h=canvas.clientHeight;const t=(document.body.classList.contains('imm')||document.body.classList.contains('fs')||innerWidth<1000)?0:226;if(Math.abs(vsh-t)<.5&&vsh===t)return;vsh+=(t-vsh)*.18;if(Math.abs(t-vsh)<.5)vsh=t;if(vsh)cam.setViewOffset(w,h,vsh,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();need=true}
+function loop(now){requestAnimationFrame(loop);size();shiftView();if(anim){anim(now);need=true}if(ctl.update())need=true;{const dn=inside?.35:Math.max(.8,Math.min(12,cam.position.distanceTo(ctl.target)*.06));if(Math.abs(dn-cam.near)>cam.near*.15){cam.near=dn;cam.far=inside?700:1100;cam.updateProjectionMatrix();need=true}}if(!inside){const gy=hgt(Math.max(-40,Math.min(110,cam.position.x)),Math.max(-40,Math.min(100,cam.position.z)))-Z0+2.5;if(cam.position.y<gy){cam.position.y=gy;need=true}if(ctl.target.y<1){ctl.target.y=1;need=true}}if(need){sky.position.copy(cam.position);if(panoOn){panoMesh.position.copy(cam.position);renderer.render(scene,cam);hsPlace();placePins();need=false}else if(composer&&HQ){try{composer.render()}catch(e){composer=null;renderer.render(scene,cam)}}else renderer.render(scene,cam);placePins();need=false}}
 {const hv=homeView();cam.position.set(...hv[0]);ctl.target.set(...hv[1])}applyVis();select(HOUSE,true);syncLvl();badge();requestAnimationFrame(loop);
 window.__mph={pano:id=>{setInside(true);panoShow(id,false)},look:(x,z)=>{ctl.target.set(cam.position.x+x*.6,cam.position.y-.02,cam.position.z+z*.6);need=true},scene,sun,renderer,MAT,hq:v=>{HQ=v;need=true},ssao:()=>ssao,goRoom:id=>{select(RB[id]);goRoom(RB[id])},goInside:id=>{select(RB[id]);goInside()},lvl:(n,w)=>{wd=!!w;setLevel(n)},night:v=>setNight(v),view:k=>{setInside(false);roomClip=null;applyVis();cam.position.set(...VIEWS[k][0]);ctl.target.set(...VIEWS[k][1]);need=true},cam,ctl,show,applyVis,syncLayers,cutSet:(k,v)=>{cut[k]=v;applyVis()},set:(p,t)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);need=true}};
 })();
