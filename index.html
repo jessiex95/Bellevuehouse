@@ -113,8 +113,8 @@ body.fs #stage{position:fixed;inset:0;height:auto;z-index:15}body.fs #bImm,body.
  html,body{overflow:hidden}
 }
 </style>
-</head>
-<body class="imm">
+<style>#uisw{display:none;position:fixed;left:14px;top:46px;z-index:30;padding:5px 9px;border-radius:8px;font:500 11px/1 "Instrument Sans",sans-serif;letter-spacing:.04em;color:#17181a;background:rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-decoration:none;opacity:.4}#uisw:active,#uisw:hover{opacity:.9}@media (max-width:999px){#uisw{display:block}}</style><script>try{if(innerWidth<1000&&localStorage.getItem("bv-ui")!=="new"&&!/[?&]ui=new/.test(location.search))location.replace("classic.html")}catch(e){}</script></head>
+<body class="imm"><a id="uisw" href="classic.html" onclick="try{localStorage.setItem('bv-ui','classic')}catch(e){}">Classic</a>
 <script>if(!matchMedia("(min-width:1000px)").matches)document.body.classList.remove("imm")</script>
 <div id="app">
  <div id="stage">
