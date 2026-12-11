@@ -4235,7 +4235,7 @@ function setLevel(n,noFly){lvl=n;setInside(false);
  syncLayers();syncLvl();applyVis();
  if(!noFly){if(n==='all')fly(...VIEWS.Street);else{const y=LVF[n]-Z0;fly([27+52,y+70,33+74],[27,y,33])}}}
 var LBL={all:'All',2:'L3',1:'L2',0:'L1'};
-{const LVT=[['all','Whole house'],[1,'Living level'],[2,'Upper level'],[0,'Garage level']],LVN={all:'Whole',1:'Living L1',2:'Upper L2',0:'Garage L0'};
+{const LVT=[['all','Whole house'],[1,'Living level'],[2,'Upper level'],[0,'Garage level']],LVN={all:'All',1:'Living L1',2:'Upper L2',0:'Garage L0'};
  LVT.forEach(([l,t])=>{const b=document.createElement('button');b.dataset.l=l;b.title=t;b.setAttribute('aria-label',t);b.textContent=LVN[l];b.onclick=()=>{$('lvw').classList.remove('open');if(l==='all')goHome();else{if(cur.id!=='_house'&&cur.level!==l)select(HOUSE,true);setLevel(l)}};$('lv').appendChild(b)});
  $('bLv').onclick=e=>{e.stopPropagation();$('lvw').classList.toggle('open')};document.addEventListener('pointerdown',e=>{if(!$('lvw').contains(e.target))$('lvw').classList.remove('open')});
  $('bWD').onclick=()=>{wd=!wd;if(wd&&lvl==='all')lvl=1;setLevel(lvl)};syncLvl()}
