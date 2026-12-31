@@ -8,6 +8,9 @@ def materials(M):
     a('caramel','#9a6238',.55,bump=25,bs=.15);a('walnut','#4c3528',.45,t='veneer',tw=3,th=8);a('oakleg','#c9ab7c',.5,t='veneer',tw=3,th=8)
     a('brass','#c08a4f',.25,1);a('copper_m','#c9794c',.3,1);a('champ','#d8bd92',.28,1);a('ivory','#efe6d6',.35);a('ivory_g','#efe6d6',.12)
     a('needle','#3c5a33',.7);a('needle2','#50713f',.7);a('euca','#7d9080',.8);a('trunk','#4a3626',.9);a('basket','#b08d5f',.9,bump=30,bs=.9)
+    a('plaster_art','#ded5c6',.9,bump=9,bs=.1);a('char_art','#2b2927',.7,bump=5,bs=.25);a('bronze_art','#a5835a',.34,1,bump=40,bs=.05);a('sand_art','#b49f86',.9,bump=9,bs=.1)
+    a('hob_steel','#8f9194',.32,1);a('hob_glass','#070708',.06);a('hob_mark','#8a8c90',.5);a('hob_iron','#17181a',.7,.2)
+    a('brass_m','#c8a56a',.24,1);a('porcelain','#ece7dd',.35)
     a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
@@ -75,14 +78,39 @@ def branches(b,x,s,z,rnd,n=7,L=2.2,m='euca'):
         a=rnd.random()*6.28;sp=rnd.uniform(.15,.55);P=[(x+sp*L*t**1.4*math.cos(a),s+sp*L*t**1.4*math.sin(a),z+L*t*rnd.uniform(.95,1)) for t in [j/6 for j in range(7)]];b.tube(P,.014,'trunk',5)
         for q in P[1:]:
             for k in range(5):b.sup(q[0]+rnd.uniform(-.16,.16),q[1]+rnd.uniform(-.16,.16),q[2]+rnd.uniform(-.1,.1),.2,.15,.02,m,1,1,rnd.random()*6,(rnd.uniform(-1,1),rnd.uniform(-1,1)),8,4)
+def shell(b,cx,cz,w,h,rot,d,bow,m,ribs=0,nr=90,na=120):
+    """thin curved plate standing d feet off the south wall; bow > 0 domed, < 0 dished; ribs = fine concentric grooves"""
+    V=[];c,q=math.cos(rot),math.sin(rot)
+    for side in(0,1):
+        for j in range(nr+1):
+            k=max(1e-3,j/nr)
+            for i in range(na):
+                a=2*math.pi*i/na;x=k*w/2*math.cos(a)*(1-.16*math.sin(a));z=k*h/2*math.sin(a);X,Z=x*c-z*q,x*q+z*c
+                y=d+bow*(1-k*k)-(.045 if side else 0)+(0 if side or not ribs else .014*abs(math.sin(math.pi*k*ribs))-.012*max(0,k-.97)/.03)
+                V.append((cx+X,-64.3+y,cz+Z))
+    n=(nr+1)*na;I=lambda s_,j,i:s_*n+j*na+i%na
+    FC=[(I(0,j,i),I(0,j,i+1),I(0,j+1,i+1),I(0,j+1,i)) for j in range(nr) for i in range(na)]+[(I(1,j,i),I(1,j+1,i),I(1,j+1,i+1),I(1,j,i+1)) for j in range(nr) for i in range(na)]+[(I(0,nr,i),I(0,nr,i+1),I(1,nr,i+1),I(1,nr,i)) for i in range(na)]
+    b.mesh(V,FC,m)
 def living(b,rnd):
+    # south wall: a sculpture of curved shells floating at different depths, over a low stone and oak bench; tall branches on the open side
+    shell(b,32.75,F+5.75,2.75,5.3,.10,.52,-.44,'plaster_art',34);shell(b,31.45,F+4.35,1.75,3.1,-.22,.56,.36,'char_art')
+    shell(b,31.75,F+7.15,1.35,1.35,0,.62,.2,'bronze_art');shell(b,33.75,F+3.45,1.0,1.75,.35,.60,.26,'sand_art',14)
+    b.box(31.0,63.62,F+1.1,7.0,1.15,.13,'oak_veneer')
+    for x in(28.4,33.6):b.box(x,63.62,F,.42,1.0,1.1,'storm_negro')
+    vase(b,28.6,63.62,F+1.23,'stone',1.15);branches(b,28.6,63.62,F+2.5,rnd,7,3.0)
+    for i,(w,d,m) in enumerate(((1.2,.85,'book1'),(1.05,.75,'book3'))):b.box(30.1,63.62,F+1.23+i*.11,w,d,.1,m,.06+i*.08)
+    b.ball(30.1,63.62,F+1.45+.19,.19,'copper',1,28)
     z=F+1.25        # round oak table top
     for i,(w,d,m) in enumerate(((1.15,.85,'book2'),(1.05,.8,'book1'),(.9,.7,'book3'))):b.box(26.7,52.4,z+i*.11,w,d,.1,m,.2+i*.12)
     vase(b,27.75,53.5,z,'stone',.62);branches(b,27.75,53.5,z+.7,rnd,6,1.4)
     b.lathe(26.6,53.75,z,[(.0001,0),(.42,0),(.42,.04),(.0001,.05)],'tray',28);pillar(b,26.5,53.65,z+.05,.13,.45);pillar(b,26.78,53.9,z+.05,.11,.3)
     pillar(b,25.4,55.2,F+1.0,.14,.4)
-    garland(b,[(22.1,47.4,F+1.05),(22.0,49,F+1.05),(22.1,50.4,F+1.05)],rnd,.34,14,4);garland(b,[(22.1,57,F+1.05),(22,58.5,F+1.05),(22.1,60,F+1.05)],rnd,.34,14,4)
-    for s,h,r in((48.1,.75,.15),(48.6,.5,.13),(49.4,.95,.15),(58.0,.9,.15),(58.6,.55,.13),(59.3,.75,.15)):pillar(b,22.35,s,F+1.0,r,h)
+    garland(b,[(22.0,56.9,F+1.05),(21.95,58,F+1.06),(22.05,59.2,F+1.05)],rnd,.36,16,2)
+    # hearth: three slim trees of stacked metal discs at one end, a few large baubles in the greenery at the other; no candles
+    for s,x,h,r,m in((48.55,22.2,1.95,.30,'brass_m'),(49.3,22.32,1.35,.25,'copper'),(49.95,22.18,.92,.20,'porcelain')):
+        z=F+1.0;b.lathe(x,s,z,[(.0001,0),(r*.55,0),(r*.55,.03),(.012,.04),(.012,h),(.0001,h+.02)],'brass_m',24);n=int(h/.085)
+        for k in range(n):q=k/(n-1);rr=r*(1-q)**.9+.018;zz=z+.13+(h-.16)*q;b.lathe(x,s,zz,[(.0001,-.006),(rr,-.006),(rr,.006),(.0001,.006)],m,32)
+    for s,x,r,m in((57.35,22.2,.19,'copper'),(57.8,22.36,.13,'smoke'),(58.25,22.15,.23,'brass_m'),(58.7,22.34,.12,'porcelain')):b.ball(x,s,F+1.0+r,r,m,1,28)
 def table(b,rnd):
     z=F+2.48;b.box(25.1,35.1,z,9.3,1.35,.012,'linenR')
     for sg in(-1,1):b.box(25.1+sg*4.6,35.1,z-.75,.03,1.35,.76,'linenR')
@@ -94,14 +122,33 @@ def table(b,rnd):
             b.sup(x,s,z+.105,.24,.55,.05,'linenR',.5,.5,.25);b.tube([(x+.13*math.cos(a*.3),s,z+.12+.08*math.sin(a*.3)) for a in range(21)],.02,'brass',6);spray(b,(x-.02,s+.1,z+.14),(.3,1,.12),.34,rnd,'needle2',26,.12)
             for dx in(-.62,.62,.7):b.box(x+dx,s,z+.008,.035,.62,.012,'brass')
             g=(x+.55,s-sg*.62);b.lathe(*g,z,[(.0001,.0),(.12,.0),(.12,.012),(.012,.03),(.012,.3),(.1,.38),(.135,.5),(.115,.68),(.108,.68),(.128,.5),(.09,.39),(.0001,.33)],'glassware',22)
+def hobs(b):
+    z=F+3.04;x0,x1=46.75,48.46
+    s0,s1=55.33,56.56;b.box((x0+x1)/2,(s0+s1)/2,z,x1-x0,s1-s0,.022,'hob_steel');b.box((x0+x1)/2,(s0+s1)/2,z+.022,x1-x0-.05,s1-s0-.05,.004,'hob_glass')
+    for x,r_ in((47.17,.36),(48.02,.30)):b.tube([(x+r_*math.cos(2*math.pi*i/60),(s0+s1)/2+r_*math.sin(2*math.pi*i/60),z+.027) for i in range(61)],.005,'hob_mark',6)
+    s0,s1=56.60,59.57;cx=(x0+x1)/2;b.box(cx,(s0+s1)/2,z,x1-x0,s1-s0,.022,'hob_steel')
+    for x,s,w,d in((x0+.02,(s0+s1)/2,.04,s1-s0),(x1-.02,(s0+s1)/2,.04,s1-s0),(cx,s0+.02,x1-x0,.04),(cx,s1-.02,x1-x0,.04)):b.box(x,s,z+.022,w,d,.02,'hob_steel')
+    H=z+.125;BR=((47.22,57.14,.15),(47.96,57.14,.11),(47.59,58.09,.19),(47.22,59.02,.11),(47.96,59.02,.15))
+    for x,s,r_ in BR:
+        b.lathe(x,s,z+.02,[(.0001,0),(r_*1.25,0),(r_*1.25,.012),(r_,.016),(r_,.05),(.0001,.05)],'brass_m',32);b.lathe(x,s,z+.07,[(.0001,0),(r_*.9,0),(r_*.9,.016),(r_*.8,.024),(.0001,.024)],'hob_iron',32)
+    for a_,c_ in((s0+.07,57.61),(57.65,58.53),(58.57,s1-.07)):                    # three cast iron pan supports
+        for x in(x0+.09,x1-.09):b.box(x,(a_+c_)/2,H-.045,.045,c_-a_,.045,'hob_iron')
+        for s in(a_+.02,c_-.02):b.box(cx,s,H-.045,x1-x0-.18,.045,.045,'hob_iron')
+        for x in(x0+.09,x1-.09):
+            for s in(a_+.03,c_-.03):b.box(x,s,z+.02,.05,.05,H-z-.06,'hob_iron')
+    for x,s,r_ in BR:
+        a_,c_=(56.67,57.61) if s<57.6 else (57.65,58.53) if s<58.5 else (58.57,59.5);l,q=(x0+.09,cx) if x<47.5 else (cx,x1-.09) if x>47.7 else (x0+.09,x1-.09)
+        for u0,u1,v0,v1 in((l,x-.09,s,s),(x+.09,q,s,s),(x,x,a_,s-.09),(x,x,s+.09,c_)):b.box((u0+u1)/2,(v0+v1)/2,H-.04,max(u1-u0,.035),max(v1-v0,.035),.04,'hob_iron')
+    for a_,c_ in((56.67,57.61),(58.57,59.5)):b.box(cx,(a_+c_)/2,H-.04,.035,c_-a_,.04,'hob_iron')
 def kitchen(b,rnd):
+    hobs(b)
     z=F+3.04;x=40.6
     vase(b,40.7,59.0,z,'stone',.95);branches(b,40.7,59.0,z+1.0,rnd,11,2.1);garland(b,[(40.6,55.8,z+.08),(40.7,57.0,z+.1),(40.6,58.1,z+.08)],rnd,.3,14,5,.12)
     for s,h,r in((56.1,.6,.13),(56.9,.85,.14),(57.7,.5,.13)):pillar(b,40.62,s,z,r,h)
     z=F+3.0             # window counters: lit garland, copper pots, boards, flowers
     garland(b,[(48.42,47.2,z+.12),(48.42,50.2,z+.12)],rnd,.24,18,5);garland(b,[(48.42,60.2,z+.12),(48.42,65.9,z+.12),(43.9,66.1,z+.12)],rnd,.26,18,5)
-    for x,s,r,h in((47.55,56.6,.42,.5),(47.7,58.6,.34,.38)):b.lathe(x,s,z+.09,[(.0001,0),(r,0),(r*1.03,.04),(r*1.03,h),(r*.95,h),(r*.95,.05),(.0001,.05)],'copper_m',36);b.box(x-r-.45,s,z+h,.95,.09,.05,'brass')
-    for i,(s,w,h) in enumerate(((54.9,.95,1.35),(54.45,.8,1.0))):b.box(48.35-i*.12,s,z,.08,w,h,('walnut','oakleg')[i])
+    for x,s,r,h in((47.24,57.14,.38,.46),(47.94,59.02,.3,.34)):b.lathe(x,s,z+.165,[(.0001,0),(r,0),(r*1.03,.04),(r*1.03,h),(r*.95,h),(r*.95,.05),(.0001,.05)],'copper_m',36);b.box(x+(r+.4)*(1 if x<47.5 else -1),s,z+.165+h-.09,.8,.07,.04,'brass')
+    for i,(s,w,h) in enumerate(((54.75,.85,1.3),(54.4,.7,1.0))):b.box(48.35-i*.12,s,z,.08,w,h,('walnut','oakleg')[i])
     vase(b,47.7,61.6,z,'copper_m',.7);branches(b,47.7,61.6,z+.8,rnd,8,1.5)
     for s,h in((62.6,.75),(63.05,.5),(63.4,.95)):pillar(b,47.9,s,z,.13,h)
     for i,(dx,h) in enumerate(((0,.9),(.35,.7),(.62,1.05))):b.lathe(48.1,53.6+dx,F+3.0,[(.0001,0),(.13,0),(.13,h*.6),(.04,h*.78),(.04,h),(.0001,h)],('wrap_green','brass','ivory')[i],18)

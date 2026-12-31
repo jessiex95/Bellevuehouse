@@ -103,11 +103,11 @@ class B:
             s.f.append(tuple(i+n for i in f));s.uv+=[(V[i][0]+V[i][1],V[i][2]) for i in f];s.mi.append(k);s.smooth.append(smooth)
     def prism(s,p,z,m,zt=None,zb=None):
         d=s.M.MD.get(m,{});tw,th=d.get('tw',4),d.get('th',4);n=len(p);zt=zt or [z[1]]*n;zb=zb or [z[0]]*n
-        fl=(lambda x,y:(x/tw,-y/th)) if not d.get('rot') else (lambda x,y:(y/tw,x/th))
+        ox,oy,oz=d.get('org',(0,0,0));fl=(lambda x,y:((x-ox)/tw,(oy-y)/th)) if not d.get('rot') else (lambda x,y:(y/tw,x/th))
         s.poly([(x,-y,a) for (x,y),a in zip(p,zt)],[fl(*q) for q in p],m);s.poly([(x,-y,a) for (x,y),a in zip(p[::-1],zb[::-1])],[fl(*q) for q in p[::-1]],m)
         for i in range(n):
-            j=(i+1)%n;(a,b),(c,e)=p[i],p[j];h=abs(c-a)>abs(e-b);u0,u1=(a,c) if h else (b,e)
-            s.poly([(a,-b,zb[i]),(c,-e,zb[j]),(c,-e,zt[j]),(a,-b,zt[i])],[(u0/tw,zb[i]/th),(u1/tw,zb[j]/th),(u1/tw,zt[j]/th),(u0/tw,zt[i]/th)],m)
+            j=(i+1)%n;(a,b),(c,e)=p[i],p[j];h=abs(c-a)>abs(e-b);u0,u1=(a-ox,c-ox) if h else (b-oy,e-oy)
+            s.poly([(a,-b,zb[i]),(c,-e,zb[j]),(c,-e,zt[j]),(a,-b,zt[i])],[(u0/tw,(zb[i]-oz)/th),(u1/tw,(zb[j]-oz)/th),(u1/tw,(zt[j]-oz)/th),(u0/tw,(zt[i]-oz)/th)],m)
     def box(s,x,y,z,w,d,h,m,rot=0):
         c,q=math.cos(rot),math.sin(rot);s.prism([(x+a*w/2*c-b*d/2*q,y+a*w/2*q+b*d/2*c) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))],[z,z+h],m)
     def sup(s,x,y,z,w,d,h,m,e=.28,e2=None,rot=0,tilt=(0,0),nu=36,nv=18):

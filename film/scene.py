@@ -60,11 +60,48 @@ cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
 for i in(1012,1013,1025,1026,1048,1050):D['parts'][i]['m']='pacific'
 for p in D['parts']:
     if p['g']=='CORE' and p['m']=='glass':p['m']='glass_clear'          # low-iron balustrade
+D['parts'][705]['p']=[(18.3,41),(21.4,41),(21.4,47.2),(18.3,47.2)];D['parts'].append(dict(D['parts'][703],p=[(36,41),(36.3,41),(36.3,43.3),(36,43.3)]))          # close gaps in the floor
+# downlights as on the revised ceiling plan (living, kitchen) and its alternate (entry, porch); the web model has them 2.1 ft west and .75 ft south
+for q in D['lamps']:
+    if q[4]==1:q[0]+=(1.65 if 45.8<q[0]<46 and 57<q[1]<60.5 else 2.1);q[1]-=.75
+D['lamps']=[q for q in D['lamps'] if q[4]!=1 or not(q[1]>41.5 or q[0]>37 and 25<q[1]<33 or q[0]>42 and 10<q[1]<21) or 47<q[0]<48 and 56<q[1]<60]
+A_=lambda z,f,L:D['lamps'].extend([x,s,z,f,1,1] for x,s in L)
+A_(174.73,164.73,[(24.06,43.9),(29.05,43.9),(34.04,43.9),(24.06,49.85),(34.04,49.85),(24.06,56.9),(34.04,56.9),(24.06,62.7),(29.05,62.7),(34.04,62.7),     # living
+ (37.6,45.4),(41.1,45.4),(44.6,45.4),(44.6,41.75),(41.83,49.9),(41.83,53.9),(41.83,57.95),(47.68,47.8),(47.68,50.65),(47.68,53.45),(47.68,60.7),(37.95,65.2),(42.83,65.2),(47.68,65.2),(20.35,1.79),(9.2,8.05)])
+A_(174.73,164.23,[(x,s) for s in(26.7,31.53) for x in(37.81,42.34,46.87)]);A_(174.2,164.2,[(46.84,s) for s in(11.34,15.57,19.79)])
+AIM={(x,31.53):(0,-.36) for x in(37.81,42.34,46.87)}        # the three at the charred wall are wall washers
+# over the island: Stickbulb linear pendant, clear white oak bar, matte black stem and canopy, 36 in above the top, 3000 K
+z_=167.77+3
+for w_,l_,s_,z0,z1,m_ in((.0625,8.33,53.95,z_+.012,z_+.104,'oak_stick'),(.04,8.27,53.95,z_,z_+.012,'led_k'),(.075,.34,53.95,z_+.03,z_+.125,'black_m'),(.031,.031,53.95,z_+.125,174.61,'black_m'),(.458,.625,53.95,174.6,174.73,'black_m')):
+    D['parts'].append(dict(m=m_,g='L1',k='light',r='kitchen',p=[(40.2+a*w_/2,s_+c*l_/2) for a,c in((-1,-1),(1,-1),(1,1),(-1,1))],z=[z0,z1]))
+M.add('led_k','#ffe6c8',.5,e='#ffc88f',en=20,ed=2,nosamp=1);M.add('oak_stick','#dcc39c',.5,bump=30,bs=.06);M.add('black_m','#121213',.6,.3)
+# 85 inch television; hand-woven rug
+D['parts'][818].update(p=[(21.42,53.8-3.09),(21.53,53.8-3.09),(21.53,53.8+3.09),(21.42,53.8+3.09)],z=[168.16,171.64])
+M.MD['rug2']=dict(c='#ffffff',r=1,t='rug',tw=11.8,th=13.2,org=(23.4,47.2,0),bump=60,bs=.12);D['parts'][909].update(p=[(23.4,47.2),(35.2,47.2),(35.2,60.4),(23.4,60.4)],m='rug2')
+# corner window by the fireplace: wall core and outside cladding stood 1.2 in proud of the plaster; now flush up to the frame. Corner post black
+def clampx(i,x):D['parts'][i]['p']=[(min(q[0],x),q[1]) for q in D['parts'][i]['p']]
+for i in(246,252,253,464,474):clampx(i,21.3)
+for i in(243,244,245):clampx(i,21.4)
+for i in(760,761,763):D['parts'][i]['p']=[(q[0],60.5 if q[1]>59.9 and q[0]>21 else q[1]) for q in D['parts'][i]['p']]
+for i in(233,243):D['parts'][i]['m']='steel'
+# cooking: the plan has a 36 in five-burner gas hob and a separate 15 in induction module on its sink side (built in props.hobs)
+for i in range(1017,1023):D['parts'][i].update(p=[(47.5,58),(47.52,58),(47.52,58.02),(47.5,58.02)],z=[167.6,167.7])
+# fireplace: light grey plaster wall, Storm Negro hearth, blackened steel panels under a knife-thin steel mantel
+M.MD['plaster_fp'].update(c='#f1f3f4');M.add('patina','#4a4b4d',.36,.75,bump=1.1,bs=.05)
+R_=lambda x0,x1,s0,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
+D['parts'][816].update(p=R_(21.4,22.6,48.0,59.3),z=[165.13,165.73],m='storm_negro');D['parts'][817].update(p=R_(21.4,22.3,48.2,59.1),m='steel')
+D['parts'][770].update(p=R_(21.4,21.62,48.2,51),z=[165.73,167.08],m='patina');D['parts'][771].update(p=R_(21.4,21.62,56.6,59.1),z=[165.73,167.08],m='patina')
+for q,z_ in((R_(21.4,21.92,48.05,59.25),[167.08,167.115]),(R_(21.4,21.62,51,56.6),[165.73,165.80])):D['parts'].append(dict(D['parts'][770],p=q,z=z_))
+# oak caps on the outside of the glass, one per tread, so the balustrade looks clamped in the wood
+gs1=max(q[1] for q in D['parts'][1441]['p']);gs0=min(q[1] for q in D['parts'][1441]['p'])
+for i in range(1423,1441):
+    p=D['parts'][i];x0_,x1_=min(q[0] for q in p['p']),max(q[0] for q in p['p']);p['p']=[(a_,min(c_,gs0-.012)) for a_,c_ in p['p']]
+    D['parts'].append(dict(p,p=[(x0_,gs1+.012),(x1_,gs1+.012),(x1_,gs1+.15),(x0_,gs1+.15)]))
 # band between the lower and upper dining windows: black like the frames, on all three sides
-for i in(273,286,514,525):D['parts'][i]['m']='steel'
+for i in(273,286,514,525,261,271,274,284):D['parts'][i]['m']='steel'     # and the window corners by the tree
 for i in(271,274,284,287):
     p=D['parts'][i];D['parts'].append(dict(p,m='steel',z=[174.3,p['z'][1]]));p['z']=[p['z'][0],174.3]
-D['parts'].append(dict(p,m='steel',p=[(13.44,29.2),(18.35,29.2),(18.35,29.3),(13.44,29.3)],z=[174.3,175.98]))
+for q in([(13.44,29.2),(18.42,29.2),(18.42,29.3),(13.44,29.3)],[(18.3,24.96),(18.42,24.96),(18.42,29.3),(18.3,29.3)]):D['parts'].append(dict(p,m='steel',p=q,z=[174.68,175.98]))      # edge of the upstairs landing, round the corner to the stair
 DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
@@ -127,7 +164,7 @@ par=list(range(len(clust)))
 def find(a):
     while par[a]!=a:a=par[a]
     return a
-flat=lambda c:c[1]['z'][1]-c[1]['z'][0]<.07 and c[1]['m'] in('rug','wool_grey')
+flat=lambda c:c[1]['z'][1]-c[1]['z'][0]<.07 and c[1]['m'] in('rug','wool_grey','rug2')
 for a in range(len(clust)):
     for c in range(a):
         p,q=clust[a],clust[c];A,C=p[2],q[2]
@@ -136,7 +173,7 @@ gr={}
 for a,c in enumerate(clust):gr.setdefault(find(a),[]).append(c)
 sph=[q for q in D['sph'] if q['m'] not in('green',) and not q['m'].startswith('leaf')]
 # nine Tom Dixon Melt pendants, A to I from the tree end: x, s, medium or mini, finish, top of globe in inches above the floor
-MELT=dict(A=(22.2,34.6,1,'cu',102),B=(23.4,35.9,0,'cu',75),C=(24.3,34.3,1,'ch',96),D=(25.2,35.6,0,'ch',91),E=(26.6,35.6,1,'cu',94),F=(27.6,34.4,1,'cu',106),G=(27.7,35.3,0,'ch',114),H=(28.3,35.7,0,'cu',96),I=(28.9,34.8,1,'ch',86))
+MELT=dict(A=(22.08,35.68,1,'cu',102),B=(23.16,35.93,0,'cu',75),C=(23.74,34.18,1,'ch',96),D=(25.25,34.18,0,'ch',91),E=(25.17,35.93,1,'cu',94),F=(26.91,34.77,1,'cu',106),G=(26.91,36.19,0,'ch',114),H=(27.99,35.44,0,'cu',96),I=(28.84,34.01,1,'ch',86))
 sph=[q for q in sph if not(q['g']=='L1' and q['m'] in('copper','smoke') and q['c'][2]>172)]
 for k_,(x,s,big,fin,top) in MELT.items():MELT[k_]=(x,s,.82 if big else .458,'melt_'+fin,F+top/12)
 def hang(k_):
@@ -219,10 +256,19 @@ for q in D['lamps']:
     x,s,z,fz,lv=q[:5]
     if lv not in(1,2):continue
     par_=ROOT if lv==1 else L2G;b=d1 if lv==1 else d2;b.lathe(x,s,E(z)-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14)
-    o=light('SPOT','lamp',(x,-s,E(z)-.08),(1,.84,.67) if lv==1 and x>36 and s>42 else WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(.7 if lv==1 and x>36 and s>42 else 1.0 if z<180 else 2.6)))
+    o=light('SPOT','lamp',(x,-s,E(z)-.08),(1,.84,.67) if lv==1 and x>36 and s>42 else WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8)
+    for (ax,as_),(tx,ts) in AIM.items():
+        if lv==1 and abs(ax-x)+abs(as_-s)<.5:o.rotation_euler=Vector((tx,-ts*-1 if ts else 0,-1)).to_track_quat('-Z','Y').to_euler()
+    LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(.7 if lv==1 and x>36 and s>42 else 1.0 if z<180 else 2.6)))
+# step lights: porch wall 18 in, charred entry wall 12 in, riser between entry and dining
+M.add('step','#ffe2ba',.5,e='#ffc078',en=11,ed=.2,nosamp=1)
+for x,s,z,ew in[(42.17,s_,165.75,1) for s_ in(11.34,15.57,19.79)]+[(x_,33.05,165.23,0) for x_ in(38.86,45.84)]:
+    d1.box(x,s,E(z)-.11,.03 if ew else .42,.42 if ew else .03,.2,'step')
+    o=light('SPOT','step',(x+.08*ew,-s+.08*(1-ew),E(z)),WARM,ROOT,shadow_soft_size=.1,spot_size=2.4,spot_blend=.9);o.rotation_euler=Vector((.7*ew,.7*(1-ew),-1)).to_track_quat('-Z','Y').to_euler();LAMP.append((o,1,21.2,.07))
 d1.obj('disc1',(0,0,0),SLG);d2.obj('disc2',(0,0,0),RFG)
 def area(loc,to,w,h,col):
     o=light('AREA','a',loc,col,ROOT,shape='RECTANGLE',size=w,size_y=h);o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
+STICK=area((40.2,-53.95,E(167.77+2.99)),(40.2,-53.95,E(160)),.05,8.2,(1,.80,.60))
 f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=light('POINT','pend',(25.4,-35.2,f+7.2),WARM,ROOT,shadow_soft_size=1.0)
 TREEL=light('POINT','treel',(20.2,-36.2,f+5),(1,.6,.28),ROOT,shadow_soft_size=1.2);TABL=light('POINT','tabl',(25.1,-35.1,f+4.0),(1,.55,.24),ROOT,shadow_soft_size=.5)
 PEND.visible_glossy=TREEL.visible_glossy=TABL.visible_glossy=False
@@ -349,7 +395,7 @@ def setup(t):
     for o,e_ in EDAY:o.data.energy=e_*(1-n)**1.5;o.hide_render=inn or n>.98
     for (o,e_),a_,b_ in((EFIRE,.6,.42),(ETREE,.4,.5)):o.data.energy=e_*(a_*(1-n)+b_*n);o.hide_render=inn
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
-    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
+    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
     for o,e_ in BASE:o.data.energy=e_*ss(t,20.9,21.5);o.hide_render=t<20.9 or t>36.5
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
     for o in EAVE:o.hide_render=t<20.4
@@ -369,6 +415,8 @@ def setup(t):
         u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6375,-50.4675,13.17))
         T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+3.58*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
         CO.location=e;CO.rotation_euler=(math.pi/2-el,0,h_-math.pi/2);L=L*(1-u)+35*u;R_=.015
+    if os.environ.get('CAM'):         # close-up check: CAM=ex,es,ez,gx,gs,gz,lens with heights in feet above the main floor
+        q=[float(v) for v in os.environ['CAM'].split(',')];e,g=Vector((q[0],-q[1],q[2]+F-TABLE)),Vector((q[3],-q[4],q[5]+F-TABLE));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler();L=q[6]
     gl=2.6<t<45.5                   # no lamp glare on the stone while the plan is read from above
     for o in LIGHTS:o.visible_glossy=gl and o.name.split('.')[0] not in NOGL
     cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
