@@ -25,23 +25,65 @@ body=255*(nd.grey_erosion(line,size=(7,7))/255.)**2.2;body[poche]=0   # thick, d
 sheet[oy:oy+h,ox:ox+w]=body
 ink=np.array([10,10,12]);pap=np.array([252,249,243]);a=(sheet/255.)[...,None]
 im=Image.fromarray((ink*(1-a)+pap*a).astype(np.uint8));d=ImageDraw.Draw(im)
-P=lambda x,s:((x-X0)*K,(s-S0)*K);F=lambda i,s:ImageFont.truetype(f'{fonts}/f{i}.ttf',int(s*K))
+P=lambda x,s:((x-X0)*K,(s-S0)*K);F=lambda i,s:ImageFont.truetype(f'{fonts}/ArchitectsDaughter-Regular.ttf',int(s*K))
+rng=np.random.default_rng(3)
+def field(cell,amp):      # smooth random field over the sheet
+    a=Image.fromarray(rng.random((H//cell+3,W//cell+3)).astype('f4')).resize(((W//cell+3)*cell,(H//cell+3)*cell),Image.BICUBIC);return (np.asarray(a)[:H,:W]-.5)*2*amp
+def hand(x,s,t,size,rot=0):          # lettering put down by hand: every letter sits a little differently
+    f=F(0,size);w=int(f.getlength(t)*1.3+size*K);L=Image.new('L',(w,int(size*K*2.2)));u=size*K*.4
+    for ch in t:
+        g_=Image.new('L',(int(size*K*2.4),L.height));ImageDraw.Draw(g_).text((size*K*.7,size*K*1.5+rng.normal(0,.03)*size*K),ch,font=f,fill=255,anchor='ls',stroke_width=max(1,int(size*K*.022)),stroke_fill=255)
+        g_=g_.rotate(rng.normal(0,2.2),center=(size*K,size*K));L.paste(255,(int(u-size*K*.7),0),g_);u+=f.getlength(ch)*rng.uniform(1.02,1.12)
+    b_=L.getbbox();L=L.crop(b_).rotate(rot+rng.normal(0,.7),expand=True,resample=Image.BICUBIC);c_,e_=P(x,s);return L,(int(c_-L.width/2),int(e_-L.height/2))
 D=json.load(open(model))['DATA'];g=(70,68,66)
 for i in list(range(910,923))+list(range(923,929)):            # sofa and tables, as in the model
     d.polygon([P(*q) for q in D['parts'][i]['p']],outline=g,width=8)
+LAB=[]
 for x,s,t in((12.7,11,'OFFICE'),(27,8,'BED 4'),(38.2,9.2,'BATH 4'),(27.6,19,'WC'),(35.7,18.9,'MUD'),(42,28,'ENTRY'),(25.2,39.6,'DINING'),(27.3,46.2,'LIVING'),(44.6,62,'KITCHEN'),(43.6,38.4,'PANTRY'),(6.2,35,'PATIO')):
-    f=F(2,1.3);b=d.textbbox(P(x,s),t,font=f,anchor='mm');d.rectangle([b[0]-8,b[1]-6,b[2]+8,b[3]+6],fill=tuple(pap));d.text(P(x,s),t,font=f,fill=tuple(ink),anchor='mm')
+    LAB.append((hand(x,s,t,1.75),True))
 gx=[v/12.5-OX for v in(490,530,582,659,717,756,936,1011,1043,1074,1113)];tx=["3'-2\"","4'-2 1/2\"","6'-1 1/2\"","4'-8\"","3'-1 1/2\"","14'-4 1/2\"","5'-11 1/2\"","2'-7\"","2'-6\"","3'-1 1/2\""]
 gs=[v/12.5-OS for v in(191,232,269,433,467,554,707,782,942,1004,1030)];ts=["3'-2 1/2\"","3'-0 1/2\"","13'-1 1/2\"","2'-8 1/2\"","6'-11\"","12'-3 1/2\"","5'-11 1/2\"","12'-9\"","5'-0\"","2'-0\""]
-f=F(3,.82)
 def tick(x,s):a,b=P(x,s);d.line([a-15,b+15,a+15,b-15],fill=tuple(ink),width=8)
 s=71.6;d.line([P(gx[0],s),P(gx[-1],s)],fill=tuple(ink),width=5)
 for i,x in enumerate(gx):
     tick(x,s)
-    if i<10:d.text(P((x+gx[i+1])/2,s-.62),tx[i],font=f,fill=tuple(ink),anchor='mm')
+    if i<10:LAB.append((hand((x+gx[i+1])/2,s-.75,tx[i],.95 if gx[i+1]-x>3.4 else .74),False))
 x=-7.5;d.line([P(x,gs[0]),P(x,gs[-1])],fill=tuple(ink),width=5)
 for i,s in enumerate(gs):
     tick(x,s)
     if i<10:
-        t=Image.new('L',(330,66));ImageDraw.Draw(t).text((165,33),ts[i],font=f,fill=255,anchor='mm');t=t.rotate(90,expand=True);a,b=P(x-.62,(s+gs[i+1])/2);im.paste(tuple(ink),(int(a-33),int(b-165)),t)
+        LAB.append((hand(x-.8,(s+gs[i+1])/2,ts[i],.95 if gs[i+1]-s>4 else .74,90),False))
+# soft pencil set-out under the ink: walls ruled past their corners
+G=Image.new('L',(W,H),0);gd=ImageDraw.Draw(G)
+def pencil(a,b,c,e,v,w):
+    n=14;q=[(a+(c-a)*k/n+rng.normal(0,1.1),b+(e-b)*k/n+rng.normal(0,1.1)) for k in range(n+1)];gd.line(q,fill=v,width=w,joint='curve')
+for p in D['parts']:
+    if p['g']!='L1' or p['k']!='wall':continue
+    q=p['p'];xs=[c[0] for c in q];ss=[c[1] for c in q];x0,x1,s0,s1=min(xs),max(xs),min(ss),max(ss)
+    if max(x1-x0,s1-s0)<4:continue
+    for off in(0,1):
+        o1,o2=rng.uniform(1.0,2.8,2);j1,j2=rng.normal(0,.06,2)
+        if x1-x0>s1-s0:y=(s0,s1)[off];pencil(*P(x0-o1,y+j1),*P(x1+o2,y+j2),125,4)
+        else:y=(x0,x1)[off];pencil(*P(y+j1,s0-o1),*P(y+j2,s1+o2),125,4)
+# loose diagonal pencil shading on the patio side and in the entry
+def hatch(x0,x1,s0,s1,v=70,step=.55):
+    k=-(s1-s0)
+    while k<x1-x0:
+        a,b,c,e=x0+k,s1,x0+k+(s1-s0),s0
+        if a<x0:b-=x0-a;a=x0
+        if c>x1:e+=c-x1;c=x1
+        pencil(*P(a+rng.normal(0,.12),b+rng.normal(0,.12)),*P(c+rng.normal(0,.12),e+rng.normal(0,.12)),v,5);k+=step*rng.uniform(.8,1.25)
+hatch(42.8,48.4,24.5,33.6);hatch(18.6,37,34.2,40.3,45,.8)
+gray=np.asarray(im.convert('L')).astype('f4')/255
+# uneven ink: thins and thickens, dry patches, wobbling edges
+yy,xx=np.mgrid[0:H,0:W].astype('f4');dx=field(150,3.6)+field(46,1.5);dy=field(150,3.6)+field(46,1.5)
+gray=nd.map_coordinates(gray,[yy+dy,xx+dx],order=1,mode='nearest');inkv=np.clip((gray-.02)/.9+field(70,.1)*(gray<.8),0,1)
+fine=nd.gaussian_filter(rng.normal(0,1,(H,W)).astype('f4'),1.3);fine/=fine.std();streak=nd.gaussian_filter(rng.normal(0,1,(H,W)).astype('f4'),(14,1.6));streak=nd.rotate(streak,0);streak/=streak.std()
+dark=1-inkv;dark*=np.clip(.95+.035*fine+.05*streak,0,1)
+pc=np.asarray(G).astype('f4')/255*np.clip(.75+.45*fine,0,1);dark=np.maximum(dark,pc*.62)
+A=Image.fromarray((np.clip(dark,0,1)*255).astype('u1'))
+for (L,q),clear in LAB:
+    if clear:halo=Image.new('L',(L.width+60,L.height+44),0);ImageDraw.Draw(halo).rounded_rectangle([12,10,L.width+48,L.height+34],24,fill=255);from PIL import ImageFilter;A.paste(0,(q[0]-30,q[1]-22),halo.filter(ImageFilter.GaussianBlur(7)))
+    A.paste(245,q,L)
+a=(np.asarray(A)/255.)[...,None];im=Image.fromarray((pap*(1-a)+ink*a).clip(0,255).astype('u1'))
 im.save(out,quality=93);print(im.size)

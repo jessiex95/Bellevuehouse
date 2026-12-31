@@ -4,7 +4,7 @@ from PIL import Image,ImageFilter
 rng=np.random.default_rng(5);PX=22;BW,BL,NB,NL=int(9.5*PX),int(87*PX),8,2;W,H=BW*NB,BL*NL
 def noise(w,h,sx,sy):       # smooth noise with features sx by sy pixels
     a=rng.random((max(2,h//sy+3),max(2,w//sx+3))).astype('f4');return np.asarray(Image.fromarray(a).resize((int(a.shape[1]*sx),int(a.shape[0]*sy)),3))[:h,:w]-.5
-out=np.zeros((H,W,3),'f4');base=np.array([209,179,146],'f4')
+out=np.zeros((H,W,3),'f4');base=np.array([205,181,148],'f4')
 for c in range(NB):
     off=[0,.42,.71,.2,.55,.88,.33,.64][c]
     for r in range(NL):

@@ -71,10 +71,16 @@ class Mats:
         if d.get('e'):
             b.inputs['Emission Color'].default_value=lin(d['e']);t.l.new(t.math('MULTIPLY',R,t.math('MULTIPLY_ADD',T.outputs['night'],d.get('en',d.get('ei',1)*3),d.get('ed',.15))),b.inputs['Emission Strength'])
         if name.startswith('glass') or name in('water',):
-            fr=t('ShaderNodeFresnel',{'IOR':1.45});tr=t('ShaderNodeBsdfTransparent',{0:(.86,.9,.9,1) if name=='glass' else (.68,.67,.66,1) if name=='glass_smk' else (.6,.64,.66,1)});gl=t('ShaderNodeBsdfGlossy',{'Roughness':.03 if name!='glass_priv' else .4})
-            sh=t('ShaderNodeMixShader',{0:t.math('MULTIPLY',fr.outputs[0],.75)});t.l.new(tr.outputs[0],sh.inputs[1]);t.l.new(gl.outputs[0],sh.inputs[2]);sh=sh.outputs[0]
+            fr=t('ShaderNodeFresnel',{'IOR':1.45});tr=t('ShaderNodeBsdfTransparent',{0:(.86,.9,.9,1) if name=='glass' else (.985,.99,.985,1) if name=='glass_clear' else (.68,.67,.66,1) if name=='glass_smk' else (.6,.64,.66,1)});gl=t('ShaderNodeBsdfGlossy',{'Roughness':.03 if name!='glass_priv' else .4})
+            sh=t('ShaderNodeMixShader',{0:t.math('MULTIPLY',fr.outputs[0],.3 if name=='glass_clear' else .75)});t.l.new(tr.outputs[0],sh.inputs[1]);t.l.new(gl.outputs[0],sh.inputs[2]);sh=sh.outputs[0]
             if name=='glass_priv':
                 x=t('ShaderNodeMixShader',{0:.45});t.l.new(sh,x.inputs[1]);t.l.new(b.outputs[0],x.inputs[2]);sh=x.outputs[0]
+        if d.get('glow'):        # blown globe with a thin metal film: a mirror you can see into once it is lit
+            c=lin(d['c']);tr=t('ShaderNodeBsdfTransparent',{0:tuple(v**.8 for v in c[:3])+(1,)});gl=t('ShaderNodeBsdfGlossy',{0:c,'Roughness':.035});lw=t('ShaderNodeLayerWeight',{'Blend':.42})
+            x=t('ShaderNodeMixShader',{0:t.math('MULTIPLY_ADD',lw.outputs[1],.36,.6,True)});t.l.new(tr.outputs[0],x.inputs[1]);t.l.new(gl.outputs[0],x.inputs[2])
+            oc=t('ShaderNodeTexCoord').outputs['Object'];nz=t('ShaderNodeTexNoise',{0:oc,'Scale':.95,'Detail':1.6,'Distortion':2.6});rp=t('ShaderNodeValToRGB',{0:nz.outputs[0]});q=rp.color_ramp;q.elements[0].position=.46;q.elements[0].color=(0,0,0,1);q.elements[1].position=.5;q.elements[1].color=(1,1,1,1);k=q.elements.new(.545);k.color=(.03,.03,.03,1);k=q.elements.new(.62);k.color=(.35,.35,.35,1);k=q.elements.new(.68);k.color=(0,0,0,1)
+            em=t('ShaderNodeEmission',{0:lin(d['glow']),1:t.math('MULTIPLY',t.math('MULTIPLY',rp.outputs[0],T.outputs['night']),t.math('MULTIPLY',t.math('SUBTRACT',1,lw.outputs[1]),d['en']))})
+            ad=t('ShaderNodeAddShader');t.l.new(x.outputs[0],ad.inputs[0]);t.l.new(em.outputs[0],ad.inputs[1]);x=t('ShaderNodeMixShader',{0:R});t.l.new(b.outputs[0],x.inputs[1]);t.l.new(ad.outputs[0],x.inputs[2]);sh=x.outputs[0]
         if snow>=2 and (name.startswith('leaf') or name=='green'):
             im=t('ShaderNodeTexImage');im.image=s.image('leaf');tr=t('ShaderNodeBsdfTransparent');x=t('ShaderNodeMixShader',{0:t.math('GREATER_THAN',im.outputs[1],.4)});t.l.new(tr.outputs[0],x.inputs[1]);t.l.new(sh,x.inputs[2]);sh=x.outputs[0]
         if clip:

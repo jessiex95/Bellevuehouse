@@ -10,8 +10,8 @@ M=Mats(r['MD'],EXP);props.materials(M)
 for k,v in dict(richlite=dict(r=.42),steel=dict(m=.6),xmas=dict(c='#ffd9a0',e='#ffb055',en=22,ed=0,nosamp=1),fire=dict(en=26,ed=0,nosamp=1),ember=dict(en=5,ed=0,nosamp=1),led=dict(en=7,ed=0),shade=dict(en=3,ed=0),copper=dict(r=.16),smoke=dict(r=.12)).items():M.MD[k].update(v)
 for k in('shade','led','screen'):M.MD[k].setdefault('e','#ffd9a0')
 M.MD['oak_floor'].update(c='#ffffff',t='oak',tw=6.333,th=14.5,r=.48);M.MD['tread'].update(c='#ffffff',t='oak',tw=6.333,th=14.5)      # 9.5 in x 87 in pale oak boards
-[M.MD[k].update(own=1) for k in('conc','concw','concd','conc_bf')]                 # foundation, retaining walls, entry wall and steps are concrete from the start
-M.MD['oak_floor']['clay']=M.MD['tile_gris']['clay']='#c9a56f';M.MD['sahara'].update(c='#e6e2d9',r=.5);M.MD['counter_beige'].update(c='#eeebe4');M.add('seam_k','#98938a',.8);M.add('skirt','#8b8378',.95);M.add('terrain','#777',1)
+M.MD['conc']['c']='#9f9e99';[M.MD[k].update(own=1) for k in('conc','concw','concd','conc_bf')]                 # foundation, retaining walls, entry wall and steps are concrete from the start
+M.MD['oak_floor']['clay']=M.MD['tile_gris']['clay']='#c9a56f';M.MD['sahara'].update(c='#d9d3ca',r=.5);M.MD['pacific']=dict(c='#ffffff',r=.42,t='pacific',tw=10.5,th=5.25);M.MD['glass_clear']=dict(M.MD['glass']);M.MD['counter_beige'].update(c='#eeebe4');M.add('seam_k','#98938a',.8);M.add('skirt','#8b8378',.95);M.add('terrain','#777',1)
 clamp=lambda v:max(0.,min(1.,v));ss=lambda t,a,b:(lambda u:u*u*(3-2*u))(clamp((t-a)/(b-a)))
 def back(t,a,d,k=1.1):u=clamp((t-a)/d)-1;return max(0,1+(k+1)*u**3+k*u*u) if t>a else 0
 def empty(n,p=None,z=0):o=bpy.data.objects.new(n,None);bpy.context.collection.objects.link(o);o.parent=p;o.location=(0,0,z);return o
@@ -57,7 +57,15 @@ for i_ in(149,152,155,158,199,202,205):      # kitchen glazing reads as one blac
     p=D['parts'][i_];Z=p['z'];p['z']=[Z[0],168.9];D['parts']+=[dict(p,z=[168.9,174.3],m='steel'),dict(p,z=[174.3,Z[1]])]
 D['lines']=[l for l in D['lines'] if not(l[7]=='L1' and abs(l[1]-43.3)<.06)]     # the tall wall has its own fronts now
 cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
-DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(1006,1010),829,830,831,832}
+for i in(1012,1013,1025,1026,1048,1050):D['parts'][i]['m']='pacific'
+for p in D['parts']:
+    if p['g']=='CORE' and p['m']=='glass':p['m']='glass_clear'          # low-iron balustrade
+# band between the lower and upper dining windows: black like the frames, on all three sides
+for i in(273,286,514,525):D['parts'][i]['m']='steel'
+for i in(271,274,284,287):
+    p=D['parts'][i];D['parts'].append(dict(p,m='steel',z=[174.3,p['z'][1]]));p['z']=[p['z'][0],174.3]
+D['parts'].append(dict(p,m='steel',p=[(13.44,29.2),(18.35,29.2),(18.35,29.3),(13.44,29.3)],z=[174.3,175.98]))
+DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
     if k not in stat:stat[k]=(B(M,snow),par)
@@ -127,6 +135,12 @@ for a in range(len(clust)):
 gr={}
 for a,c in enumerate(clust):gr.setdefault(find(a),[]).append(c)
 sph=[q for q in D['sph'] if q['m'] not in('green',) and not q['m'].startswith('leaf')]
+# nine Tom Dixon Melt pendants, A to I from the tree end: x, s, medium or mini, finish, top of globe in inches above the floor
+MELT=dict(A=(22.2,34.6,1,'cu',102),B=(23.4,35.9,0,'cu',75),C=(24.3,34.3,1,'ch',96),D=(25.2,35.6,0,'ch',91),E=(26.6,35.6,1,'cu',94),F=(27.6,34.4,1,'cu',106),G=(27.7,35.3,0,'ch',114),H=(28.3,35.7,0,'cu',96),I=(28.9,34.8,1,'ch',86))
+sph=[q for q in sph if not(q['g']=='L1' and q['m'] in('copper','smoke') and q['c'][2]>172)]
+for k_,(x,s,big,fin,top) in MELT.items():MELT[k_]=(x,s,.82 if big else .458,'melt_'+fin,F+top/12)
+def hang(k_):
+    x,s,r_,m_,zt=MELT[k_];b=B(M);z=E(zt-.76*r_);props.melt(b,x,s,z,r_,m_,random.Random(ord(k_)*7));b.tube([(x,s,E(zt)+.3),(x,s,E(185.1))],.011,'steel_lt',6);pop(b.obj('melt',(x,-s,E(185)),ROOT),x,s)
 for v in gr.values():
     bx=[min(c[2][0] for c in v),min(c[2][1] for c in v),max(c[2][2] for c in v),max(c[2][3] for c in v)];b=B(M,1 if v[0][1]['g']=='SITE' else 0)
     for c in v:put(b,c[1])
@@ -136,6 +150,7 @@ for v in gr.values():
     pop(b.obj('cl',(x,-s,max(c[1]['z'][1] for c in v)-TABLE if pend else z),ROOT),x,s)
 for q in sph:
     if q['g']=='SITE' and inside(*q['c'][:2]) or (q['g']=='L1' and q.get('r')!='living'):b=B(M,1 if q['g']=='SITE' else 0);b.sup(q['c'][0],q['c'][1],E(q['c'][2]),2*q['rad'],2*q['rad'],2*q['rad']*q.get('sy',1),q['m'],.8 if q['m']=='boulder' else 1,.8 if q['m']=='boulder' else 1,rnd.random()*3);pop(b.obj('sp',(q['c'][0],-q['c'][1],E(q['c'][2]-q['rad']*.8)),ROOT),*q['c'][:2])
+[hang(k_) for k_ in MELT]
 def piece(fn,x,s,z,*a):b=B(M);fn(b,*a);o=b.obj(fn.__name__,(x,-s,E(z)),ROOT);pop(o,x,s);return o
 for x in(22.1,25.1,28.1):piece(props.chair,x,32.35,F,x,32.35,1);piece(props.chair,x,37.85,F,x,37.85,-1)
 piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);FIN.append(piece(props.entry,43.4,32.5,164.23,rnd));ANI.pop();b=B(M);props.island(b);pop(b.obj('island',(40.6,-54.1,E(F)),ROOT),40.6,54.1);piece(props.appliances,45,44,F,rnd)
@@ -204,16 +219,22 @@ for q in D['lamps']:
     x,s,z,fz,lv=q[:5]
     if lv not in(1,2):continue
     par_=ROOT if lv==1 else L2G;b=d1 if lv==1 else d2;b.lathe(x,s,E(z)-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14)
-    o=light('SPOT','lamp',(x,-s,E(z)-.08),(1,.84,.67) if lv==1 and x>36 and s>42 else WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(1.0 if z<180 else 2.6)))
+    o=light('SPOT','lamp',(x,-s,E(z)-.08),(1,.84,.67) if lv==1 and x>36 and s>42 else WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(.7 if lv==1 and x>36 and s>42 else 1.0 if z<180 else 2.6)))
 d1.obj('disc1',(0,0,0),SLG);d2.obj('disc2',(0,0,0),RFG)
 def area(loc,to,w,h,col):
     o=light('AREA','a',loc,col,ROOT,shape='RECTANGLE',size=w,size_y=h);o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
 f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=light('POINT','pend',(25.4,-35.2,f+7.2),WARM,ROOT,shadow_soft_size=1.0)
 TREEL=light('POINT','treel',(20.2,-36.2,f+5),(1,.6,.28),ROOT,shadow_soft_size=1.2);TABL=light('POINT','tabl',(25.1,-35.1,f+4.0),(1,.55,.24),ROOT,shadow_soft_size=.5)
+PEND.visible_glossy=TREEL.visible_glossy=TABL.visible_glossy=False
 PORCH=light('POINT','porch',(45.8,-19,E(173.6)),WARM,ROOT,shadow_soft_size=.3);UNDER=area((48.2,-57,E(170.3)),(47.5,-57,E(167.7)),3,.3,WARM)
+b=B(M);BASE=[]                    # basement lights, seen down the stair
+for q in D['lamps']:
+    if q[4]==0 and 14<q[0]<27 and 21<q[1]<34:b.lathe(q[0],q[1],E(q[2])-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14);BASE.append((light('SPOT','base',(q[0],-q[1],E(q[2])-.08),WARM,ROOT,shadow_soft_size=.16,spot_size=2.4,spot_blend=.8),520))
+b.obj('disc0',(0,0,0),ROOT);BASE+=[(light('POINT','well',(27.5,-27.2,E(163.0)),WARM,ROOT,shadow_soft_size=.4),150),(light('POINT','well',(20.6,-27.2,E(161.5)),WARM,ROOT,shadow_soft_size=.4),130)]
+for o,_ in BASE[-2:]:o.visible_glossy=False
 HALL=light('POINT','hall',(43.4,-29.5,E(171.5)),(1,.66,.38),ROOT,shadow_soft_size=.6)
 APPL=[(light('POINT','appl',(x,-s,E(z)),(1,.88,.72),ROOT,shadow_soft_size=r_),e_*(2.4 if x<40 else 1)) for x,s,z,r_,e_ in((37.2,42.95,171.6,.06,16),(37.2,42.95,169.9,.06,16),(37.2,42.95,167.6,.06,16),(37.2,42.95,166.0,.06,12),(46.95,45.6,168.75,.05,7),(46.95,45.6,170.35,.05,6),(46.9,43.6,168.95,.05,3.5))]
-APPL+=[(area((40.2,-49.2,E(174.3)),(44.5,-43.4,E(168.6)),4,2.2,(1,.90,.80)),170)]
+APPL+=[(area((40.2,-49.2,E(174.3)),(44.5,-43.4,E(168.6)),4,2.2,(1,.90,.80)),170)];APPL[-1][0].visible_glossy=False
 HALL.visible_glossy=False       # keep the bulb out of the mirror
 OUTL=[]
 for x,sy,z,to,e in((52,-37,E(162.4),0,260),(52,-47,E(162.4),0,260),(52,-57,E(162.4),0,260)):OUTL.append((light('SPOT','ext',(x,sy,z),WARM,ROOT,shadow_soft_size=.15,spot_size=2.4,spot_blend=.7),e))
@@ -329,6 +350,7 @@ def setup(t):
     for (o,e_),a_,b_ in((EFIRE,.6,.42),(ETREE,.4,.5)):o.data.energy=e_*(a_*(1-n)+b_*n);o.hide_render=inn
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
     v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
+    for o,e_ in BASE:o.data.energy=e_*ss(t,20.9,21.5);o.hide_render=t<20.9 or t>36.5
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
     for o in EAVE:o.hide_render=t<20.4
     for x in LAMP:
@@ -344,12 +366,14 @@ def setup(t):
     e=Vector((e[0],-e[1],e[2]));g=Vector((g[0],-g[1],g[2]));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler()
     bpy.context.view_layer.update();snow(t);
     if t>43.4:                      # last move: rise over the island while turning until the plan is upright, as in the first frame
-        u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6313,-50.4563,13.17))
-        T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+2.98*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
+        u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6375,-50.4675,13.17))
+        T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+3.58*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
         CO.location=e;CO.rotation_euler=(math.pi/2-el,0,h_-math.pi/2);L=L*(1-u)+35*u;R_=.015
+    gl=2.6<t<45.5                   # no lamp glare on the stone while the plan is read from above
+    for o in LIGHTS:o.visible_glossy=gl and o.name.split('.')[0] not in NOGL
     cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
     sc.view_settings.exposure=.4*(1-n)+.35*pk+n*(1.3-1.1*ss(t,26.8,30.2))
-LE=700;valE={k:M.grpE.nodes[k].outputs[0] for k in('front','snow','night')};val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night')}
+LIGHTS=[o for o in bpy.data.objects if o.type=='LIGHT'];NOGL={o.name.split('.')[0] for o in LIGHTS if not o.visible_glossy};LE=700;valE={k:M.grpE.nodes[k].outputs[0] for k in('front','snow','night')};val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night')}
 sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SPP;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.04;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_input_passes='RGB_ALBEDO_NORMAL';cy.max_bounces=5;cy.diffuse_bounces=3;cy.glossy_bounces=3;cy.transparent_max_bounces=12;cy.sample_clamp_indirect=4;cy.sample_clamp_direct=30;cy.caustics_reflective=cy.caustics_refractive=False;cy.use_light_tree=True
 sc.render.use_persistent_data=True;sc.render.resolution_x=WD;sc.render.resolution_y=WD*9//16;sc.render.image_settings.file_format='PNG';sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
 if os.environ.get('THREADS'):sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ['THREADS'])

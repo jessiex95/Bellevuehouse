@@ -11,8 +11,8 @@ def materials(M):
     a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
-    a('slx','#c79a5c',.28,1,brush=1,e='#ffb868',en=1.1,ed=.35);a('slx_led','#fff0d8',.4,e='#ffcf90',en=34,ed=10)
-    a('gg_steel','#dde1e6',.25,.85,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('glass_smk','#888',.1)
+    a('slx','#c79a5c',.28,1,brush=1,e='#ffb868',en=1.1,ed=.35);a('slx_led','#ffdcae',.4,e='#ffa64a',en=26,ed=7);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
+    a('gg_steel','#a3a6aa',.27,.9,brush=1);a('gg_smoke','#85888d',.3,.7,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('glass_smk','#888',.1)
     a('mirror_r','#e8e6e2',.02,1);a('halo','#ffd9a0',.4,e='#ffb765',en=9,ed=.3);a('runner','#a9886a',1,bump=50,bs=.6,sheen=1)
     a('glassware','#dfe6e6',.03);a('tray','#3a2b20',.45);a('bulb','#ffd9a0',.4,e='#ffc37a',en=16,ed=.3,nosamp=1);a('spot','#fff0d8',.4,e='#ffcf96',en=14,ed=.2,nosamp=1);a('pine_l','#3f5a37',.8)
 def spray(b,p,d,L,rnd,m='needle',n=60,w=.5):
@@ -121,6 +121,22 @@ def entry(b,rnd):
     for x,s,w,h,m,rb in((43.0,32.5,.95,.75,'wrap_ivory','ribbon'),(44.0,32.45,.75,.95,'kraft','ribbon_i')):b.box(x,s,z,w,w*.85,h,m,.1);b.box(x,s,z-.002,.1,w*.85+.02,h+.012,rb,.1);b.box(x,s,z-.002,w+.02,.1,h+.012,rb,.1)
     lantern(b,39.9,32.5,z,1.7);lantern(b,39.0,32.7,z,1.15)
     b.box(43.3,28.6,z+.005,7.6,3.4,.05,'runner');b.box(43.3,28.6,z+.004,7.9,3.1,.045,'ribbon_i')
+def melt(b,x,s,z,r,m,rnd):
+    """Melt pendant: a globe that sagged while hot. Flattened crown, soft lobes, one or two thumb-like dents, LED module inside"""
+    nu,nv=64,40;ph=[rnd.uniform(0,6.28) for _ in range(6)];V=[]
+    dn=[(rnd.uniform(0,6.28),rnd.uniform(-.5,.45),rnd.uniform(.2,.3),rnd.uniform(.45,.6)) for _ in range(2)];dn=[(math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e),d,w) for a,e,d,w in dn];lean=rnd.uniform(0,6.28)
+    for j in range(nv+1):
+        f=-math.pi/2+math.pi*j/nv
+        for i in range(nu):
+            a=2*math.pi*i/nu;d=(math.cos(f)*math.cos(a),math.cos(f)*math.sin(a),math.sin(f));cf=math.cos(f)
+            k=1+cf*(.075*math.sin(2*a+ph[0]+1.3*d[2])+.05*math.sin(3*a+ph[1]-2.1*d[2]))+.05*math.sin(3.1*d[2]+ph[2])*cf
+            for u in dn:
+                g=math.acos(max(-1,min(1,d[0]*u[0]+d[1]*u[1]+d[2]*u[2])));k-=u[3]*math.exp(-(g/u[4])**2)
+            q=[d[0]*k,d[1]*k,d[2]*k*.93];q[0]+=.16*(.4-q[2])*math.cos(lean)*.6;q[1]+=.16*(.4-q[2])*math.sin(lean)*.6
+            if q[2]>.72:q[2]=.72+(q[2]-.72)*.18
+            V.append((x+q[0]*r,-s+q[1]*r,z+q[2]*r))
+    b.mesh(V,[(j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i) for j in range(nv) for i in range(nu)],m)
+    b.lathe(x,s,z+r*.74,[(r*.2,-.03),(r*.2,.02),(.04,.03),(.04,.35),(.0001,.36)],'copper' if m=='melt_cu' else 'steel_lt',20);b.lathe(x,s,z+r*.42,[(.0001,-.02),(r*.13,0),(r*.13,r*.2),(.0001,r*.21)],'melt_led',18)
 def island(b):
     """SieMatic SLX Pure: 6.5 mm top flush with the fronts, sloping brass grip channel all round with the light hidden in it"""
     x0,x1,s0,s1=38.7,42.5,48.0,60.2;zt=F+3.04;t=.0213;zc=zt-t;zf=zc-.148;z0=F+.33;m='storm_negro';fr=.062
@@ -142,9 +158,9 @@ def appliances(b,rnd):
         def bars(x0,x1,p,q,r_,t_,k,mat):       # rectangular ring between x0..x1
             for S0,S1,A,C in((p,q,r_,r_+k),(p,q,t_-k,t_),(p,p+k,r_+k,t_-k),(q-k,q,r_+k,t_-k)):b.box((x0+x1)/2,(S0+S1)/2,A,x1-x0,S1-S0,C-A,mat)
         bars(X-.02,X+.06,s0,s1,a,c,g+.02,'gg_black');bars(f,X,s0+e,s1-e,a+e,c-e,.042,'gg_steel')
-        if kind=='drawer':b.box((f+X)/2,m,fa,X-f-.004,fs1-fs0,fc-fa,'gg_steel');b.text('GAGGENAU',(f-.003,m,a+h*.47),(0,1,0),.036,'gg_ink');return
+        if kind=='drawer':b.box((f+X)/2,m,fa,X-f-.004,fs1-fs0,fc-fa,'gg_smoke');b.text('GAGGENAU',(f-.003,m,a+h*.47),(0,1,0),.036,'gg_ink');return
         ww=(fs1-fs0)*(.74 if h<1.7 else .79);o0,o1=m-ww/2,m+ww/2;p0=fa+(.27 if h<1.7 else .27);p1=fc-.40            # window opening
-        for S0,S1,A,C in((fs0,fs1,fa,p0),(fs0,fs1,p1,fc),(fs0,o0,p0,p1),(o1,fs1,p0,p1)):b.box((f+X)/2,(S0+S1)/2,A,X-f,S1-S0,C-A,'gg_steel')
+        for S0,S1,A,C in((fs0,fs1,fa,p0),(fs0,fs1,p1,fc),(fs0,o0,p0,p1),(o1,fs1,p0,p1)):b.box((f+X)/2,(S0+S1)/2,A,X-f,S1-S0,C-A,'gg_smoke')
         dp=1.15;lin_='gg_cav'           # cavity behind the window
         b.box(X+dp,m,p0-.05,.03,ww+.1,p1-p0+.1,lin_);b.box(X+dp/2,m,p0-.05,dp,ww+.1,.04,lin_);b.box(X+dp/2,m,p1+.01,dp,ww+.1,.04,lin_)
         for y in(o0-.03,o1+.03):b.box(X+dp/2,y,p0,dp,.04,p1-p0,lin_)
