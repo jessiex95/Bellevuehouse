@@ -1,0 +1,20 @@
+# Bloom, gentle contrast, vignette and grain, then encode. usage: python post.py <framesdir> <out.mp4> <last> [step] [width]
+import sys,os,subprocess,numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G
+from concurrent.futures import ProcessPoolExecutor
+d,out,last=sys.argv[1],sys.argv[2],int(sys.argv[3]);step=int(sys.argv[4]) if len(sys.argv)>4 else 1;W=int(sys.argv[5]) if len(sys.argv)>5 else 1920;H=W*9//16
+yy,xx=np.mgrid[0:H,0:W];R=((xx/W-.5)**2+((yy/H-.5)*.7)**2);VIG=(1-.55*R)[...,None].astype(np.float32)
+def one(f):
+    g=max(f,24//step*step) if f<24 else f          # the opening hold is one still
+    im=Image.open(f'{d}/{g:04d}.png').convert('RGB').resize((W,H),Image.LANCZOS);a=np.asarray(im,np.float32)/255
+    lum=a.max(2,keepdims=True);hot=a*np.clip((lum-.80)/.2,0,1)**1.5;s=W/1920;n=1 if f>264 else max(0,(f-264)/36)
+    glow=sum(k*np.stack([G(hot[...,c],r*s) for c in range(3)],-1) for r,k in((5,.35),(22,.45),(80,.55)))*np.array([1,.82,.6],np.float32)*(.8 if f>276 else .12)
+    a=1-(1-a)*(1-np.clip(glow,0,1));u=a-G(a,(1.2*s,1.2*s,0));a=a+.35*u
+    a=np.clip(a*VIG,0,1);a=a+.10*(a*a*(3-2*a)-a);a=a+np.random.default_rng(f).normal(0,.0065,(H,W,1)).astype(np.float32)
+    return (np.clip(a,0,1)*255+.5).astype(np.uint8).tobytes()
+if __name__=='__main__':
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(24/step),'-i','-','-vf','format=yuv420p','-c:v','libx264','-crf','17','-preset','slow','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],stdin=subprocess.PIPE)
+    with ProcessPoolExecutor(2) as ex:
+        for b in ex.map(one,range(0,last+1,step)):p.stdin.write(b)
+    p.stdin.close();sys.exit(p.wait())
