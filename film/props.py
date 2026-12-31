@@ -98,6 +98,12 @@ def kitchen(b,rnd):
     vase(b,40.7,57.7,z,'stone',.95);branches(b,40.7,57.7,z+1.0,rnd,11,2.1);garland(b,[(40.6,53.0,z+.08),(40.7,54.2,z+.1),(40.6,55.4,z+.08)],rnd,.3,14,5,.12)
     for s,h,r in((53.3,.6,.13),(54.1,.85,.14),(54.9,.5,.13)):pillar(b,40.62,s,z,r,h)
     b.box(39.7,49.4,z,.9,1.5,.08,'walnut',.12);b.sup(39.7,49.4,z+.18,.45,.95,.22,'throw',.8,.8,.12)
+    z=F+3.0             # window counters: lit garland, copper pots, boards, flowers
+    garland(b,[(48.42,47.2,z+.12),(48.42,50.2,z+.12)],rnd,.24,18,5);garland(b,[(48.42,60.2,z+.12),(48.42,65.9,z+.12),(43.9,66.1,z+.12)],rnd,.26,18,5)
+    for x,s,r,h in((47.55,56.6,.42,.5),(47.7,58.6,.34,.38)):b.lathe(x,s,z+.09,[(.0001,0),(r,0),(r*1.03,.04),(r*1.03,h),(r*.95,h),(r*.95,.05),(.0001,.05)],'copper_m',36);b.box(x-r-.45,s,z+h,.95,.09,.05,'brass')
+    for i,(s,w,h) in enumerate(((54.9,.95,1.35),(54.45,.8,1.0))):b.box(48.35-i*.12,s,z,.08,w,h,('walnut','oakleg')[i])
+    vase(b,47.7,61.6,z,'copper_m',.7);branches(b,47.7,61.6,z+.8,rnd,8,1.5)
+    for s,h in((62.6,.75),(63.05,.5),(63.4,.95)):pillar(b,47.9,s,z,.13,h)
     for i,(dx,h) in enumerate(((0,.9),(.35,.7),(.62,1.05))):b.lathe(48.1,53.6+dx,F+3.0,[(.0001,0),(.13,0),(.13,h*.6),(.04,h*.78),(.04,h),(.0001,h)],('wrap_green','brass','ivory')[i],18)
 def gifts(b,rnd):
     for x,s,w,d,h,m,r,rb in((19.35,35.9,1.5,1.2,.95,'kraft',.2,'ribbon_i'),(18.7,34.6,1.2,1.2,1.1,'wrap_ivory',-.25,'ribbon'),(19.5,35.95,.9,.8,.5,'wrap_copper',.5,'ribbon_i'),(17.3,34.15,1.4,1.0,.7,'wrap_green',.1,'ribbon'),(19.3,37.6,1.1,1.5,.75,'wrap_ivory',.1,'ribbon'),(17.4,34.2,.8,.7,.45,'kraft',.35,'ribbon'),(15.6,34.8,1.1,1.1,1.2,'wrap_copper',.3,'ribbon_i'),(19.2,39.3,1.3,1.1,1.0,'kraft',-.3,'ribbon')):

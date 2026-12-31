@@ -47,7 +47,7 @@ class Mats:
         col=lin(d['c'])
         if d.get('t'):
             im=t('ShaderNodeTexImage');im.image=s.image(d['t']);col=t.mix(1,im.outputs[0],col,'MULTIPLY')
-        if name=='terrain':im=t('ShaderNodeTexImage');im.image=s.image('terrain','jpg');col=im.outputs[0]
+        if name=='terrain':im=t('ShaderNodeTexImage');im.image=s.image('terrain','jpg');col=t('ShaderNodeHueSaturation',{'Saturation':.62,'Value':.72,'Color':im.outputs[0]}).outputs[0]
         if name.startswith('leaf') or name=='green':
             if snow>=2:
                 a=t('ShaderNodeVertexColor');a.layer_name='col';col=a.outputs[0]

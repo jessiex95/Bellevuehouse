@@ -32,6 +32,12 @@ def inside(x,s,g=0):
     for (a,b),(d,e) in zip(LOT,LOT[1:]+LOT[:1]):
         if (b>s)!=(e>s) and x<(d-a)*(s-b)/(e-b)+a:c=not c
     return c
+def cuttile(i,wins):       # wall tile in the web model runs across these bath windows: open it up
+    p=D['parts'][i];x0,s0,x1,s1=bb(p);at=s0;z=p['z'];p['p']=[(x0,s0),(x1,s0),(x1,wins[0][0]),(x0,wins[0][0])];at=wins[0][1]
+    for w0,w1 in wins:D['parts']+=[dict(p,p=[(x0,w0),(x1,w0),(x1,w1),(x0,w1)],z=[184.7,z[1]])]
+    for c,d in zip([w[1] for w in wins],[w[0] for w in wins[1:]]+[s1]):
+        if d-c>.05:D['parts'].append(dict(p,p=[(x0,c),(x1,c),(x1,d),(x0,d)]))
+cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
 DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996}
 stat={};clust=[]
 def st(k,par,snow):
@@ -111,6 +117,9 @@ TR=props.tree(M,ROOT,17.15,37.45,E(F),13.6,2.75,rnd);ANI.append((TR,'u',7.6,.9))
 for q in((43.0,15.1),(47.9,15.1)) if 0 else ((43.45,18.4),):[ANI.append((o,'u',7.0+.2*i_,.7)) for i_,o in enumerate(props.planter(M,ROOT,q[0],q[1],E(164.23),rnd))]
 b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),(47.95,13.3,E(163.73),1.2),(55.0,14.6,E(162.23),1.1),(50.6,22.2,E(161.23),1.1),(55.9,22.1,E(160.7),1.2),(66,22.0,E(160.0),1.2),(76,22.0,E(159.6),1.2))];o=b.obj('lanterns',(50,-18,E(160)),ROOT);ANI.append((o,'z',6.6,.5))
 b=B(M);props.garland(b,[(48.95,14.4,E(167.38)),(48.95,18,E(167.38)),(48.95,22,E(167.38)),(48.95,26,E(167.38)),(48.95,30,E(167.38)),(48.95,34,E(167.38))],rnd,.42,16,3);ANI.append((b.obj('wallg',(49,-24,E(167.3)),ROOT),'z',7.2,.5))
+# outdoor string lights: in the garden trees and along the kitchen sill
+XL=B(M)
+b=B(M);props.garland(b,[(49.55,47,E(168.98)),(49.55,52,E(168.98)),(49.55,57,E(168.98)),(49.55,62,E(168.98)),(49.55,66.8,E(168.98))],rnd,.32,16,2);ANI.append((b.obj('sillg',(49.5,-57,E(168.9)),ROOT),'z',7.4,.5))
 # foliage cards, grouped by plant
 G=[q for q in D['sph'] if q['m']=='green' or q['m'].startswith('leaf')];Gc=np.array([q['c'] for q in G]);Gr=np.array([q['rad'] for q in G]);cards={}
 for lf in r['leaves']:
@@ -128,6 +137,9 @@ for j,L in cards.items():
     me.from_pydata((P0.reshape(-1,3)-o3).tolist(),[],[(6*i+a,6*i+b_,6*i+c_) for i in range(n) for a,b_,c_ in((0,1,2),(3,4,5))]);me.uv_layers.new().data.foreach_set('uv',U.reshape(-1))
     ca=me.color_attributes.new('col','FLOAT_COLOR','CORNER');ca.data.foreach_set('color',np.concatenate([C.reshape(-1,3)**2.2,np.ones((6*n,1))],1).reshape(-1));me.materials.append(M.get('leaf',2 if g=='SITE' else 3))
     o=bpy.data.objects.new('lf',me);o.location=o3;o.parent=ROOT;bpy.context.collection.objects.link(o);ANI.append((o,'u',(6.0 if base else 4.6)+.02*clamp(c[1]/90)*60+.9*rnd.random(),.7))
+    if base and g=='SITE':          # fairy lights in the garden trees
+        q=P0.reshape(-1,6,3).mean(1)
+        for w_ in q[np.random.RandomState(j).choice(len(q),min(len(q),46),False)]:XL.ball(w_[0],-w_[1],w_[2],.06,'xmas',1,6)
 # terrain, clipped to the lot, with a cut edge like an architect's site model
 TP=np.array(r['terrain']['P']).reshape(-1,3,3);TU=np.array(r['terrain']['U']).reshape(-1,3,2);tv=np.concatenate([np.stack([TP[...,0],TP[...,2],TP[...,1]+r['Z0']-TABLE],-1),TU],-1)
 def clip(poly,a,b):
@@ -161,6 +173,7 @@ for g,par_ in(('L1',ROOT),('ROOF',RFG)):
         if p['k']=='xmas' and p['g']==g:x0,s0,x1,s1=bb(p);b.ball((x0+x1)/2,(s0+s1)/2,E(sum(p['z'])/2),.075,'xmas',1,6)
     o=b.obj('eave'+g,(0,0,0),par_)
     EAVE.append(o)
+EAVE.append(XL.obj('strings',(0,0,0),ROOT))
 # recessed lamps
 LAMP=[]
 def light(kind,name,loc,col,parent=None,**k):
@@ -222,17 +235,18 @@ SUN=light('SUN','sun',(0,0,300),(1,.86,.70),angle=.22);SUN.rotation_euler=(Vecto
 KEY=light('AREA','key',(330,420,230),(1,.55,.26),size=160);KEY.rotation_euler=(Vector((60,20,0))-KEY.location).to_track_quat('-Z','Y').to_euler();KEY.visible_camera=False
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;bg=w.node_tree.nodes['Background'].inputs
 # ---- snow
-NF=2600;sr=np.random.RandomState(7);f0=sr.rand(NF,3)*[230,230,120]+[-75,-150,0];sz=.075+.09*sr.rand(NF)**2;ph=sr.rand(NF)*6.28;OC=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])
+NF=5200;sr=np.random.RandomState(7);f0=sr.rand(NF,3)*[230,230,120]+[-75,-150,0];sz=.10+.13*sr.rand(NF)**2;ph=sr.rand(NF)*6.28;OC=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])
 SM=plain('flake','#e9eef8',.8,0,.45);SM.cycles.emission_sampling='NONE';SNOW=raw('snow',np.zeros((NF*6,3)).tolist(),[(6*i+a,6*i+b_,6*i+c_) for i in range(NF) for a,b_,c_ in((0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5))],SM)
 def snow(t):
     a=ss(t,20.6,22.4);SNOW.hide_render=a<=0
     if a<=0:return
     p=f0.copy();p[:,2]=(p[:,2]-5.2*(t-20))%120;p[:,0]+=1.6*np.sin(ph+t*.9);p[:,1]+=1.2*np.cos(ph*1.7+t*.8);k=sz*a
     ins=(p[:,0]>-.5)&(p[:,0]<50.6)&(p[:,1]<1)&(p[:,1]>-67.5)&(p[:,2]<33);k=np.where(ins,0,k)
+    c=CO.location;d=np.sqrt(((p-np.array(c))**2).sum(1));r0=30-24*ss(t,23.5,27.2);k=k*np.clip((d-r0)/(r0*.4),0,1)   # none right at the lens: a blurred flake would veil the frame
     SNOW.data.vertices.foreach_set('co',(p[:,None]+OC[None]*k[:,None,None]).reshape(-1));SNOW.data.update()
 # ---- camera: t, eye(x,s,z), target(x,s,z), lens, fstop-like blur radius (ft), focus shift
 KEYS=[(0,(30.5,34.7,143),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,143),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(66,114,88),(31,36,4),35,1.0),(7.6,(106,98,82),(32,36,5),35,1.0),(10.6,(124,70,80),(33,35,8),35,.9),(13.4,(130,55,78),(33,34,11),35,.8),(16.6,(131,40,73),(33,33,12),35,.8),(19.6,(127,29,65),(34,32,13),35,.7),(22.2,(122,24,50),(34,31,14),35,.6),(24.2,(116,20,33),(35,30,15),33,.4),
- (25.8,(92,11,18.5),(39,27,16),29,.22),(27.2,(62,2.5,15.8),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.5,(45.7,19.6,15.0),(43.2,32,14.6),23,.03),(30.2,(44.6,25.2,15.1),(34,32.6,14.7),21,.025),(31.2,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(32.7,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(34.1,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(35.4,(33.0,42.4,15.7),(33.5,55,12.8),21,.02),(36.8,(34.2,44.6,15.9),(41.6,55.6,12.4),21,.02)]
+ (25.8,(92,11,18.5),(39,27,16),29,.22),(27.2,(62,2.5,15.8),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.35,(45.7,19.8,15.0),(41.4,30,14.6),23,.03),(29.95,(44.6,24.6,15.1),(32,31.8,14.7),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(32.7,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(34.1,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(35.4,(34.0,43.0,15.6),(36,55,13.0),21,.02),(36.8,(36.4,46.0,15.2),(42.6,55.8,13.0),23,.02)]
 KT=[k[0] for k in KEYS]
 def cr(t,vals):
     i=max(0,min(len(KT)-2,sum(1 for q in KT if q<=t)-1));h=KT[i+1]-KT[i];u=clamp((t-KT[i])/h);v=[np.array(q,float) for q in vals]
@@ -252,7 +266,7 @@ def setup(t):
     val['front'].default_value=112-190*ss(t,15.2,18.4)
     n=ss(t,19.0,21.2);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
     SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n
-    c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.020,.034,.075))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
+    c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.032,.052,.108))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
     win['Emission Color'].default_value=(*(np.array((1,.88,.72))*(1-n)+np.array((.06,.12,.30))*n),1);win['Emission Strength'].default_value=1.6*(1-n)+.5*n;bok['Emission Strength'].default_value=2+7*n
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
     v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
@@ -269,10 +283,10 @@ def setup(t):
             if lv==2 or y<24.5 or (x<18 and y<29) or (x>38.5 and y<43.3) or (x<13.7):o.hide_render=True
         PORCH.hide_render=True
     else:PORCH.hide_render=t<20.2
-    DO.rotation_euler=(0,0,math.radians(100)*ss(t,27.7,29.1));snow(t)
+    DO.rotation_euler=(0,0,math.radians(100)*ss(t,27.7,29.1))
     e,g=cr(t,[k[1] for k in KEYS]),cr(t,[k[2] for k in KEYS]);L=float(cr(t,[[k[3]] for k in KEYS])[0]);R_=max(.012,float(cr(t,[[k[4]] for k in KEYS])[0]))
     e=Vector((e[0],-e[1],e[2]));g=Vector((g[0],-g[1],g[2]));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler()
-    cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
+    bpy.context.view_layer.update();snow(t);cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
     sc.view_settings.exposure=.4*(1-n)+n*(1.3-1.1*ss(t,26.8,30.2))
 LE=700;val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night')}
 sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SPP;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.04;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_input_passes='RGB_ALBEDO_NORMAL';cy.max_bounces=5;cy.diffuse_bounces=3;cy.glossy_bounces=3;cy.transparent_max_bounces=12;cy.sample_clamp_indirect=4;cy.sample_clamp_direct=30;cy.caustics_reflective=cy.caustics_refractive=False;cy.use_light_tree=True
