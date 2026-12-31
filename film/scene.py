@@ -1,15 +1,17 @@
 # Builds and renders the film. usage: python scene.py <exportdir> <outdir> <frames a-b[/step] or a,b,c> [width] [samples]
 import sys,json,os,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import props
+import props,frame,copy
 EXP,OUT,FR=sys.argv[1:4];WD=int(sys.argv[4]) if len(sys.argv)>4 else 1280;SPP=int(sys.argv[5]) if len(sys.argv)>5 else 40
-FPS=24;SLOW=1.13;TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
+FPS=24;SLOW=1.13;WIPE=(15.2,18.4);TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
 r=json.load(open(f'{EXP}/model.json'));D=r['DATA'];rnd=random.Random(24)
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 M=Mats(r['MD'],EXP);props.materials(M)
 for k,v in dict(richlite=dict(r=.42),steel=dict(m=.6),xmas=dict(c='#ffd9a0',e='#ffb055',en=22,ed=0,nosamp=1),fire=dict(en=26,ed=0,nosamp=1),ember=dict(en=5,ed=0,nosamp=1),led=dict(en=7,ed=0),shade=dict(en=3,ed=0),copper=dict(r=.16),smoke=dict(r=.12)).items():M.MD[k].update(v)
 for k in('shade','led','screen'):M.MD[k].setdefault('e','#ffd9a0')
-M.add('skirt','#8b8378',.95);M.add('terrain','#777',1)
+M.MD['oak_floor'].update(c='#ffffff',t='oak',tw=6.333,th=14.5,r=.48);M.MD['tread'].update(c='#ffffff',t='oak',tw=6.333,th=14.5)      # 9.5 in x 87 in pale oak boards
+[M.MD[k].update(own=1) for k in('conc','concw','concd','conc_bf')]                 # foundation, retaining walls, entry wall and steps are concrete from the start
+M.MD['oak_floor']['clay']=M.MD['tile_gris']['clay']='#c9a56f';M.MD['sahara'].update(c='#e6e2d9',r=.5);M.MD['counter_beige'].update(c='#eeebe4');M.add('seam_k','#98938a',.8);M.add('skirt','#8b8378',.95);M.add('terrain','#777',1)
 clamp=lambda v:max(0.,min(1.,v));ss=lambda t,a,b:(lambda u:u*u*(3-2*u))(clamp((t-a)/(b-a)))
 def back(t,a,d,k=1.1):u=clamp((t-a)/d)-1;return max(0,1+(k+1)*u**3+k*u*u) if t>a else 0
 def empty(n,p=None,z=0):o=bpy.data.objects.new(n,None);bpy.context.collection.objects.link(o);o.parent=p;o.location=(0,0,z);return o
@@ -23,7 +25,7 @@ def put(b,p):          # tiny random swell so touching parts never share a face
     b.prism(q['p'],q['z'],p['m'],q['zt'],q['zb'])
 props.F=F-TABLE
 # ---- animated things: (object, kind, t0, dur)
-ANI=[];UP=[]                                         # UP: upper level, in film time
+ANI=[];FIN=[]                                         # FIN: finished house, appears with the colour
 wave=lambda s,a,L:a+L*clamp((s+3)/72)
 inlot=lambda x,s:x<86.6 and (-27.6<s<67.6 if x>69.5 else s>-(x-6.5)*.349+3.9-0.2-.0*x if False else True)
 LOT=[(-28,6.5),(69.5,-27.5),(86.5,-27.5),(86.5,67.5),(69.5,67.5),(3.5,91)]
@@ -37,6 +39,7 @@ def cuttile(i,wins):       # wall tile in the web model runs across these bath w
     for w0,w1 in wins:D['parts']+=[dict(p,p=[(x0,w0),(x1,w0),(x1,w1),(x0,w1)],z=[184.7,z[1]])]
     for c,d in zip([w[1] for w in wins],[w[0] for w in wins[1:]]+[s1]):
         if d-c>.05:D['parts'].append(dict(p,p=[(x0,c),(x1,c),(x1,d),(x0,d)]))
+WALLS=[copy.deepcopy(p) for p in D['parts'] if p['k']=='wall' and p['g'] in('L1','L2','ROOF','CORE')]          # as drawn, for the stud frame
 BW=3.667/8                 # hall wall: same vertical charred boards as outside, one by one with real gaps
 for i_ in range(int(37.12/BW),int(48.69/BW)+1):
     a_,c_=max(37.12,i_*BW+.012),min(48.69,(i_+1)*BW-.012)
@@ -50,8 +53,11 @@ def niche(i,face,u0,u1,z0,z1,d):    # real opening in a tall cabinet: split it i
     p['p'],p['z']=q[0]
     for a_,b_ in q[1:]:D['parts'].append(dict(p,p=a_,z=list(b_)))
 niche(1027,'W',42.62,46.58,167.33,170.82,1.35);niche(1037,'S',36.45,37.95,165.35,172.33,2.05)
+for i_ in(149,152,155,158,199,202,205):      # kitchen glazing reads as one black frame: no pale wall between the windows
+    p=D['parts'][i_];Z=p['z'];p['z']=[Z[0],168.9];D['parts']+=[dict(p,z=[168.9,174.3],m='steel'),dict(p,z=[174.3,Z[1]])]
+D['lines']=[l for l in D['lines'] if not(l[7]=='L1' and abs(l[1]-43.3)<.06)]     # the tall wall has its own fronts now
 cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
-DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039}
+DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(1006,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
     if k not in stat:stat[k]=(B(M,snow),par)
@@ -63,7 +69,9 @@ for i,p in enumerate(D['parts']):
     if i in DOOR:put(door,p);continue
     if g in('L1','CORE') and k in('wall','clad','frame','glass','door','stair'):
         b=B(M,1 if k=='clad' else 0);put(b,p);o=b.obj(f'{k}{i}',(cx,-cy,E(F)),ROOT)
-        ANI.append((o,'z',4.1+1.0*clamp((cx-18)/20) if g=='CORE' and k!='wall' else wave(cy,.95,1.45),.6));continue
+        if g=='L1' or k=='wall':FIN.append(o)
+        else:ANI.append((o,'z',4.1+1.0*clamp((cx-18)/20) if k!='wall' else wave(cy,.95,1.45),.6))
+        continue
     if g=='L1':
         if k in('ceil','roof'):put(st('R1',SLG,1 if k=='roof' else 0),p)
         elif k in('furn','loose','light','tile'):clust.append((i,p,(x0-.06,s0-.06,x1+.06,s1+.06)))
@@ -78,7 +86,7 @@ for i,p in enumerate(D['parts']):
         elif k in('ceil','soffit'):put(st('L2c',RFG,0),p)
         else:
             b=B(M,1 if ex else 0);put(b,p);furn=k in('furn','loose');z0=p['z'][0] if furn else min(p['z'][0],175.9)
-            UP.append((b.obj('u%d'%i,(cx,-cy,E(z0)),L2G),'z',wave(cy,11.5,1.0) if furn else wave(cy,10.9,1.5),.7))
+            FIN.append(b.obj('u%d'%i,(cx,-cy,E(z0)),L2G))
         continue
     if g=='ROOF':put(st('RF',RFG,1),p);continue
     if g=='SITE':
@@ -89,16 +97,23 @@ for i,p in enumerate(D['parts']):
         if k in('site','tree') or p['z'][1]-p['z'][0]>2:
             b=B(M,1);put(b,p);t0=4.0+1.5*rnd.random() if k!='tree' else 5.3+.02*cy;ANI.append((b.obj('site%d'%i,(cx,-cy,E(p['z'][0])),ROOT),'z',t0,.6));continue
         clust.append((i,p,(x0-.08,s0-.08,x1+.08,s1+.08)))
+CL=[]
+def pop(o,x,s):t0=4.3+3.6*clamp((s+2)/68)*.75+.9*rnd.random();ANI.append((o,'u',t0,.55));CL.append((x,s,t0))
 for l in D['lines']:                                  # panel joints
     x0,s0,z0,x1,s1,z1,ty,g=l;w=.045 if g=='L2' else .02;b=B(M,1 if g=='L2' else 0)
-    if abs(z1-z0)>.1:b.box(x0,s0,E(min(z0,z1)),w*2,w*2,abs(z1-z0),'steel' if ty=='seam' else 'reveal_lt')
+    if g=='L1' and ty.startswith('seam'):      # cabinet joints: 3-4 mm, tone on tone
+        k_='seam_k' if ty=='seam' else 'reveal_lt';n_,d_=.006,.022;hx,hs=(n_,d_) if abs(s0-64.44)<.05 else (d_,n_)
+        if abs(z1-z0)>.1:b.box(x0,s0,E(min(z0,z1)),hx*2,hs*2,abs(z1-z0),k_)
+        elif abs(x1-x0)>.1:b.box((x0+x1)/2,s0,E(z0)-n_,abs(x1-x0),d_*2,n_*2,k_)
+        else:b.box(x0,(s0+s1)/2,E(z0)-n_,d_*2,abs(s1-s0),n_*2,k_)
+    elif abs(z1-z0)>.1:b.box(x0,s0,E(min(z0,z1)),w*2,w*2,abs(z1-z0),'steel' if ty=='seam' else 'reveal_lt')
     else:b.prism([(min(x0,x1)-w,min(s0,s1)-w),(max(x0,x1)+w,min(s0,s1)-w),(max(x0,x1)+w,max(s0,s1)+w),(min(x0,x1)-w,max(s0,s1)+w)],[E(z0)-w,E(z0)+w],'steel')
-    if g=='L2':UP.append((b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(175.9)),L2G),'z',wave((s0+s1)/2,10.9,1.5),.7))
-    else:ANI.append((b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT),'z',wave((s0+s1)/2,.95,1.45),.6))
+    if g=='L2':FIN.append(b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(175.9)),L2G))
+    else:(FIN.append(b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT)) if not ty.startswith('seam') else pop(b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT),(x0+x1)/2,(s0+s1)/2))
 for k,(b,par) in stat.items():b.obj(k,(0,0,0),par)
 # front door leaf, hinged at its east jamb
 HINGE=(48.06,-22.43,E(164.23));DO=empty('DOOR',ROOT);DO.location=HINGE
-props.wreath(door,45.85,22.3,E(170.4),.82,rnd);dl=door.obj('leafdoor',HINGE,DO);dl.location=(0,0,0);ANI.append((DO,'z',wave(22,.95,1.45),.6))
+props.wreath(door,45.85,22.3,E(170.4),.82,rnd);dl=door.obj('leafdoor',HINGE,DO);dl.location=(0,0,0);FIN.append(dl)
 # furniture clusters pop up as whole pieces
 par=list(range(len(clust)))
 def find(a):
@@ -111,8 +126,6 @@ for a in range(len(clust)):
         if not flat(p) and not flat(q) and p[1]['g']==q[1]['g'] and A[0]<C[2] and C[0]<A[2] and A[1]<C[3] and C[1]<A[3]:par[find(a)]=find(c)
 gr={}
 for a,c in enumerate(clust):gr.setdefault(find(a),[]).append(c)
-CL=[]
-def pop(o,x,s):t0=4.3+3.6*clamp((s+2)/68)*.75+.9*rnd.random();ANI.append((o,'u',t0,.55));CL.append((x,s,t0))
 sph=[q for q in D['sph'] if q['m'] not in('green',) and not q['m'].startswith('leaf')]
 for v in gr.values():
     bx=[min(c[2][0] for c in v),min(c[2][1] for c in v),max(c[2][2] for c in v),max(c[2][3] for c in v)];b=B(M,1 if v[0][1]['g']=='SITE' else 0)
@@ -125,14 +138,14 @@ for q in sph:
     if q['g']=='SITE' and inside(*q['c'][:2]) or (q['g']=='L1' and q.get('r')!='living'):b=B(M,1 if q['g']=='SITE' else 0);b.sup(q['c'][0],q['c'][1],E(q['c'][2]),2*q['rad'],2*q['rad'],2*q['rad']*q.get('sy',1),q['m'],.8 if q['m']=='boulder' else 1,.8 if q['m']=='boulder' else 1,rnd.random()*3);pop(b.obj('sp',(q['c'][0],-q['c'][1],E(q['c'][2]-q['rad']*.8)),ROOT),*q['c'][:2])
 def piece(fn,x,s,z,*a):b=B(M);fn(b,*a);o=b.obj(fn.__name__,(x,-s,E(z)),ROOT);pop(o,x,s);return o
 for x in(22.1,25.1,28.1):piece(props.chair,x,32.35,F,x,32.35,1);piece(props.chair,x,37.85,F,x,37.85,-1)
-piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);piece(props.entry,43.4,32.5,164.23,rnd);piece(props.appliances,45,44,F,rnd)
+piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);FIN.append(piece(props.entry,43.4,32.5,164.23,rnd));ANI.pop();b=B(M);props.island(b);pop(b.obj('island',(40.6,-54.1,E(F)),ROOT),40.6,54.1);piece(props.appliances,45,44,F,rnd)
 TR=props.tree(M,ROOT,17.15,37.45,E(F),17.0,3.05,rnd);ANI.append((TR,'u',7.6,.9))
 for q in((43.0,15.1),(47.9,15.1)) if 0 else ((43.45,18.4),):[ANI.append((o,'u',7.0+.2*i_,.7)) for i_,o in enumerate(props.planter(M,ROOT,q[0],q[1],E(164.23),rnd))]
 b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),(47.95,13.3,E(163.73),1.2),(55.0,14.6,E(162.23),1.1),(50.6,22.2,E(161.23),1.1),(55.9,22.1,E(160.7),1.2),(66,22.0,E(160.0),1.2),(76,22.0,E(159.6),1.2))];o=b.obj('lanterns',(50,-18,E(160)),ROOT);ANI.append((o,'z',6.6,.5))
 b=B(M);props.garland(b,[(48.95,14.4,E(167.38)),(48.95,18,E(167.38)),(48.95,22,E(167.38)),(48.95,26,E(167.38)),(48.95,30,E(167.38)),(48.95,34,E(167.38))],rnd,.42,16,3);ANI.append((b.obj('wallg',(49,-24,E(167.3)),ROOT),'z',7.2,.5))
 # outdoor string lights: in the garden trees and along the kitchen sill
 XL=B(M)
-b=B(M);props.garland(b,[(49.55,47,E(168.98)),(49.55,52,E(168.98)),(49.55,57,E(168.98)),(49.55,62,E(168.98)),(49.55,66.8,E(168.98))],rnd,.32,16,2);ANI.append((b.obj('sillg',(49.5,-57,E(168.9)),ROOT),'z',7.4,.5))
+b=B(M);props.garland(b,[(49.55,47,E(168.98)),(49.55,52,E(168.98)),(49.55,57,E(168.98)),(49.55,62,E(168.98)),(49.55,66.8,E(168.98))],rnd,.32,16,2);FIN.append(b.obj('sillg',(49.5,-57,E(168.9)),ROOT))
 # foliage cards, grouped by plant
 G=[q for q in D['sph'] if q['m']=='green' or q['m'].startswith('leaf')];Gc=np.array([q['c'] for q in G]);Gr=np.array([q['rad'] for q in G]);cards={}
 for lf in r['leaves']:
@@ -191,7 +204,7 @@ for q in D['lamps']:
     x,s,z,fz,lv=q[:5]
     if lv not in(1,2):continue
     par_=ROOT if lv==1 else L2G;b=d1 if lv==1 else d2;b.lathe(x,s,E(z)-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14)
-    o=light('SPOT','lamp',(x,-s,E(z)-.08),WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(1.0 if z<180 else 2.6)))
+    o=light('SPOT','lamp',(x,-s,E(z)-.08),(1,.84,.67) if lv==1 and x>36 and s>42 else WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(1.0 if z<180 else 2.6)))
 d1.obj('disc1',(0,0,0),SLG);d2.obj('disc2',(0,0,0),RFG)
 def area(loc,to,w,h,col):
     o=light('AREA','a',loc,col,ROOT,shape='RECTANGLE',size=w,size_y=h);o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
@@ -199,8 +212,9 @@ f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=ligh
 TREEL=light('POINT','treel',(20.2,-36.2,f+5),(1,.6,.28),ROOT,shadow_soft_size=1.2);TABL=light('POINT','tabl',(25.1,-35.1,f+4.0),(1,.55,.24),ROOT,shadow_soft_size=.5)
 PORCH=light('POINT','porch',(45.8,-19,E(173.6)),WARM,ROOT,shadow_soft_size=.3);UNDER=area((48.2,-57,E(170.3)),(47.5,-57,E(167.7)),3,.3,WARM)
 HALL=light('POINT','hall',(43.4,-29.5,E(171.5)),(1,.66,.38),ROOT,shadow_soft_size=.6)
-APPL=[(light('POINT','appl',(x,-s,E(z)),(1,.80,.58),ROOT,shadow_soft_size=r_),e_) for x,s,z,r_,e_ in((37.2,42.95,171.6,.06,16),(37.2,42.95,169.9,.06,16),(37.2,42.95,167.6,.06,16),(37.2,42.95,166.0,.06,12),(46.95,45.6,168.75,.05,7),(46.95,45.6,170.35,.05,6),(46.9,43.6,168.95,.05,3.5))]
-APPL+=[(area((40.2,-49.2,E(174.3)),(44.5,-43.4,E(168.6)),4,2.2,(1,.82,.64)),150)]
+APPL=[(light('POINT','appl',(x,-s,E(z)),(1,.88,.72),ROOT,shadow_soft_size=r_),e_*(2.4 if x<40 else 1)) for x,s,z,r_,e_ in((37.2,42.95,171.6,.06,16),(37.2,42.95,169.9,.06,16),(37.2,42.95,167.6,.06,16),(37.2,42.95,166.0,.06,12),(46.95,45.6,168.75,.05,7),(46.95,45.6,170.35,.05,6),(46.9,43.6,168.95,.05,3.5))]
+APPL+=[(area((40.2,-49.2,E(174.3)),(44.5,-43.4,E(168.6)),4,2.2,(1,.90,.80)),170)]
+HALL.visible_glossy=False       # keep the bulb out of the mirror
 OUTL=[]
 for x,sy,z,to,e in((52,-37,E(162.4),0,260),(52,-47,E(162.4),0,260),(52,-57,E(162.4),0,260)):OUTL.append((light('SPOT','ext',(x,sy,z),WARM,ROOT,shadow_soft_size=.15,spot_size=2.4,spot_blend=.7),e))
 for x,sy,z,e in((60.5,-29,E(160.6),420),(48.5,-10,E(164.2),160),(-6,-10,E(162.6),380),(0,-55,E(161.8),380)):o=light('SPOT','up',(x,sy,z),WARM,ROOT,shadow_soft_size=.15,spot_size=1.6,spot_blend=.8);o.rotation_euler=(math.pi-.25,0,0);OUTL.append((o,e))
@@ -217,10 +231,10 @@ def raw(n,V_,F_,mat,uv=None,smooth=False):
     if smooth:me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     o=bpy.data.objects.new(n,me);bpy.context.collection.objects.link(o);return o
 def cube(n,x0,x1,y0,y1,z0,z1,m):return raw(n,[(x,y,z) for z in(z0,z1) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],m)
-PAPER=raw('paper',[(-58,-104,0),(116,-104,0),(116,42,0),(-58,42,0)],[(0,1,2,3)],paper,[(0,0),(1,0),(1,1),(0,1)])
+PAPER=raw('paper',[(-26,-75.5,0),(74,-75.5,0),(74,10.5,0),(-26,10.5,0)],[(0,1,2,3)],paper,[(0,0),(1,0),(1,1),(0,1)])
 cols=[]
-ISL=(40.6,50.4,167.77);K48=48.                       # the sheet lies on the kitchen island: 1/4" = 1'-0"
-PC=Vector((29,-31,-.3));ENVM=Matrix.Translation(PC)@Matrix.Scale(K48,4)@Matrix.Translation(-Vector((ISL[0],-ISL[1],E(ISL[2]))))
+ISL=(40.6,50.4,167.77);K48=40.                       # the sheet lies on the kitchen island, the model at 1:40
+PC=Vector((29,-31,-.08));ENVM=Matrix.Translation(PC)@Matrix.Scale(K48,4)@Matrix.Translation(-Vector((ISL[0],-ISL[1],E(ISL[2]))))
 bpy.context.view_layer.update();ENVC=bpy.data.collections.new('ENV');sc.collection.children.link(ENVC)
 for o in list(ROOT.children_recursive):
     if o.type!='MESH':continue
@@ -240,9 +254,22 @@ ELAMP=[envl('SPOT',(q[0],q[1],q[2]-.08),WARM,700,shadow_soft_size=.16*48,spot_si
 EDAY=[envl('AREA',(30,51,174.4),(1,.93,.84),1500,(30,51,160),size=14*48),envl('AREA',(47.8,57,171.5),(.86,.93,1),900,(40,57,169),shape='RECTANGLE',size=16*48,size_y=4.5*48),envl('AREA',(42,65.6,171.5),(.86,.93,1),700,(40,57,169),shape='RECTANGLE',size=11*48,size_y=4.5*48)]
 EFIRE=envl('AREA',(21.7,53.8,166.5),(1,.38,.1),900,(30,53.8,165.7),shape='RECTANGLE',size=5*48,size_y=.6*48);ETREE=envl('POINT',(20.2,36.2,170),(1,.6,.28),500,shadow_soft_size=58)
 # the same sheet, life-size, for the last shot; and snow-covered ground once we are inside
-LITTLE=raw('little',[tuple(ENVM.inverted()@Vector((x,y,.05))) for x,y in((-58,-104),(116,-104),(116,42),(-58,42))],[(0,1,2,3)],paper,[(0,0),(1,0),(1,1),(0,1)])
+LITTLE=raw('little',[tuple(ENVM.inverted()@Vector((x,y,.05))) for x,y in((-26,-75.5),(74,-75.5),(74,10.5),(-26,10.5))],[(0,1,2,3)],paper,[(0,0),(1,0),(1,1),(0,1)])
 GROUND=raw('ground',[(-900,-900,-1.2),(900,-900,-1.2),(900,900,-1.2),(-900,900,-1.2)],[(0,1,2,3)],plain('gr','#c9d2e2',.9))
-pen=raw('pencil',[(0,1.4*math.cos(a*math.pi/3),1.4+1.4*math.sin(a*math.pi/3)) for a in range(6)]+[(62,1.4*math.cos(a*math.pi/3),1.4+1.4*math.sin(a*math.pi/3)) for a in range(6)]+[(69,0,1.4)],[(i,(i+1)%6,6+(i+1)%6,6+i) for i in range(6)]+[(6+i,6+(i+1)%6,12) for i in range(6)],plain('pen','#b3541f',.35));pen.location=(-46,24,0);pen.rotation_euler=(0,0,.35)
+pen=raw('pencil',[(0,1.4*math.cos(a*math.pi/3),1.4+1.4*math.sin(a*math.pi/3)) for a in range(6)]+[(62,1.4*math.cos(a*math.pi/3),1.4+1.4*math.sin(a*math.pi/3)) for a in range(6)]+[(69,0,1.4)],[(i,(i+1)%6,6+(i+1)%6,6+i) for i in range(6)]+[(6+i,6+(i+1)%6,12) for i in range(6)],plain('pen','#b3541f',.35));pen.location=(34,26,-.08);pen.scale=(.36,)*3;pen.rotation_euler=(0,0,.35)
+# ---- stud frame, joists and steel; replaced by the finished house as the colour passes
+FIN+=[o for g in(SLG,RFG) for o in g.children if o.type=='MESH'];FIN=[o for o in FIN if o.name.split('.')[0]!='eave']
+FR_=frame.build(M,(ROOT,L2G,RFG),E,[p for p in WALLS if p['g'] in('L1','CORE')],[p for p in WALLS if p['g'] in('L2','CORE')],[p for p in WALLS if p['g']=='ROOF'],[p['p'] for p in D['parts'] if p['g']=='L2' and p['k']=='slab'],[p['p'] for p in D['parts'] if p['g']=='ROOF' and p['k']=='roof' and p['z'][0]<186],random.Random(11),wave)
+FR_=[q for q in FR_ if len(q[0].data.vertices)];FRZ={q[0].name:q[0].location.z for q in FR_};CLIP=[0]
+def clip_mode(on):          # crisp edge between frame and finished house only while the colour travels
+    if CLIP[0]==on:return
+    CLIP[0]=on
+    for L,c in((FIN,1),([q[0] for q in FR_],2)):
+        for me in {o.data.name:o.data for o in L}.values():
+            for k,m_ in enumerate(me.materials):r_=RV[m_.name];me.materials[k]=M.get(*r_,clip=c if on else 0)
+class RV_:
+    def __getitem__(s,n):return M.rev[n]
+RV=RV_()
 # ---- room light
 SUN=light('SUN','sun',(0,0,300),(1,.86,.70),angle=.22);SUN.rotation_euler=(Vector((0,0,0))-Vector((-1.0,.75,1.25))).to_track_quat('-Z','Y').to_euler()
 KEY=light('AREA','key',(330,420,230),(1,.55,.26),size=160);KEY.rotation_euler=(Vector((60,20,0))-KEY.location).to_track_quat('-Z','Y').to_euler();KEY.visible_camera=False
@@ -279,7 +306,14 @@ SWAP=29.42                      # inside the hall, facing the wall: the giant ro
 WARP=[(0,0),(2.95,2.95),(4.4,4.15),(10.3,8.5),(12,10)]     # film time -> time the main level was choreographed in
 def setup(t):
     u=float(np.interp(t,*zip(*WARP)));H=H0*(1-ss(t,2.95,4.3));ROOT.location.z=H
-    for o,k,a,d,w_ in [(*q,u) for q in ANI]+[(*q,t) for q in UP]:
+    wp=WIPE[0]-.05<t<WIPE[1]+.05;clip_mode(int(wp));sc.cycles.transparent_max_bounces=64 if wp else 12
+    for o in FIN:o.hide_render=t<=WIPE[0]-.05
+    for o,k,a,d in FR_:
+        v=back(t,a,d,0) if k=='z' else ss(t,a,a+d);gone=t>=WIPE[1]+.05 or (v<.002);o.hide_render=gone
+        if not gone:
+            if k=='z':o.scale=(1,1,v)
+            else:o.location.z=FRZ[o.name]+70*(1-v)**1.6
+    for o,k,a,d,w_ in [(*q,u) for q in ANI]:
         v=back(w_,a,d,.0 if k=='z' and a<3.5 else 1.1);h=v<.002
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
@@ -296,9 +330,6 @@ def setup(t):
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
     v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
-    SLG.location.z=75*(1-ss(t,9.7,11.05))**1.6;RFG.location.z=75*(1-ss(t,12.9,14.4))**1.6
-    for g,on in((SLG,t>9.7),(RFG,t>12.9)):
-        for o in g.children:o.hide_render=not on
     for o in EAVE:o.hide_render=t<20.4
     for x in LAMP:
         if x[1]==2 and t<x[2]:x[0].hide_render=True

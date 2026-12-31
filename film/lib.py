@@ -36,14 +36,15 @@ class Mats:
         if n not in s.img:s.img[n]=bpy.data.images.load(f'{s.tex}/{n}.{ext}')
         return s.img[n]
     def add(s,name,c,r=.6,m=0,**k):s.MD[name]=dict(c=c,r=r,m=m,**k);return name
-    def get(s,name,snow=0,env=False):
+    def get(s,name,snow=0,env=False,clip=0):
         """snow: 0 none, 1 settles on up-facing faces, 2 dusted all over (foliage)"""
-        key=(name,snow,env)
+        key=(name,snow,env,clip)       # clip 1: shown only where the colour has reached, 2: only where it has not
         if key in s.c:return s.c[key]
         d=s.MD.get(name) or dict(c='#cccccc',r=.8);M=bpy.data.materials.new(name+str(snow));M.use_nodes=True;t=NT(M.node_tree);t.n.clear()
         out=t('ShaderNodeOutputMaterial');T=t('ShaderNodeGroup');T.node_tree=s.grpE if env else s.grp
         geo=t('ShaderNodeNewGeometry');sp=t('ShaderNodeSeparateXYZ',{0:geo.outputs['Position']}).outputs
         R=t.math('MULTIPLY_ADD',t.math('SUBTRACT',sp[0],T.outputs['front']),1/7,0,True)
+        if d.get('own'):R=1.0           # keeps its own colour from the start
         col=lin(d['c'])
         if d.get('t'):
             im=t('ShaderNodeTexImage');im.image=s.image(d['t']);col=t.mix(1,im.outputs[0],col,'MULTIPLY')
@@ -53,7 +54,7 @@ class Mats:
                 a=t('ShaderNodeVertexColor');a.layer_name='col';col=a.outputs[0]
         if d.get('grain'):       # subtle variation so plain colours do not read as plastic
             nz=t('ShaderNodeTexNoise',{'Scale':d['grain']});col=t.mix(t.math('MULTIPLY',nz.outputs[0],.35),col,(0,0,0,1))
-        base=t.mix(R,CLAY,col);rough=t('ShaderNodeMix',{0:R,2:.9,3:d.get('r',.6)}).outputs[0];sm=0
+        base=t.mix(R,lin(d['clay']) if d.get('clay') else CLAY,col);rough=t('ShaderNodeMix',{0:R,2:.9,3:d.get('r',.6)}).outputs[0];sm=0
         if snow in(1,2):
             nz=t('ShaderNodeTexNoise',{'Scale':.55 if snow==1 else 1.3,'Detail':4.});nn=t('ShaderNodeSeparateXYZ',{0:geo.outputs['True Normal']}).outputs[2]
             cov=t.math('MULTIPLY_ADD',t.math('SUBTRACT',nz.outputs[0],t.math('SUBTRACT',.78,t.math('MULTIPLY',T.outputs['snow'],.62))),6,0,True)
@@ -76,6 +77,10 @@ class Mats:
                 x=t('ShaderNodeMixShader',{0:.45});t.l.new(sh,x.inputs[1]);t.l.new(b.outputs[0],x.inputs[2]);sh=x.outputs[0]
         if snow>=2 and (name.startswith('leaf') or name=='green'):
             im=t('ShaderNodeTexImage');im.image=s.image('leaf');tr=t('ShaderNodeBsdfTransparent');x=t('ShaderNodeMixShader',{0:t.math('GREATER_THAN',im.outputs[1],.4)});t.l.new(tr.outputs[0],x.inputs[1]);t.l.new(sh,x.inputs[2]);sh=x.outputs[0]
+        if clip:
+            nz=t('ShaderNodeTexNoise',{0:geo.outputs['Position'],'Scale':.9,'Detail':3.});v=t.math('GREATER_THAN',t.math('MULTIPLY_ADD',t.math('SUBTRACT',nz.outputs[0],.5),2.6,sp[0]),T.outputs['front'])
+            if clip==2:v=t.math('SUBTRACT',1,v)
+            tr=t('ShaderNodeBsdfTransparent');x=t('ShaderNodeMixShader',{0:v});t.l.new(tr.outputs[0],x.inputs[1]);t.l.new(sh,x.inputs[2]);sh=x.outputs[0]
         t.l.new(sh,out.inputs[0]);M.cycles.emission_sampling='NONE' if d.get('nosamp') else 'AUTO';s.c[key]=M;s.rev[M.name]=(name,snow);return M
 class B:
     """polygon soup builder"""
