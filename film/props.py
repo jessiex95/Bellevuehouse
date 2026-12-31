@@ -11,6 +11,8 @@ def materials(M):
     a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
+    a('gg_steel','#d2d0cc',.34,.85,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('glass_smk','#888',.1)
+    a('mirror_r','#e8e6e2',.02,1);a('halo','#ffd9a0',.4,e='#ffb765',en=9,ed=.3);a('runner','#a9886a',1,bump=50,bs=.6,sheen=1)
     a('glassware','#dfe6e6',.03);a('tray','#3a2b20',.45);a('bulb','#ffd9a0',.4,e='#ffc37a',en=16,ed=.3,nosamp=1);a('spot','#fff0d8',.4,e='#ffcf96',en=14,ed=.2,nosamp=1);a('pine_l','#3f5a37',.8)
 def spray(b,p,d,L,rnd,m='needle',n=60,w=.5):
     """fir twig: thin needles around a spine from p (x,s,z) in direction d"""
@@ -92,12 +94,9 @@ def table(b,rnd):
             for dx in(-.62,.62,.7):b.box(x+dx,s,z+.008,.035,.62,.012,'brass')
             g=(x+.55,s-sg*.62);b.lathe(*g,z,[(.0001,.0),(.12,.0),(.12,.012),(.012,.03),(.012,.3),(.1,.38),(.135,.5),(.115,.68),(.108,.68),(.128,.5),(.09,.39),(.0001,.33)],'glassware',22)
 def kitchen(b,rnd):
-    z=F+3.04;x=40.6;b.lathe(x,51.2,z,[(.0001,0),(.4,0),(.72,.22),(.85,.42),(.82,.42),(.68,.22),(.36,.05),(.0001,.05)],'tray',36)
-    for i in range(9):
-        a=i*2.4;r=.42 if i<6 else .15;b.ball(x+r*math.cos(a),51.2+r*math.sin(a),z+.3+(.0 if i<6 else .22),.19,'orange' if i%3 else 'pome',.95,16)
-    vase(b,40.7,57.7,z,'stone',.95);branches(b,40.7,57.7,z+1.0,rnd,11,2.1);garland(b,[(40.6,53.0,z+.08),(40.7,54.2,z+.1),(40.6,55.4,z+.08)],rnd,.3,14,5,.12)
-    for s,h,r in((53.3,.6,.13),(54.1,.85,.14),(54.9,.5,.13)):pillar(b,40.62,s,z,r,h)
-    b.box(39.7,49.4,z,.9,1.5,.08,'walnut',.12);b.sup(39.7,49.4,z+.18,.45,.95,.22,'throw',.8,.8,.12)
+    z=F+3.04;x=40.6
+    vase(b,40.7,59.0,z,'stone',.95);branches(b,40.7,59.0,z+1.0,rnd,11,2.1);garland(b,[(40.6,55.8,z+.08),(40.7,57.0,z+.1),(40.6,58.1,z+.08)],rnd,.3,14,5,.12)
+    for s,h,r in((56.1,.6,.13),(56.9,.85,.14),(57.7,.5,.13)):pillar(b,40.62,s,z,r,h)
     z=F+3.0             # window counters: lit garland, copper pots, boards, flowers
     garland(b,[(48.42,47.2,z+.12),(48.42,50.2,z+.12)],rnd,.24,18,5);garland(b,[(48.42,60.2,z+.12),(48.42,65.9,z+.12),(43.9,66.1,z+.12)],rnd,.26,18,5)
     for x,s,r,h in((47.55,56.6,.42,.5),(47.7,58.6,.34,.38)):b.lathe(x,s,z+.09,[(.0001,0),(r,0),(r*1.03,.04),(r*1.03,h),(r*.95,h),(r*.95,.05),(.0001,.05)],'copper_m',36);b.box(x-r-.45,s,z+h,.95,.09,.05,'brass')
@@ -105,6 +104,77 @@ def kitchen(b,rnd):
     vase(b,47.7,61.6,z,'copper_m',.7);branches(b,47.7,61.6,z+.8,rnd,8,1.5)
     for s,h in((62.6,.75),(63.05,.5),(63.4,.95)):pillar(b,47.9,s,z,.13,h)
     for i,(dx,h) in enumerate(((0,.9),(.35,.7),(.62,1.05))):b.lathe(48.1,53.6+dx,F+3.0,[(.0001,0),(.13,0),(.13,h*.6),(.04,h*.78),(.04,h),(.0001,h)],('wrap_green','brass','ivory')[i],18)
+def entry(b,rnd):
+    """hall: big round mirror on the charred boards, dressed bench, runner"""
+    z=F-.5;cx,cz,R=43.6,z+5.75,2.15
+    def ring(r,s,m,w,n=96):b.tube([(cx+r*math.cos(2*math.pi*i/n),s,cz+r*math.sin(2*math.pi*i/n)) for i in range(n+1)],w,m,10)
+    n=96;V=[(cx+R*math.cos(2*math.pi*i/n),-33.06,cz+R*math.sin(2*math.pi*i/n)) for i in range(n)];b.mesh(V,[tuple(range(n))],'mirror_r',False)
+    ring(R,33.08,'brass',.055);ring(R-.12,33.17,'halo',.035)
+    garland(b,[(cx+(R+.02)*math.cos(a),33.0,cz+(R+.02)*math.sin(a)) for a in [math.pi*(.92+.55*i/8) for i in range(9)]],rnd,.24,14,5,.13)
+    t=z+1.5             # bench top
+    b.sup(41.35,32.75,t+.62,1.45,.42,1.25,'boucle_c',.5,.5,.12,(-.2,0));b.sup(42.2,32.65,t+.5,1.1,.36,.98,'caramel',.5,.5,-.1,(-.25,0))
+    b.sup(43.7,32.45,t+.08,1.0,1.4,.14,'throw',.35,.5);b.sup(43.7,31.84,t-.42,1.0,.09,1.0,'throw',.3,.4)
+    b.box(45.0,32.6,t,.95,.7,.1,'book1',.1);b.box(45.0,32.6,t+.1,.85,.62,.1,'book2',-.08);pillar(b,44.85,32.6,t+.2,.13,.42);pillar(b,45.2,32.5,t+.2,.11,.65)
+    vase(b,45.8,32.65,t,'stone',.62);branches(b,45.8,32.65,t+.7,rnd,6,1.3)
+    b.lathe(41.7,32.5,z,[(.0001,0),(.5,0),(.62,.35),(.58,.85),(.52,.85),(.5,.3),(.0001,.2)],'basket',32);b.sup(41.7,32.5,z+.8,.95,.8,.5,'wool',.7,.7)
+    for x,s,w,h,m,rb in((43.0,32.5,.95,.75,'wrap_ivory','ribbon'),(44.0,32.45,.75,.95,'kraft','ribbon_i')):b.box(x,s,z,w,w*.85,h,m,.1);b.box(x,s,z-.002,.1,w*.85+.02,h+.012,rb,.1);b.box(x,s,z-.002,w+.02,.1,h+.012,rb,.1)
+    lantern(b,39.9,32.5,z,1.7);lantern(b,39.0,32.7,z,1.15)
+    b.box(43.3,28.6,z+.005,7.6,3.4,.05,'runner');b.box(43.3,28.6,z+.004,7.9,3.1,.045,'ribbon_i')
+def appliances(b,rnd):
+    """Gaggenau Expressive: combi-microwave, coffee machine, warming drawer | combi-steam, oven; wine cabinet, integrated cooling; induction top"""
+    X=46.6;z0=F+2.60
+    def unit(s0,s1,a,h,kind,clock='18:30'):
+        c=a+h;w=s1-s0;m=(s0+s1)/2;f=X-.075;e=.03;g=.10;fs0,fs1,fa,fc=s0+g,s1-g,a+g,c-g
+        def bars(x0,x1,p,q,r_,t_,k,mat):       # rectangular ring between x0..x1
+            for S0,S1,A,C in((p,q,r_,r_+k),(p,q,t_-k,t_),(p,p+k,r_+k,t_-k),(q-k,q,r_+k,t_-k)):b.box((x0+x1)/2,(S0+S1)/2,A,x1-x0,S1-S0,C-A,mat)
+        bars(X-.02,X+.06,s0,s1,a,c,g+.02,'gg_black');bars(f,X,s0+e,s1-e,a+e,c-e,.042,'gg_steel')
+        if kind=='drawer':b.box((f+X)/2,m,fa,X-f-.004,fs1-fs0,fc-fa,'gg_steel');b.text('GAGGENAU',(f-.003,m,a+h*.47),(0,1,0),.036,'gg_ink');return
+        ww=(fs1-fs0)*(.74 if h<1.7 else .79);o0,o1=m-ww/2,m+ww/2;p0=fa+(.27 if h<1.7 else .27);p1=fc-.40            # window opening
+        for S0,S1,A,C in((fs0,fs1,fa,p0),(fs0,fs1,p1,fc),(fs0,o0,p0,p1),(o1,fs1,p0,p1)):b.box((f+X)/2,(S0+S1)/2,A,X-f,S1-S0,C-A,'gg_steel')
+        dp=1.15;lin_='gg_cav'           # cavity behind the window
+        b.box(X+dp,m,p0-.05,.03,ww+.1,p1-p0+.1,lin_);b.box(X+dp/2,m,p0-.05,dp,ww+.1,.04,lin_);b.box(X+dp/2,m,p1+.01,dp,ww+.1,.04,lin_)
+        for y in(o0-.03,o1+.03):b.box(X+dp/2,y,p0,dp,.04,p1-p0,lin_)
+        if kind=='coffee':
+            b.box(X+.45,m,p0,.9,ww,.03,'gg_black');b.box(X+.32,m,p1-.30,.34,.30,.30,'gg_black');b.box(X+.25,m,p1-.36,.12,.16,.07,'gg_steel')
+            b.lathe(X+.25,m,p0+.03,[(.0001,0),(.07,0),(.12,.05),(.135,.17),(.125,.17),(.11,.06),(.0001,.04)],'gg_cup',28);b.lathe(X+.25,m,p0+.17,[(.0001,0),(.122,0)],'gg_coffee',28);b.box(X+.55,m,p1-.03,.5,ww*.8,.015,'gg_led')
+        else:
+            n=2 if h<1.7 else 3
+            for i in range(n):
+                zz=p0+(p1-p0)*(i+.7)/(n+.6)
+                for k in range(9):b.box(X+.12+.11*k,m,zz,.012,ww,.012,'gg_steel')
+                for y in(o0+.02,o1-.02):b.box(X+.55,y,zz,1.0,.012,.012,'gg_steel')
+            if kind in('steam','oven'):b.box(X+.9,o0+.03,p0+.12,.10,.02,p1-p0-.24,'gg_led');b.box(X+.9,o1-.03,p0+.12,.10,.02,p1-p0-.24,'gg_led')
+            if kind=='oven':       # Christmas roast in an enamel pan
+                zz=p0+(p1-p0)*.7/3.6+.015;b.box(X+.5,m,zz,.72,1.0,.12,'gg_black');b.sup(X+.5,m,zz+.24,.56,.74,.36,'roast',.9,.8)
+                for i in range(12):a_=i*.5236;b.ball(X+.5+.3*math.cos(a_),m+.43*math.sin(a_),zz+.13,.055,('orange','ivory')[i%2],1,10)
+            b.box(f+.012,m,p0,.012,ww,p1-p0,'glass_smk')
+        dw,dh=.60,.27;dz=fc-.045-dh;b.box(f-.002,m,dz,.010,dw,dh,'gg_glass');cz=dz+.045;x_=f-.075         # display with the floating ring over its lower edge
+        ring=lambda r,x,t_,mt:b.tube([(x,m+r*math.cos(2*math.pi*i/48),cz+r*math.sin(2*math.pi*i/48)) for i in range(49)],t_,mt,10)
+        ring(.088,x_,.013,'gg_steel');ring(.088,x_+.018,.013,'gg_steel');ring(.088,x_+.036,.013,'gg_steel');b.tube([(f-.004,m,cz),(f-.05,m,cz)],.066,'gg_glass',32)
+        b.text(clock,(f-.009,m,dz+dh-.075),(0,1,0),.05,'gg_disp');b.text('GAGGENAU',(f-.003,m,fa+.10),(0,1,0),.036,'gg_ink')
+    L0,L1,R0,R1=42.62,44.58,44.62,46.58
+    unit(L0,L1,z0,.47,'drawer');unit(L0,L1,z0+.49,1.49,'coffee');unit(L0,L1,z0+2.0,1.49,'mw');unit(R0,R1,z0,1.98,'oven','180\u00b0C');unit(R0,R1,z0+2.0,1.49,'steam')
+    # wine climate cabinet, glass door in a dark frame, lit from the sides; faces south
+    Y=43.2;a,c=F+.62,F+7.6;x0,x1=36.45,37.95;m=(x0+x1)/2;w=x1-x0
+    b.box(m,Y-1.95,a,w,.05,c-a,'gg_dark');b.box(m,Y-1,a,w,2,.05,'gg_dark');b.box(m,Y-1,c-.05,w,2,.05,'gg_dark')
+    for x in(x0+.025,x1-.025):b.box(x,Y-1,a,.05,2,c-a,'gg_dark');b.box(x+(.035 if x<m else -.035),Y-.16,a+.2,.015,.03,c-a-.4,'gg_led')
+    for S0,S1,A,C in((x0,x1,a,a+.13),(x0,x1,c-.13,c),(x0,x0+.12,a+.13,c-.13),(x1-.12,x1,a+.13,c-.13)):b.box((S0+S1)/2,Y+.045,A,S1-S0,.09,C-A,'gg_frame')
+    b.box(m,Y+.05,a+.13,w-.24,.02,c-a-.26,'glass_smk')
+    n=11
+    for i in range(n):
+        zz=a+.32+i*(c-a-.62)/(n-.4)
+        if i==6:b.box(m,Y-.12,zz-.06,w-.12,.1,.30,'gg_glass');b.text('12\u00b0',(m,Y-.065,zz+.05),(1,0,0),.09,'gg_disp');continue
+        b.box(m,Y-.14,zz-.045,w-.14,.07,.075,'gg_oak');b.box(m,Y-1.0,zz-.03,w-.14,1.6,.02,'gg_dark')
+        for k in range(4):
+            x=x0+.26+k*(w-.52)/3
+            if rnd.random()<.12:continue
+            bt=rnd.choice(('gg_btl','gg_btl','gg_btl2'));b.tube([(x,Y-q,zz+.17) for q in(.22,.225,.55,.70,1.1,1.75)],[.045,.047,.047,.125,.13,.13],bt,16);b.tube([(x,Y-q,zz+.17) for q in(.215,.5)],[.052,.052],rnd.choice(('gg_foil','copper_m','gg_foil2')),14)
+    # integrated fridge and freezer: handleless fronts with fine shadow gaps
+    for p,q in((38.02,40.86),(40.90,43.76)):
+        for A,C in((F+.36,F+2.55),(F+2.59,F+7.6)):b.box((p+q)/2,Y+.04,A,q-p,.08,C-A,'graphite')
+    b.box((36.45+43.76)/2,Y+.04,F+7.64,43.76-36.45,.08,F+9.93-F-7.64,'graphite');b.box((36.2+43.8)/2,Y+.004,F+.34,7.5,.012,9.6,'gg_black') if False else None
+    # full-surface induction top with steel edge and touch display
+    zt=F+3.0;b.box(47.75,57.6,zt,1.66,3.14,.035,'gg_steel');b.box(47.75,57.6,zt+.004,1.63,3.11,.036,'gg_glass');b.box(47.12,57.6,zt+.0405,.26,.62,.002,'gg_screen')
 def gifts(b,rnd):
     for x,s,w,d,h,m,r,rb in((19.35,35.9,1.5,1.2,.95,'kraft',.2,'ribbon_i'),(18.7,34.6,1.2,1.2,1.1,'wrap_ivory',-.25,'ribbon'),(19.5,35.95,.9,.8,.5,'wrap_copper',.5,'ribbon_i'),(17.3,34.15,1.4,1.0,.7,'wrap_green',.1,'ribbon'),(19.3,37.6,1.1,1.5,.75,'wrap_ivory',.1,'ribbon'),(17.4,34.2,.8,.7,.45,'kraft',.35,'ribbon'),(15.6,34.8,1.1,1.1,1.2,'wrap_copper',.3,'ribbon_i'),(19.2,39.3,1.3,1.1,1.0,'kraft',-.3,'ribbon')):
         z=F+(.95 if (x,s)==(19.5,35.95) else .7 if (x,s)==(17.4,34.2) else 0);b.box(x,s,z,w,d,h,m,r);b.box(x,s,z-.002,.12,d+.02,h+.012,rb,r);b.box(x,s,z-.002,w+.02,.12,h+.012,rb,r)

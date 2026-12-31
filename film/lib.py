@@ -31,17 +31,17 @@ def time_group():
     return g,vals
 class Mats:
     def __init__(s,MD,tex):
-        s.MD=MD;s.tex=tex;s.c={};s.grp,s.val=time_group();s.img={}
+        s.MD=MD;s.tex=tex;s.c={};s.grp,s.val=time_group();s.grpE,s.valE=time_group();s.rev={};s.img={}   # grpE: the full-size room around the model
     def image(s,n,ext='png'):
         if n not in s.img:s.img[n]=bpy.data.images.load(f'{s.tex}/{n}.{ext}')
         return s.img[n]
     def add(s,name,c,r=.6,m=0,**k):s.MD[name]=dict(c=c,r=r,m=m,**k);return name
-    def get(s,name,snow=0):
+    def get(s,name,snow=0,env=False):
         """snow: 0 none, 1 settles on up-facing faces, 2 dusted all over (foliage)"""
-        key=(name,snow)
+        key=(name,snow,env)
         if key in s.c:return s.c[key]
         d=s.MD.get(name) or dict(c='#cccccc',r=.8);M=bpy.data.materials.new(name+str(snow));M.use_nodes=True;t=NT(M.node_tree);t.n.clear()
-        out=t('ShaderNodeOutputMaterial');T=t('ShaderNodeGroup');T.node_tree=s.grp
+        out=t('ShaderNodeOutputMaterial');T=t('ShaderNodeGroup');T.node_tree=s.grpE if env else s.grp
         geo=t('ShaderNodeNewGeometry');sp=t('ShaderNodeSeparateXYZ',{0:geo.outputs['Position']}).outputs
         R=t.math('MULTIPLY_ADD',t.math('SUBTRACT',sp[0],T.outputs['front']),1/7,0,True)
         col=lin(d['c'])
@@ -63,17 +63,20 @@ class Mats:
         if d.get('sheen'):b.inputs['Sheen Weight'].default_value=.35
         if d.get('bump'):
             nz=t('ShaderNodeTexNoise',{'Scale':d['bump'],'Detail':3.});bp=t('ShaderNodeBump',{'Strength':d.get('bs',.25),'Distance':.02,'Height':nz.outputs[0]});t.l.new(bp.outputs[0],b.inputs['Normal'])
+        if d.get('brush'):       # brushed steel: fine horizontal grain
+            mp=t('ShaderNodeMapping',{0:t('ShaderNodeTexCoord').outputs['Object']});mp.inputs['Scale'].default_value=(3,3,420);nz=t('ShaderNodeTexNoise',{0:mp.outputs[0],'Scale':1.,'Detail':2.})
+            t.l.new(t.math('MULTIPLY_ADD',nz.outputs[0],.22,d['r']-.11),b.inputs['Roughness'] if False else rough.node.inputs[3]);t.l.new(t('ShaderNodeBump',{'Strength':.05,'Distance':.004,'Height':nz.outputs[0]}).outputs[0],b.inputs['Normal'])
         sh=b.outputs[0]
         if d.get('e'):
             b.inputs['Emission Color'].default_value=lin(d['e']);t.l.new(t.math('MULTIPLY',R,t.math('MULTIPLY_ADD',T.outputs['night'],d.get('en',d.get('ei',1)*3),d.get('ed',.15))),b.inputs['Emission Strength'])
         if name.startswith('glass') or name in('water',):
-            fr=t('ShaderNodeFresnel',{'IOR':1.45});tr=t('ShaderNodeBsdfTransparent',{0:(.86,.9,.9,1) if name=='glass' else (.6,.64,.66,1)});gl=t('ShaderNodeBsdfGlossy',{'Roughness':.03 if name!='glass_priv' else .4})
+            fr=t('ShaderNodeFresnel',{'IOR':1.45});tr=t('ShaderNodeBsdfTransparent',{0:(.86,.9,.9,1) if name=='glass' else (.68,.67,.66,1) if name=='glass_smk' else (.6,.64,.66,1)});gl=t('ShaderNodeBsdfGlossy',{'Roughness':.03 if name!='glass_priv' else .4})
             sh=t('ShaderNodeMixShader',{0:t.math('MULTIPLY',fr.outputs[0],.75)});t.l.new(tr.outputs[0],sh.inputs[1]);t.l.new(gl.outputs[0],sh.inputs[2]);sh=sh.outputs[0]
             if name=='glass_priv':
                 x=t('ShaderNodeMixShader',{0:.45});t.l.new(sh,x.inputs[1]);t.l.new(b.outputs[0],x.inputs[2]);sh=x.outputs[0]
         if snow>=2 and (name.startswith('leaf') or name=='green'):
             im=t('ShaderNodeTexImage');im.image=s.image('leaf');tr=t('ShaderNodeBsdfTransparent');x=t('ShaderNodeMixShader',{0:t.math('GREATER_THAN',im.outputs[1],.4)});t.l.new(tr.outputs[0],x.inputs[1]);t.l.new(sh,x.inputs[2]);sh=x.outputs[0]
-        t.l.new(sh,out.inputs[0]);M.cycles.emission_sampling='NONE' if d.get('nosamp') else 'AUTO';s.c[key]=M;return M
+        t.l.new(sh,out.inputs[0]);M.cycles.emission_sampling='NONE' if d.get('nosamp') else 'AUTO';s.c[key]=M;s.rev[M.name]=(name,snow);return M
 class B:
     """polygon soup builder"""
     def __init__(s,mats,snow=0):s.v=[];s.f=[];s.uv=[];s.mi=[];s.ms=[];s.M=mats;s.snow=snow;s.smooth=[]
@@ -116,6 +119,11 @@ class B:
             V+=[p+(u*math.cos(2*math.pi*k/n)+w*math.sin(2*math.pi*k/n))*rr[i] for k in range(n)]
         F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(P)-1) for i in range(n)]+[tuple(range(n))[::-1],tuple(range(n*(len(P)-1),n*len(P)))]
         s.mesh(V,F,m)
+    def text(s,body,o,right,size,m,up=(0,0,1)):
+        """flat lettering centred at o (x,s,z), reading along right (x,s,z)"""
+        c=bpy.data.curves.new('t','FONT');c.body=body;c.size=size;c.align_x='CENTER';c.space_character=1.12;q=bpy.data.objects.new('t',c);bpy.context.collection.objects.link(q);bpy.context.view_layer.update()
+        me=q.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();R=Vector((right[0],-right[1],right[2]));U=Vector((up[0],-up[1],up[2]));O=Vector((o[0],-o[1],o[2]))
+        s.mesh([O+R*v.co.x+U*v.co.y for v in me.vertices],[tuple(p.vertices) for p in me.polygons],m,False);bpy.data.objects.remove(q)
     def obj(s,name,origin=(0,0,0),parent=None):
         me=bpy.data.meshes.new(name);o=Vector(origin);me.from_pydata([(a-o.x,b-o.y,c-o.z) for a,b,c in s.v],[],s.f)
         u=me.uv_layers.new();u.data.foreach_set('uv',[c for t in s.uv for c in t]);me.polygons.foreach_set('material_index',s.mi);me.polygons.foreach_set('use_smooth',s.smooth)

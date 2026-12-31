@@ -6,13 +6,15 @@ from concurrent.futures import ProcessPoolExecutor
 d,out,last=sys.argv[1],sys.argv[2],int(sys.argv[3]);step=int(sys.argv[4]) if len(sys.argv)>4 else 1;W=int(sys.argv[5]) if len(sys.argv)>5 else 1920;H=W*9//16
 yy,xx=np.mgrid[0:H,0:W];R=((xx/W-.5)**2+((yy/H-.5)*.7)**2);VIG=(1-.55*R)[...,None].astype(np.float32)
 def one(f):
-    g=max(f,24//step*step) if f<24 else f          # the opening hold is one still
+    k0=f/1.13                                      # film was slowed by 1.13 (SLOW in scene.py); marks below are in unslowed frames
+    g=max(f,24//step*step) if f<24 else min(f,1297//step*step)          # opening and closing holds are stills
     im=Image.open(f'{d}/{g:04d}.png').convert('RGB').resize((W,H),Image.LANCZOS);a=np.asarray(im,np.float32)/255
-    lum=a.max(2,keepdims=True);hot=a*np.clip((lum-.80)/.2,0,1)**1.5;s=W/1920;n=min(1,max(0,(f-468)/48))              # bloom comes up with the night
+    lum=a.max(2,keepdims=True);hot=a*np.clip((lum-.80)/.2,0,1)**1.5;s=W/1920;n=min(1,max(0,(k0-468)/48))              # bloom comes up with the night
     glow=sum(k*np.stack([G(hot[...,c],r*s) for c in range(3)],-1) for r,k in((5,.35),(22,.45),(80,.55)))*np.array([1,.82,.6],np.float32)*(.12+.68*n)
     a=1-(1-a)*(1-np.clip(glow,0,1));u=a-G(a,(1.2*s,1.2*s,0));a=a+.35*u
-    k=1-min(1,max(0,(f-60)/50));a=a*(1-k)+np.clip((a-.10)/.76,0,1)*k           # crisp ink on the opening sheet
+    k=max(1-min(1,max(0,(k0-60)/50)),.8*min(1,max(0,(k0-1085)/55)));a=a*(1-k)+np.clip((a-.10)/.76,0,1)*k           # crisp ink on the opening sheet
     a=np.clip(a*VIG,0,1);a=a+.10*(a*a*(3-2*a)-a);a=a+np.random.default_rng(f).normal(0,.0065,(H,W,1)).astype(np.float32)
+    q=min(1,max(0,(k0-1195)/46));a=a*(1-q*q*(3-2*q))**1.6           # slow fade to black
     return (np.clip(a,0,1)*255+.5).astype(np.uint8).tobytes()
 if __name__=='__main__':
     p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(24/step),'-i','-','-vf','format=yuv420p','-c:v','libx264','-crf','17','-preset','slow','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],stdin=subprocess.PIPE)
