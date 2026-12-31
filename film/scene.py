@@ -265,7 +265,7 @@ def setup(t):
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
     val['front'].default_value=112-190*ss(t,15.2,18.4)
     n=ss(t,19.0,21.2);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
-    SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n
+    SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);pk=ss(t,15.0,17.4)*(1-n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n+7.5e5*pk;KEY.data.color=tuple(np.array((1,.55,.26))*(1-pk)+np.array((1,.80,.60))*pk)
     c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.032,.052,.108))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
     win['Emission Color'].default_value=(*(np.array((1,.88,.72))*(1-n)+np.array((.06,.12,.30))*n),1);win['Emission Strength'].default_value=1.6*(1-n)+.5*n;bok['Emission Strength'].default_value=2+7*n
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
@@ -287,7 +287,7 @@ def setup(t):
     e,g=cr(t,[k[1] for k in KEYS]),cr(t,[k[2] for k in KEYS]);L=float(cr(t,[[k[3]] for k in KEYS])[0]);R_=max(.012,float(cr(t,[[k[4]] for k in KEYS])[0]))
     e=Vector((e[0],-e[1],e[2]));g=Vector((g[0],-g[1],g[2]));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler()
     bpy.context.view_layer.update();snow(t);cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
-    sc.view_settings.exposure=.4*(1-n)+n*(1.3-1.1*ss(t,26.8,30.2))
+    sc.view_settings.exposure=.4*(1-n)+.35*pk+n*(1.3-1.1*ss(t,26.8,30.2))
 LE=700;val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night')}
 sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SPP;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.04;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_input_passes='RGB_ALBEDO_NORMAL';cy.max_bounces=5;cy.diffuse_bounces=3;cy.glossy_bounces=3;cy.transparent_max_bounces=12;cy.sample_clamp_indirect=4;cy.sample_clamp_direct=30;cy.caustics_reflective=cy.caustics_refractive=False;cy.use_light_tree=True
 sc.render.use_persistent_data=True;sc.render.resolution_x=WD;sc.render.resolution_y=WD*9//16;sc.render.image_settings.file_format='PNG';sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
