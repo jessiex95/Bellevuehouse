@@ -66,11 +66,6 @@ def sofa(b):
     for i in range(3):b.sup(30.75+i*.02,54.95,z+1.62,1.8,1.5,.07,'throw',.2,.4)      # throw folded over the seat edge
     b.sup(30.12,54.95,z+1.05,.08,1.5,1.15,'throw',.3,.3)
     for i in range(24):b.tube([(30.12,54.25+i*.061,z+.5),(30.1,54.25+i*.061,z+.32)],.012,'throw',4)
-def stool(b,x,s):
-    z=F;b.sup(x,s,z+2.28,1.35,1.35,.26,'boucle_c',.8,.5);b.lathe(x,s,z+2.12,[(.0001,0),(.55,0),(.58,.05),(.0001,.05)],'walnut',24)
-    V=[(x+ .64*math.cos(a),s+.64*math.sin(a),z+2.95) for a in [math.pi*(.55+.9*i/14) for i in range(15)]];b.tube(V,.09,'boucle_c',10);b.tube([(q[0],q[1],q[2]-.22) for q in V],.09,'boucle_c',10)
-    for a in(.8,2.35,3.93,5.5):b.tube([(x+.42*math.cos(a),s+.42*math.sin(a),z+2.15),(x+.62*math.cos(a),s+.62*math.sin(a),z)],[.045,.03],'walnut',8)
-    b.tube([(x+.56*math.cos(a*math.pi/12),s+.56*math.sin(a*math.pi/12),z+.75) for a in range(25)],.018,'brass',6)
 def vase(b,x,s,z,m='stone',k=1):b.lathe(x,s,z,[(.0001,0),(.26*k,0),(.42*k,.25*k),(.44*k,.5*k),(.3*k,.85*k),(.13*k,1.05*k),(.15*k,1.2*k),(.12*k,1.2*k),(.1*k,1.0*k)],m,32)
 def branches(b,x,s,z,rnd,n=7,L=2.2,m='euca'):
     for i in range(n):
@@ -103,7 +98,6 @@ def kitchen(b,rnd):
     vase(b,40.7,57.7,z,'stone',.95);branches(b,40.7,57.7,z+1.0,rnd,11,2.1);garland(b,[(40.6,53.0,z+.08),(40.7,54.2,z+.1),(40.6,55.4,z+.08)],rnd,.3,14,5,.12)
     for s,h,r in((53.3,.6,.13),(54.1,.85,.14),(54.9,.5,.13)):pillar(b,40.62,s,z,r,h)
     b.box(39.7,49.4,z,.9,1.5,.08,'walnut',.12);b.sup(39.7,49.4,z+.18,.45,.95,.22,'throw',.8,.8,.12)
-    for s in(49.6,52.5,55.4,58.3):stool(b,37.75,s)
     for i,(dx,h) in enumerate(((0,.9),(.35,.7),(.62,1.05))):b.lathe(48.1,53.6+dx,F+3.0,[(.0001,0),(.13,0),(.13,h*.6),(.04,h*.78),(.04,h),(.0001,h)],('wrap_green','brass','ivory')[i],18)
 def gifts(b,rnd):
     for x,s,w,d,h,m,r,rb in((19.35,35.9,1.5,1.2,.95,'kraft',.2,'ribbon_i'),(18.7,34.6,1.2,1.2,1.1,'wrap_ivory',-.25,'ribbon'),(19.5,35.95,.9,.8,.5,'wrap_copper',.5,'ribbon_i'),(17.3,34.15,1.4,1.0,.7,'wrap_green',.1,'ribbon'),(19.3,37.6,1.1,1.5,.75,'wrap_ivory',.1,'ribbon'),(17.4,34.2,.8,.7,.45,'kraft',.35,'ribbon'),(15.6,34.8,1.1,1.1,1.2,'wrap_copper',.3,'ribbon_i'),(19.2,39.3,1.3,1.1,1.0,'kraft',-.3,'ribbon')):

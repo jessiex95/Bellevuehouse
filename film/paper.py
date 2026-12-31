@@ -21,14 +21,14 @@ mx=nd.maximum(dt,lab,np.arange(n+1));ar=nd.sum(np.ones_like(lab),lab,np.arange(n
 ok=(mx<.36*K)&(mx>.1*K)&(ar>.12*K*K);ok[0]=False
 poche=nd.binary_closing(ok[lab],iterations=2);poche=nd.binary_dilation(poche,iterations=3)
 sheet=np.full((H,W),255,np.uint8);oy,ox=int((-9-S0)*K),int((-14-X0)*K);h,w=line.shape
-body=255-((255-nd.grey_erosion(line,size=(3,3)).astype(float))*.92);body[poche]=34
+body=255*(nd.grey_erosion(line,size=(5,5))/255.)**2.2;body[poche]=0   # thick, dark line work
 sheet[oy:oy+h,ox:ox+w]=body
-ink=np.array([44,42,40]);pap=np.array([238,232,222]);a=(sheet/255.)[...,None]
+ink=np.array([10,10,12]);pap=np.array([252,249,243]);a=(sheet/255.)[...,None]
 im=Image.fromarray((ink*(1-a)+pap*a).astype(np.uint8));d=ImageDraw.Draw(im)
 P=lambda x,s:((x-X0)*K,(s-S0)*K);F=lambda i,s:ImageFont.truetype(f'{fonts}/f{i}.ttf',int(s*K))
-D=json.load(open(model))['DATA'];g=(150,144,136)
+D=json.load(open(model))['DATA'];g=(70,68,66)
 for i in list(range(910,923))+list(range(923,929)):            # sofa and tables, as in the model
-    d.polygon([P(*q) for q in D['parts'][i]['p']],outline=g,width=3)
+    d.polygon([P(*q) for q in D['parts'][i]['p']],outline=g,width=5)
 for x,s,t in((12.7,11,'OFFICE'),(27,8,'BED 4'),(38.2,9.2,'BATH 4'),(27.6,19,'WC'),(35.7,18.9,'MUD'),(42,28,'ENTRY'),(25.2,39.6,'DINING'),(27.3,46.2,'LIVING'),(44.6,62,'KITCHEN'),(43.6,38.4,'PANTRY'),(6.2,35,'PATIO')):
     f=F(2,1.3);b=d.textbbox(P(x,s),t,font=f,anchor='mm');d.rectangle([b[0]-8,b[1]-6,b[2]+8,b[3]+6],fill=tuple(pap));d.text(P(x,s),t,font=f,fill=tuple(ink),anchor='mm')
 gx=[v/12.5-OX for v in(490,530,582,659,717,756,936,1011,1043,1074,1113)];tx=["3'-2\"","4'-2 1/2\"","6'-1 1/2\"","4'-8\"","3'-1 1/2\"","14'-4 1/2\"","5'-11 1/2\"","2'-7\"","2'-6\"","3'-1 1/2\""]
@@ -44,8 +44,7 @@ for i,s in enumerate(gs):
     tick(x,s)
     if i<10:
         t=Image.new('L',(200,40));ImageDraw.Draw(t).text((100,20),ts[i],font=f,fill=255,anchor='mm');t=t.rotate(90,expand=True);a,b=P(x-.62,(s+gs[i+1])/2);im.paste(tuple(ink),(int(a-20),int(b-100)),t)
-a,b=P(74,60);c,e=P(96,71);d.rectangle([a,b,c,e],outline=tuple(ink),width=5)
-d.text(P(75.3,62.8),'FOREVER HOME',font=F(2,2.35),fill=tuple(ink),anchor='lm')
+a,b=P(74,64.4);c,e=P(96,70.2);d.rectangle([a,b,c,e],outline=tuple(ink),width=5)
 d.text(P(75.4,66.3),'MAIN LEVEL   1/4" = 1\'-0"',font=F(3,1.0),fill=tuple(ink),anchor='lm');d.text(P(75.4,68.3),'24 DEC 2026',font=F(3,1.0),fill=tuple(ink),anchor='lm')
 red=(203,38,30);d.text(P(68,-1.5),'build this',font=F(1,5.4),fill=red,anchor='lm');d.text(P(70,3.4),'by Xmas!',font=F(1,5.4),fill=red,anchor='lm')
 pts=[P(67+(-1-0)*t*13.2,2.2+5.2*t+3*np.sin(t*3.14)*-.5) for t in np.linspace(0,1,30)];d.line(pts,fill=red,width=11,joint='curve')

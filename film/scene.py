@@ -13,7 +13,7 @@ M.add('skirt','#8b8378',.95);M.add('terrain','#777',1)
 clamp=lambda v:max(0.,min(1.,v));ss=lambda t,a,b:(lambda u:u*u*(3-2*u))(clamp((t-a)/(b-a)))
 def back(t,a,d,k=1.1):u=clamp((t-a)/d)-1;return max(0,1+(k+1)*u**3+k*u*u) if t>a else 0
 def empty(n,p=None,z=0):o=bpy.data.objects.new(n,None);bpy.context.collection.objects.link(o);o.parent=p;o.location=(0,0,z);return o
-ROOT=empty('ROOT');L2G=empty('L2G',ROOT);RFG=empty('RFG',ROOT)
+ROOT=empty('ROOT');L2G=empty('L2G',ROOT);RFG=empty('RFG',ROOT);SLG=empty('SLG',ROOT)   # upper walls, roof, slab between floors
 E=lambda z:z-TABLE                                   # elevation -> table space
 def bb(p):x=[a[0] for a in p['p']];y=[a[1] for a in p['p']];return min(x),min(y),max(x),max(y)
 def up(p):q=dict(p);q['z']=[E(v) for v in p['z']];q['zt']=p.get('zt') and [E(v) for v in p['zt']];q['zb']=p.get('zb') and [E(v) for v in p['zb']];return q
@@ -23,7 +23,7 @@ def put(b,p):          # tiny random swell so touching parts never share a face
     b.prism(q['p'],q['z'],p['m'],q['zt'],q['zb'])
 props.F=F-TABLE
 # ---- animated things: (object, kind, t0, dur)
-ANI=[]
+ANI=[];UP=[]                                         # UP: upper level, in film time
 wave=lambda s,a,L:a+L*clamp((s+3)/72)
 inlot=lambda x,s:x<86.6 and (-27.6<s<67.6 if x>69.5 else s>-(x-6.5)*.349+3.9-0.2-.0*x if False else True)
 LOT=[(-28,6.5),(69.5,-27.5),(86.5,-27.5),(86.5,67.5),(69.5,67.5),(3.5,91)]
@@ -46,14 +46,21 @@ for i,p in enumerate(D['parts']):
         b=B(M,1 if k=='clad' else 0);put(b,p);o=b.obj(f'{k}{i}',(cx,-cy,E(F)),ROOT)
         ANI.append((o,'z',4.1+1.0*clamp((cx-18)/20) if g=='CORE' and k!='wall' else wave(cy,.95,1.45),.6));continue
     if g=='L1':
-        if k in('ceil','roof'):put(st('R1',RFG,1 if k=='roof' else 0),p)
+        if k in('ceil','roof'):put(st('R1',SLG,1 if k=='roof' else 0),p)
         elif k in('furn','loose','light','tile'):clust.append((i,p,(x0-.06,s0-.06,x1+.06,s1+.06)))
         else:put(st('L1s',ROOT,0),p)
         continue
     if g=='L0':
         if k in('furn','loose','ceil'):continue
         put(st('L0',ROOT,1 if k=='clad' else 0),p);continue
-    if g=='L2':put(st('L2e' if k in('clad','roof','frame') or 'deck' in p['m'] else 'L2',L2G,1 if k in('clad','roof','frame') or 'deck' in p['m'] else 0),p);continue
+    if g=='L2':
+        ex=k in('clad','roof','frame') or 'deck' in p['m']
+        if k in('slab','floor','roof') or (k=='soffit' and p['z'][1]<180):put(st('L2se' if ex else 'L2s',SLG,1 if ex else 0),p)
+        elif k in('ceil','soffit'):put(st('L2c',RFG,0),p)
+        else:
+            b=B(M,1 if ex else 0);put(b,p);furn=k in('furn','loose');z0=p['z'][0] if furn else min(p['z'][0],175.9)
+            UP.append((b.obj('u%d'%i,(cx,-cy,E(z0)),L2G),'z',wave(cy,11.5,1.0) if furn else wave(cy,10.9,1.5),.7))
+        continue
     if g=='ROOF':put(st('RF',RFG,1),p);continue
     if g=='SITE':
         if not inside(cx,cy):continue
@@ -64,12 +71,11 @@ for i,p in enumerate(D['parts']):
             b=B(M,1);put(b,p);t0=4.0+1.5*rnd.random() if k!='tree' else 5.3+.02*cy;ANI.append((b.obj('site%d'%i,(cx,-cy,E(p['z'][0])),ROOT),'z',t0,.6));continue
         clust.append((i,p,(x0-.08,s0-.08,x1+.08,s1+.08)))
 for l in D['lines']:                                  # panel joints
-    x0,s0,z0,x1,s1,z1,ty,g=l;w=.045 if g=='L2' else .02;b=st('L2e',L2G,1) if g=='L2' else None
-    if g!='L2':
-        b=B(M);
+    x0,s0,z0,x1,s1,z1,ty,g=l;w=.045 if g=='L2' else .02;b=B(M,1 if g=='L2' else 0)
     if abs(z1-z0)>.1:b.box(x0,s0,E(min(z0,z1)),w*2,w*2,abs(z1-z0),'steel' if ty=='seam' else 'reveal_lt')
     else:b.prism([(min(x0,x1)-w,min(s0,s1)-w),(max(x0,x1)+w,min(s0,s1)-w),(max(x0,x1)+w,max(s0,s1)+w),(min(x0,x1)-w,max(s0,s1)+w)],[E(z0)-w,E(z0)+w],'steel')
-    if g!='L2':ANI.append((b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT),'z',wave((s0+s1)/2,.95,1.45),.6))
+    if g=='L2':UP.append((b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(175.9)),L2G),'z',wave((s0+s1)/2,10.9,1.5),.7))
+    else:ANI.append((b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT),'z',wave((s0+s1)/2,.95,1.45),.6))
 for k,(b,par) in stat.items():b.obj(k,(0,0,0),par)
 # front door leaf, hinged at its east jamb
 HINGE=(48.06,-22.43,E(164.23));DO=empty('DOOR',ROOT);DO.location=HINGE
@@ -148,12 +154,13 @@ for s_ in(33.8,64.2):
     for i in range(12):x_=69.4+i*17.1/12;xb=x_+17.1/12;b.poly([(x_,-s_,-1),(xb,-s_,-1),(xb,-s_,hg(xb,s_)+.05),(x_,-s_,hg(x_,s_)+.05)],[(0,0)]*4,'conc')
 b.obj('terrain',(0,0,0),ROOT)
 # eave lights already in the web model
+EAVE=[]
 for g,par_ in(('L1',ROOT),('ROOF',RFG)):
     b=B(M)
     for p in D['parts']:
         if p['k']=='xmas' and p['g']==g:x0,s0,x1,s1=bb(p);b.ball((x0+x1)/2,(s0+s1)/2,E(sum(p['z'])/2),.075,'xmas',1,6)
     o=b.obj('eave'+g,(0,0,0),par_)
-    if g=='L1':EAVE=o
+    EAVE.append(o)
 # recessed lamps
 LAMP=[]
 def light(kind,name,loc,col,parent=None,**k):
@@ -165,8 +172,8 @@ for q in D['lamps']:
     x,s,z,fz,lv=q[:5]
     if lv not in(1,2):continue
     par_=ROOT if lv==1 else L2G;b=d1 if lv==1 else d2;b.lathe(x,s,E(z)-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14)
-    o=light('SPOT','lamp',(x,-s,E(z)-.08),WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,12.35+1.15*clamp((s+2)/68)+.12*rnd.random() if lv==1 else 14.7+.6*rnd.random(),(1.0 if z<180 else 2.6)))
-DISC=d1.obj('disc1',(0,0,0),RFG);d2.obj('disc2',(0,0,0),L2G)
+    o=light('SPOT','lamp',(x,-s,E(z)-.08),WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8);LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(1.0 if z<180 else 2.6)))
+d1.obj('disc1',(0,0,0),SLG);d2.obj('disc2',(0,0,0),RFG)
 def area(loc,to,w,h,col):
     o=light('AREA','a',loc,col,ROOT,shape='RECTANGLE',size=w,size_y=h);o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
 f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=light('POINT','pend',(25.4,-35.2,f+7.2),WARM,ROOT,shadow_soft_size=1.0)
@@ -218,14 +225,14 @@ w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;bg=w.node_tree.nodes['Bac
 NF=2600;sr=np.random.RandomState(7);f0=sr.rand(NF,3)*[230,230,120]+[-75,-150,0];sz=.075+.09*sr.rand(NF)**2;ph=sr.rand(NF)*6.28;OC=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])
 SM=plain('flake','#e9eef8',.8,0,.45);SM.cycles.emission_sampling='NONE';SNOW=raw('snow',np.zeros((NF*6,3)).tolist(),[(6*i+a,6*i+b_,6*i+c_) for i in range(NF) for a,b_,c_ in((0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5))],SM)
 def snow(t):
-    a=ss(t,12.1,13.0);SNOW.hide_render=a<=0
+    a=ss(t,20.6,22.4);SNOW.hide_render=a<=0
     if a<=0:return
-    p=f0.copy();p[:,2]=(p[:,2]-5.2*(t-12))%120;p[:,0]+=1.6*np.sin(ph+t*.9);p[:,1]+=1.2*np.cos(ph*1.7+t*.8);k=sz*a
-    ins=(p[:,0]>-.5)&(p[:,0]<50.6)&(p[:,1]<1)&(p[:,1]>-67.5)&(p[:,2]<33+90*(1-ss(t,13.6,14.2)));k=np.where(ins,0,k)
+    p=f0.copy();p[:,2]=(p[:,2]-5.2*(t-20))%120;p[:,0]+=1.6*np.sin(ph+t*.9);p[:,1]+=1.2*np.cos(ph*1.7+t*.8);k=sz*a
+    ins=(p[:,0]>-.5)&(p[:,0]<50.6)&(p[:,1]<1)&(p[:,1]>-67.5)&(p[:,2]<33);k=np.where(ins,0,k)
     SNOW.data.vertices.foreach_set('co',(p[:,None]+OC[None]*k[:,None,None]).reshape(-1));SNOW.data.update()
 # ---- camera: t, eye(x,s,z), target(x,s,z), lens, fstop-like blur radius (ft), focus shift
-KEYS=[(0,(30.5,34.7,143),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,143),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.2,(66,114,88),(31,36,4),35,1.0),(6.6,(108,96,80),(32,36,4),35,1.0),(9.0,(124,64,76),(33,34,5),35,.9),(11.0,(125,38,70),(33,32,6),35,.8),(12.7,(121,30,56),(34,31,9),35,.7),(14.1,(124,27,34),(34,32,14),34,.5),
- (15.25,(107,17,19),(37,28.5,16),29,.25),(16.15,(62,2.5,15.8),(44.5,22,15.0),27,.10),(16.95,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(17.5,(45.7,19.6,15.0),(43.2,32,14.6),23,.03),(17.95,(44.6,25.2,15.1),(34,32.6,14.7),21,.025),(18.55,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(19.5,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(20.5,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(21.5,(33.0,42.4,15.7),(33.5,55,12.8),21,.02),(22.6,(34.2,44.6,15.9),(41.6,55.6,12.4),21,.02)]
+KEYS=[(0,(30.5,34.7,143),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,143),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(66,114,88),(31,36,4),35,1.0),(7.6,(106,98,82),(32,36,5),35,1.0),(10.6,(124,70,80),(33,35,8),35,.9),(13.4,(130,55,78),(33,34,11),35,.8),(16.6,(131,40,73),(33,33,12),35,.8),(19.6,(127,29,65),(34,32,13),35,.7),(22.2,(122,24,50),(34,31,14),35,.6),(24.2,(116,20,33),(35,30,15),33,.4),
+ (25.8,(92,11,18.5),(39,27,16),29,.22),(27.2,(62,2.5,15.8),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.5,(45.7,19.6,15.0),(43.2,32,14.6),23,.03),(30.2,(44.6,25.2,15.1),(34,32.6,14.7),21,.025),(31.2,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(32.7,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(34.1,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(35.4,(33.0,42.4,15.7),(33.5,55,12.8),21,.02),(36.8,(34.2,44.6,15.9),(41.6,55.6,12.4),21,.02)]
 KT=[k[0] for k in KEYS]
 def cr(t,vals):
     i=max(0,min(len(KT)-2,sum(1 for q in KT if q<=t)-1));h=KT[i+1]-KT[i];u=clamp((t-KT[i])/h);v=[np.array(q,float) for q in vals]
@@ -234,38 +241,39 @@ def cr(t,vals):
         a,b_=KT[j]-KT[j-1],KT[j+1]-KT[j];return ((v[j]-v[j-1])/a*b_+(v[j+1]-v[j])/b_*a)/(a+b_)
     return v[i]*(2*u**3-3*u*u+1)+m(i)*h*(u**3-2*u*u+u)+v[i+1]*(3*u*u-2*u**3)+m(i+1)*h*(u**3-u*u)
 cam=bpy.data.cameras.new('cam');CO=bpy.data.objects.new('cam',cam);bpy.context.collection.objects.link(CO);sc.camera=CO;cam.dof.use_dof=True;cam.clip_start=.05;cam.clip_end=4000;cam.sensor_width=1080
-END=22.6
+END=37
+WARP=[(0,0),(2.95,2.95),(4.4,4.15),(10.3,8.5),(12,10)]     # film time -> time the main level was choreographed in
 def setup(t):
-    H=H0*(1-ss(t,2.95,4.15));ROOT.location.z=H
-    for o,k,a,d in ANI:
-        v=back(t,a,d,.0 if k=='z' and a<3.5 else 1.1);h=v<.002
+    u=float(np.interp(t,*zip(*WARP)));H=H0*(1-ss(t,2.95,4.3));ROOT.location.z=H
+    for o,k,a,d,w_ in [(*q,u) for q in ANI]+[(*q,t) for q in UP]:
+        v=back(w_,a,d,.0 if k=='z' and a<3.5 else 1.1);h=v<.002
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
-    val['front'].default_value=112-190*ss(t,8.9,10.35)
-    n=ss(t,11.0,12.3);val['night'].default_value=ss(t,11.9,13.2);val['snow'].default_value=ss(t,12.6,16.2)
+    val['front'].default_value=112-190*ss(t,15.2,18.4)
+    n=ss(t,19.0,21.2);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
     SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n
     c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.020,.034,.075))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
     win['Emission Color'].default_value=(*(np.array((1,.88,.72))*(1-n)+np.array((.06,.12,.30))*n),1);win['Emission Strength'].default_value=1.6*(1-n)+.5*n;bok['Emission Strength'].default_value=2+7*n
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
-    v=ss(t,12.4,13.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;PORCH.data.energy=420*ss(t,11.6,12.0);UNDER.data.energy=120*v
-    for o,e_ in OUTL:o.data.energy=e_*ss(t,11.7,12.2);o.hide_render=t<11.7 or t>18.2
-    EAVE.hide_render=t<11.9
-    a,b_=ss(t,13.75,14.95),ss(t,14.15,15.3);L2G.location.z=75*(1-a)**1.6;RFG.location.z=95*(1-b_)**1.6
-    for g,on in((L2G,t>13.7),(RFG,t>14.1)):
-        for o in g.children:o.hide_render=o.hide_render if o.type=='LIGHT' and on else not on
+    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
+    for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
+    SLG.location.z=75*(1-ss(t,9.7,11.05))**1.6;RFG.location.z=75*(1-ss(t,12.9,14.4))**1.6
+    for g,on in((SLG,t>9.7),(RFG,t>12.9)):
+        for o in g.children:o.hide_render=not on
+    for o in EAVE:o.hide_render=t<20.4
     for x in LAMP:
         if x[1]==2 and t<x[2]:x[0].hide_render=True
-    if t>18.05:
+    if t>30.3:
         for o,lv,a_,k_ in LAMP:
             x,y=o.location.x,-o.location.y
             if lv==2 or y<24.5 or (x<18 and y<29) or (x>38.5 and y<43.3) or (x<13.7):o.hide_render=True
         PORCH.hide_render=True
-    else:PORCH.hide_render=t<11.6
-    DO.rotation_euler=(0,0,math.radians(100)*ss(t,16.6,17.35));snow(t)
+    else:PORCH.hide_render=t<20.2
+    DO.rotation_euler=(0,0,math.radians(100)*ss(t,27.7,29.1));snow(t)
     e,g=cr(t,[k[1] for k in KEYS]),cr(t,[k[2] for k in KEYS]);L=float(cr(t,[[k[3]] for k in KEYS])[0]);R_=max(.012,float(cr(t,[[k[4]] for k in KEYS])[0]))
     e=Vector((e[0],-e[1],e[2]));g=Vector((g[0],-g[1],g[2]));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler()
-    cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1 if t<15.5 else .8);cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
-    sc.view_settings.exposure=.4*(1-n)+n*(1.3-1.1*ss(t,16.0,18.0))
+    cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
+    sc.view_settings.exposure=.4*(1-n)+n*(1.3-1.1*ss(t,26.8,30.2))
 LE=700;val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night')}
 sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SPP;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.04;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_input_passes='RGB_ALBEDO_NORMAL';cy.max_bounces=5;cy.diffuse_bounces=3;cy.glossy_bounces=3;cy.transparent_max_bounces=12;cy.sample_clamp_indirect=4;cy.sample_clamp_direct=30;cy.caustics_reflective=cy.caustics_refractive=False;cy.use_light_tree=True
 sc.render.use_persistent_data=True;sc.render.resolution_x=WD;sc.render.resolution_y=WD*9//16;sc.render.image_settings.file_format='PNG';sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'

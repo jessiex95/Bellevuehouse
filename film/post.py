@@ -8,9 +8,10 @@ yy,xx=np.mgrid[0:H,0:W];R=((xx/W-.5)**2+((yy/H-.5)*.7)**2);VIG=(1-.55*R)[...,Non
 def one(f):
     g=max(f,24//step*step) if f<24 else f          # the opening hold is one still
     im=Image.open(f'{d}/{g:04d}.png').convert('RGB').resize((W,H),Image.LANCZOS);a=np.asarray(im,np.float32)/255
-    lum=a.max(2,keepdims=True);hot=a*np.clip((lum-.80)/.2,0,1)**1.5;s=W/1920;n=1 if f>264 else max(0,(f-264)/36)
-    glow=sum(k*np.stack([G(hot[...,c],r*s) for c in range(3)],-1) for r,k in((5,.35),(22,.45),(80,.55)))*np.array([1,.82,.6],np.float32)*(.8 if f>276 else .12)
+    lum=a.max(2,keepdims=True);hot=a*np.clip((lum-.80)/.2,0,1)**1.5;s=W/1920;n=min(1,max(0,(f-468)/48))              # bloom comes up with the night
+    glow=sum(k*np.stack([G(hot[...,c],r*s) for c in range(3)],-1) for r,k in((5,.35),(22,.45),(80,.55)))*np.array([1,.82,.6],np.float32)*(.12+.68*n)
     a=1-(1-a)*(1-np.clip(glow,0,1));u=a-G(a,(1.2*s,1.2*s,0));a=a+.35*u
+    k=1-min(1,max(0,(f-60)/50));a=a*(1-k)+np.clip((a-.10)/.76,0,1)*k           # crisp ink on the opening sheet
     a=np.clip(a*VIG,0,1);a=a+.10*(a*a*(3-2*a)-a);a=a+np.random.default_rng(f).normal(0,.0065,(H,W,1)).astype(np.float32)
     return (np.clip(a,0,1)*255+.5).astype(np.uint8).tobytes()
 if __name__=='__main__':
