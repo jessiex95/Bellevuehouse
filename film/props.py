@@ -11,7 +11,7 @@ def materials(M):
     a('champ_m','#c9b48f',.26,1);a('glass_amber','#fff',.03,tint=(.96,.80,.55));a('glass_rose','#fff',.03,tint=(.93,.82,.76));a('glass_smoke2','#fff',.03,tint=(.64,.62,.61));a('glass_clear2','#fff',.03,tint=(.90,.94,.93));a('glass_rim','#fff',.03,tint=(.55,.6,.56))
     a('knob_st','#b3b1ae',.33,.95);a('knob_band','#d6d6d4',.5,.3);a('knob_on','#ff5a10',.4,e='#ff6200',en=1.7,ed=0);a('hob_steel','#b9bbbd',.42,1);a('hob_glass','#070708',.06);a('hob_mark','#8a8c90',.5);a('hob_iron','#17181a',.7,.2)
     a('brass_m','#c8a56a',.24,1);a('porcelain','#ece7dd',.35)
-    a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
+    a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy_t','#ffd9a0',.4,e='#ffb055',en=30,ed=0,nosamp=1,ign=1);a('star_t','#e9c48c',.3,1,e='#ffbe6a',en=7,ed=0,ign=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
     a('hood_st','#b4bac0',.3,1);a('hood_led','#fff3e2',.4,e='#ffdcb4',en=9,ed=0);a('clad','#c6c7c8',.17,1);a('knob_ring','#8d8f92',.35,.3);a('tap','#17181a',.28,.8);a('sink_in','#6d7073',.35,.8,brush=1);a('slx','#4a382a',.32,.9,brush=1,e='#ffb868',en=.35,ed=.1);a('slx_led','#ffdcae',.4,e='#ff7a1e',en=2.3,ed=.8);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
@@ -370,7 +370,7 @@ def tree(mats,parent,x,s,z,H,R,rnd,seedm=('needle','needle2')):
         pt=-.16+.75*u**2+rnd.uniform(-.09,.09);k=r*rnd.uniform(.9,1.08);o.rotation_euler=(rnd.uniform(-.3,.3),-pt,a);o.scale=(k,k*.95,max(k,.6));tips.append((k,a,h,pt))
     b=B(mats);b.lathe(0,0,0,[(.0001,0),(.85,0),(1.0,.55),(1.05,.95),(.97,.95),(.0001,.8)],'basket',36);b.tube([(0,0,0),(0,0,H*.98)],[.17,.02],'trunk',10)
     for i in range(int(46*H)):
-        k,a,h,pt=rnd.choice(tips);t=rnd.uniform(.5,1.0);a+=rnd.uniform(-.25,.25);b.ball(k*t*math.cos(a)*math.cos(pt),-k*t*math.sin(a)*math.cos(pt),h+k*t*math.sin(pt)+rnd.uniform(.0,.09),.032,'fairy',1,6)
+        k,a,h,pt=rnd.choice(tips);t=rnd.uniform(.5,1.0);a+=rnd.uniform(-.25,.25);b.ball(k*t*math.cos(a)*math.cos(pt),-k*t*math.sin(a)*math.cos(pt),h+k*t*math.sin(pt)+rnd.uniform(.0,.09),.032,'fairy_t',1,6)
     for i in range(int(9*H)):
         k,a,h,pt=tips[int(i*len(tips)/(9*H))];t=rnd.uniform(.82,.98);q=rnd.uniform(.1,.19)*(1.0 if h<H*.7 else .7);X,Y,Z=k*t*math.cos(a)*math.cos(pt),-k*t*math.sin(a)*math.cos(pt),h+k*t*math.sin(pt)-q-.05
         b.ball(X,Y,Z,q,rnd.choice(('copper_m','champ','ivory_g','copper_m','caramel','champ')),1,18);b.lathe(X,Y,Z+q*.95,[(.03,0),(.03,.05),(.0001,.05)],'brass',8)
@@ -378,7 +378,7 @@ def tree(mats,parent,x,s,z,H,R,rnd,seedm=('needle','needle2')):
     for i in range(16):V.append(((.42 if i%2==0 else .16)*math.sin(i*math.pi/8),0,z0+(.42 if i%2==0 else .16)*math.cos(i*math.pi/8)))
     V+=[(0,.1,z0),(0,-.1,z0)]
     for i in range(16):Fc+=[(i,(i+1)%16,16),((i+1)%16,i,17)]
-    b.mesh(V,Fc,'star',False);b.obj('treeparts',(0,0,0),root);return root
+    b.mesh(V,Fc,'star_t',False);b.obj('treeparts',(0,0,0),root);return root
 def wreath(b,x,s,z,r,rnd):
     for i in range(70):
         a=i/70*6.283;p=(x+r*math.cos(a),s,z+r*math.sin(a))

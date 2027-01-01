@@ -391,7 +391,7 @@ def snow(t):
     SNOW.data.vertices.foreach_set('co',(p[:,None]+OC[None]*k[:,None,None]).reshape(-1));SNOW.data.update()
 # ---- camera: t, eye(x,s,z), target(x,s,z), lens, fstop-like blur radius (ft), focus shift
 KEYS=[(0,(30.5,34.7,140),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,140),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(55.7,112.1,90),(31, 36, 4),35,1.0),(7.6,(83.8,104.7,84),(32, 36, 5),35,1.0),(10.6,(110.2,85.1,78),(33, 35, 8),35,0.9),(13.4,(125.2,57.0,73),(33, 34, 11),35,0.8),(16.6,(127.6,24.7,67),(33, 33, 12),35,0.8),(19.6,(120.5,0.5,59),(34, 32, 13),35,0.7),(22.2,(109.2,-10.7,46),(34, 31, 14),35,0.6),(24.2,(96.7,-15.1,31),(36, 29, 15),33,0.4),
- (25.8,(81,-10,19.5),(39.5,26,16),29,.22),(27.2,(60.5,-2.5,15.9),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.35,(45.7,19.8,15.0),(41.4,30,14.6),23,.03),(29.95,(44.6,24.6,15.1),(32,31.8,14.7),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(32.8,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(34.4,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(36.0,(34.0,43.0,15.6),(31.5,55,13.0),21,.02),(37.8,(34.9,46.8,15.5),(41.6,56.4,13.4),21,.02),
+ (25.8,(81,-10,19.5),(39.5,26,16),29,.22),(27.2,(60.5,-2.5,15.9),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.35,(45.7,19.8,15.0),(41.4,30,14.6),23,.03),(29.95,(44.6,24.6,15.1),(32,31.8,15.2),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,17.6),21,.025),(32.8,(34.0,32.6,15.9),(22.0,36.2,17.6),21,.03),(34.4,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(36.0,(34.0,43.0,15.6),(31.5,55,13.0),21,.02),(37.8,(34.9,46.8,15.5),(41.6,56.4,13.4),21,.02),
  (39.6,(35.6,50.6,15.6),(45.0,53.2,13.9),21,.02),(41.4,(36.0,53.4,15.7),(45.0,45.6,14.5),22,.02),(43.4,(36.9,54.0,15.6),(42.0,44.1,14.2),22.5,.02)]
 KT=[k[0] for k in KEYS]
 def cr(t,vals):
@@ -418,7 +418,7 @@ def setup(t):
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
     val['front'].default_value=float(np.interp(clamp((t-15.2)/3.2),(0,.16,.88,1),(112,76,-10,-78)))      # most of the sweep is spent on the house itself
-    n=ss(t,19.0,21.2);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
+    n=ss(t,19.0,20.5);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
     SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);pk=ss(t,15.0,17.4)*(1-n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n+7.5e5*pk;KEY.data.color=tuple(np.array((1,.55,.26))*(1-pk)+np.array((1,.80,.60))*pk)
     c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.032,.052,.108))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
     inn=t>=SWAP;ENVC.hide_render=inn;PAPER.hide_render=pen.hide_render=inn;LITTLE.hide_render=GROUND.hide_render=not inn
@@ -428,7 +428,7 @@ def setup(t):
     for o,e_ in EDAY:o.data.energy=e_*(1-n)**1.5;o.hide_render=inn or n>.98
     for (o,e_),a_,b_ in((EFIRE,.6,.42),(ETREE,.4,.5)):o.data.energy=e_*(a_*(1-n)+b_*n);o.hide_render=inn
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
-    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=34*v;SWASH.data.energy=420*v
+    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;ig=ss(t,30.1,32.3) if t>=SWAP else 1;val['ign'].default_value=E(F)-.5+20.5*ig if t>=SWAP else 1e6;TREEL.data.energy=(210 if t>=SWAP else 170)*v*ig;val['edge'].default_value=11*ss(t,15.2,15.7)*(1-ss(t,17.8,18.4));TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=34*v;SWASH.data.energy=420*v
     for o,e_ in BASE:o.data.energy=e_*ss(t,20.9,21.5);o.hide_render=t<20.9 or t>36.5
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
     for o in EAVE:o.hide_render=t<20.4
@@ -455,7 +455,7 @@ def setup(t):
     for o in LIGHTS:o.visible_glossy=gl and o.name.split('.')[0] not in NOGL
     cam.lens=L*30;cam.dof.focus_distance=(g-e).length*(1-.2*ss(t,25,27));cam.dof.aperture_fstop=max(.05,L*30/1000/2/R_)
     sc.view_settings.exposure=.4*(1-n)+.35*pk+n*(1.3-1.1*ss(t,26.8,30.2))
-LIGHTS=[o for o in bpy.data.objects if o.type=='LIGHT'];NOGL={o.name.split('.')[0] for o in LIGHTS if not o.visible_glossy};LE=700;valE={k:M.grpE.nodes[k].outputs[0] for k in('front','snow','night')};val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night')}
+LIGHTS=[o for o in bpy.data.objects if o.type=='LIGHT'];NOGL={o.name.split('.')[0] for o in LIGHTS if not o.visible_glossy};LE=700;valE={k:M.grpE.nodes[k].outputs[0] for k in('front','snow','night')};val={k:M.grp.nodes[k].outputs[0] for k in('front','snow','night','ign','edge')}
 sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=SPP;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.04;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_input_passes='RGB_ALBEDO_NORMAL';cy.max_bounces=5;cy.diffuse_bounces=3;cy.glossy_bounces=3;cy.transparent_max_bounces=12;cy.sample_clamp_indirect=4;cy.sample_clamp_direct=30;cy.caustics_reflective=cy.caustics_refractive=False;cy.use_light_tree=True
 sc.render.use_persistent_data=True;sc.render.resolution_x=WD;sc.render.resolution_y=WD*9//16;sc.render.image_settings.file_format='PNG';sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
 if os.environ.get('THREADS'):sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ['THREADS'])
