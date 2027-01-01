@@ -28,8 +28,8 @@ def spray(b,p,d,L,rnd,m='needle',n=60,w=.5):
     for i in range(n):
         t=i/n;a=rnd.random()*6.283;o=(u*math.cos(a)+v*math.sin(a));q=p+d*L*t;l=w*(1-.55*t)*rnd.uniform(.7,1.1);e=q+(o*.8+d*.75)*l;c=o.cross(d)*.017;k=len(V);V+=[q-c,q+c,e];Fc.append((k,k+1,k+2))
     b.mesh(V,Fc,m,False)
-def garland(b,pts,rnd,r=.38,lights=10,balls=3,step=.17):
-    """pts polyline x,s,z"""
+def garland(b,pts,rnd,r=.38,lights=10,balls=3,step=.17,lr=.8):
+    """pts polyline x,s,z; lr: how far the little lights stray from the greenery, as a share of r"""
     P=[Vector(q) for q in pts];acc=0
     for a,c in zip(P,P[1:]):
         L=(c-a).length;n=max(1,int(L/step))
@@ -37,7 +37,7 @@ def garland(b,pts,rnd,r=.38,lights=10,balls=3,step=.17):
             q=a.lerp(c,i/n);dr=(c-a).normalized();dd=Vector((dr.x+rnd.uniform(-.9,.9),-dr.y+rnd.uniform(-.9,.9),dr.z+rnd.uniform(-.25,.8)));spray(b,q,dd,r*1.7,rnd,rnd.choice(('needle','needle2','needle2')),16,r*.55)
             if rnd.random()<.33:
                 for k in range(4):s=.14;b.sup(q.x+rnd.uniform(-r,r),q.y+rnd.uniform(-r,r)*.8,q.z+rnd.uniform(0,r*.7),s*1.5,s*1.1,.025,'euca',1,1,rnd.random()*6,(rnd.uniform(-.8,.8),rnd.uniform(-.8,.8)),8,4)
-            if rnd.random()<lights/40:b.ball(q.x+rnd.uniform(-r,r)*.8,q.y+rnd.uniform(-r,r)*.8,q.z+rnd.uniform(.05,r*.8),.028,'fairy',1,6)
+            if rnd.random()<lights/40:b.ball(q.x+rnd.uniform(-r,r)*lr,q.y+rnd.uniform(-r,r)*lr,q.z+rnd.uniform(.05,r*.8)*min(1,lr/.5),.028,'fairy',1,6)
             if rnd.random()<balls/40:b.ball(q.x+rnd.uniform(-r,r)*.7,q.y+rnd.uniform(-r,r)*.7,q.z+r*.35,rnd.uniform(.09,.15),rnd.choice(('copper_m','champ','ivory_g')),1,14)
 def candle(b,x,s,z,h,r=.04,hold='brass',hh=.35):
     b.lathe(x,s,z,[(.0001,0),(.16,0),(.165,.02),(.03,.05),(.022,hh*.5),(.03,hh-.05),(.065,hh-.02),(.065,hh+.03),(.0001,hh+.03)],hold,20);b.lathe(x,s,z+hh,[(r,0),(r*.96,h),(.0001,h+.01)],'wax',12);flame(b,x,s,z+hh+h)
@@ -235,7 +235,7 @@ def kitchen(b,rnd):
     s=cabinets.S(110);x=48.47;h=.873;b.tube([(x,s,(F+HC)),(x,s,(F+HC)+.17)],.062,'tap',24);b.tube([(x,s,(F+HC)+.17),(x,s,(F+HC)+h-.16)]+[(x-.16+.16*math.cos(a*math.pi/16),s,(F+HC)+h-.16+.16*math.sin(a*math.pi/16)) for a in range(1,9)]+[(x-.72,s,(F+HC)+h)],.046,'tap',24)
     b.tube([(x-.70,s,(F+HC)+h-.005),(x-.70,s,(F+HC)+h-.10)],.036,'tap',20);b.tube([(x,s,(F+HC)+.25),(x,s+.19,(F+HC)+.25)],.05,'tap',20);b.tube([(x,s+.19,(F+HC)+.25),(x,s+.19,(F+HC)+.52)],.016,'tap',12)
     z=(F+HI);x=40.6
-    vase(b,40.7,59.0,z,'stone',.95);branches(b,40.7,59.0,z+1.0,rnd,11,2.1);garland(b,[(40.6,55.8,z+.08),(40.7,57.0,z+.1),(40.6,58.1,z+.08)],rnd,.3,14,5,.12)
+    vase(b,40.7,59.0,z,'stone',.95);branches(b,40.7,59.0,z+1.0,rnd,11,2.1);garland(b,[(40.6,55.8,z+.08),(40.7,57.0,z+.1),(40.6,58.1,z+.08)],rnd,.3,14,5,.12,.35)
     for s,h,r in((56.1,.6,.13),(56.9,.85,.14),(57.7,.5,.13)):pillar(b,40.62,s,z,r,h)
     z=(F+HC)             # window counters: lit garland, copper pots, boards, flowers
     garland(b,[(48.42,47.35,z+.12),(48.42,50.2,z+.12)],rnd,.24,18,5);garland(b,[(48.42,60.2,z+.12),(48.42,65.9,z+.12),(43.9,66.1,z+.12)],rnd,.26,18,5)

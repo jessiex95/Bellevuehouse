@@ -330,7 +330,7 @@ for j,L in cards.items():
     c=G[j]['c'];g=L[0][0]
     if g=='SITE' and 42<c[0]<56 and -7<c[1]<9 or (50<c[0]<78 and 27.5<c[1]<34):continue          # the L bed is planted in plants.py
     if (g=='SITE' and not inside(c[0],c[1])) or (g=='L1' and (abs(c[0]-25.1)<.1 or abs(c[0]-27.6)<.1)):continue
-    P0=np.concatenate([q[1] for q in L]);U=np.concatenate([q[2] for q in L]);C=np.concatenate([q[3] for q in L]);n=len(P0);me=bpy.data.meshes.new('lf')
+    P0=np.concatenate([q[1] for q in L]);U=np.concatenate([q[2] for q in L]);C=np.concatenate([q[3] for q in L])*([.74,.52,.56] if G[j]['m']=='leaf_pink' else 1);n=len(P0);me=bpy.data.meshes.new('lf')
     base=[(a,s) for a,s in trunks if math.hypot(a-c[0],s-c[1])<4.6];ox,os_=base[0] if base else c[:2];oz=E(c[2])-G[j]['rad']*(1.8 if base else .9);o3=np.array([ox,-os_,oz])
     me.from_pydata((P0.reshape(-1,3)-o3).tolist(),[],[(6*i+a,6*i+b_,6*i+c_) for i in range(n) for a,b_,c_ in((0,1,2),(3,4,5))]);me.uv_layers.new().data.foreach_set('uv',U.reshape(-1))
     ca=me.color_attributes.new('col','FLOAT_COLOR','CORNER');ca.data.foreach_set('color',np.concatenate([C.reshape(-1,3)**2.2,np.ones((6*n,1))],1).reshape(-1));me.materials.append(M.get('leaf',2 if g=='SITE' else 3))
@@ -483,14 +483,15 @@ FILL=light('AREA','fill',(20,-20,200),(1,.88,.76),size=260)
 for o in(SUN,KEY,FILL):o.light_linking.receiver_collection=NOENV;o.light_linking.blocker_collection=NOENV
 FILL.visible_camera=False
 # ---- snow
-NF=5200;sr=np.random.RandomState(7);f0=sr.rand(NF,3)*[230,230,120]+[-75,-150,0];sz=.10+.13*sr.rand(NF)**2;ph=sr.rand(NF)*6.28;OC=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])
-SM=plain('flake','#e9eef8',.8,0,.45);SM.cycles.emission_sampling='NONE';SNOW=raw('snow',np.zeros((NF*6,3)).tolist(),[(6*i+a,6*i+b_,6*i+c_) for i in range(NF) for a,b_,c_ in((0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5))],SM)
+NF=5200;sr=np.random.RandomState(7);f0=sr.rand(NF,3)*[230,230,120]+[-75,-150,0];sz=.10+.13*sr.rand(NF)**2;ph=sr.rand(NF)*6.28;g_=(1+5**.5)/2;OC=np.array([(-1,g_,0),(1,g_,0),(-1,-g_,0),(1,-g_,0),(0,-1,g_),(0,1,g_),(0,-1,-g_),(0,1,-g_),(g_,0,-1),(g_,0,1),(-g_,0,-1),(-g_,0,1)])/math.hypot(1,g_);IC=((0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1))          # round flakes
+SM=plain('flake','#e9eef8',.8,0,.45);SM.cycles.emission_sampling='NONE';SNOW=raw('snow',np.zeros((NF*12,3)).tolist(),[(12*i+a,12*i+b_,12*i+c_) for i in range(NF) for a,b_,c_ in IC],SM)
 def snow(t):
     a=ss(t,20.6,22.4);SNOW.hide_render=a<=0
     if a<=0:return
     p=f0.copy();p[:,2]=(p[:,2]-5.2*(t-20))%120;p[:,0]+=1.6*np.sin(ph+t*.9);p[:,1]+=1.2*np.cos(ph*1.7+t*.8);k=sz*a
     ins=(p[:,0]>-.5)&(p[:,0]<50.6)&(p[:,1]<1)&(p[:,1]>-67.5)&(p[:,2]<33);k=np.where(ins,0,k)
     c=CO.location;d=np.sqrt(((p-np.array(c))**2).sum(1));r0=30-24*ss(t,23.5,27.2);k=k*np.clip((d-r0)/(r0*.4),0,1)   # none right at the lens: a blurred flake would veil the frame
+    k=np.minimum(k,d*.0045)          # a flake just outside the kitchen glass stays a speck
     SNOW.data.vertices.foreach_set('co',(p[:,None]+OC[None]*k[:,None,None]).reshape(-1));SNOW.data.update()
 # ---- camera: t, eye(x,s,z), target(x,s,z), lens, fstop-like blur radius (ft), focus shift
 KEYS=[(0,(30.5,34.7,140),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,140),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(55.7,112.1,90),(31, 36, 4),35,1.0),(7.6,(83.8,104.7,84),(32, 36, 5),35,1.0),(10.6,(110.2,85.1,78),(33, 35, 8),35,0.9),(13.4,(125.2,57.0,73),(33, 34, 11),35,0.8),(16.6,(127.6,24.7,67),(33, 33, 12),35,0.8),(19.6,(120.5,0.5,59),(34, 32, 13),35,0.7),(22.2,(109.2,-10.7,46),(34, 31, 14),35,0.6),(24.2,(96.7,-15.1,31),(36, 29, 15),33,0.4),
