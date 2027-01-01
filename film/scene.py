@@ -58,8 +58,26 @@ def niche(i,face,u0,u1,z0,z1,d):    # real opening in a tall cabinet: split it i
     else:q=[(R_(x0,u0,s0,s1),Z),(R_(u1,x1,s0,s1),Z),(R_(u0,u1,s0,s1),[Z[0],z0]),(R_(u0,u1,s0,s1),[z1,Z[1]]),(R_(u0,u1,s0,s1-d),[z0,z1])]
     p['p'],p['z']=q[0]
     for a_,b_ in q[1:]:D['parts'].append(dict(p,p=a_,z=list(b_)))
-for i_ in(149,152,155,158,199,202,205):      # kitchen glazing reads as one black frame: no pale wall between the windows
-    p=D['parts'][i_];Z=p['z'];p['z']=[Z[0],SILL];D['parts']+=[dict(p,z=[SILL,174.3],m='steel'),dict(p,z=[174.3,Z[1]])]
+# kitchen glazing by the section and the August plan: slim black frame set to the outside of the wall, 2.8 in between two panes, head flush with the ceiling, stone wrapped into the sill
+def glazing():
+    P=D['parts'];HD=174.73;fw=.117;R=lambda x0,x1,s0,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
+    new=lambda m,k,x0,x1,s0,s1,z0,z1:P.append(dict(m=m,g='L1',k=k,r='kitchen',p=R(x0,x1,s0,s1),z=[z0,z1]))
+    for i in(*range(169,189),*range(209,224),123,128,133):P[i].update(p=R(49,49.01,60,60.01),z=[168,168.01])          # old frames and the cladding between them
+    for i in(149,152,155,202,205,192,195):p=P[i];q=p['z'];P.append(dict(p,z=[HD,q[1]]));p['z']=[q[0],SILL]            # wide posts: only below and above the glass
+    for i in(158,199):p=P[i];Z=p['z'];p['z']=[Z[0],SILL];P.extend([dict(p,z=[SILL,HD],m='steel'),dict(p,z=[HD,Z[1]])])     # corner column
+    for i in(121,126,131,136,148,151,154,157,191,194,197,201,204,207,124,129,134):P[i]['z'][0]=HD
+    a,b=SILL,HD;E_=((46.85,47.067),(48.54,48.775),(55.54,55.775),(59.165,59.40),(66.207,66.42));S_=((35.6,35.72),(40.367,40.607),(43.43,43.662),(48.573,48.72))
+    for u,v in E_:new('steel','frame',48.97,49.35,u,v,a,b)
+    for u,v in S_:new('steel','frame',u,v,66.60,66.98,a,b)
+    for (_,u),(v,_) in zip(E_,E_[1:]):
+        new('glass','glass',49.24,49.29,u,v,a+fw,b-fw)
+        for c,d in((a,a+fw),(b-fw,b)):new('steel','frame',48.97,49.35,u,v,c,d)
+    for (_,u),(v,_) in zip(S_,S_[1:]):
+        new('glass','glass',u,v,66.87,66.92,a+fw,b-fw)
+        for c,d in((a,a+fw),(b-fw,b)):new('steel','frame',u,v,66.60,66.98,c,d)
+    new('pacific','wall',48.62,48.975,46.85,66.42,a-.012,a+.006);new('pacific','wall',35.6,48.72,66.32,66.605,a-.012,a+.006)
+    new('white','wall',48.69,49.0,46.85,66.42,HD,HD+.1);new('white','wall',35.6,48.72,66.39,66.62,HD,HD+.1)
+glazing()
 cabinets.apply(D,niche,M)
 cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
 for i in(1012,1013,1025,1026,1048,1050):D['parts'][i]['m']='pacific'
