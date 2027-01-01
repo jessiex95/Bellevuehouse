@@ -170,6 +170,8 @@ for i in(*range(1095,1099),1483):P_[i]['z'][1]=190.33
 for i in range(1095,1099):P_[i]['m']='cedar'          # skylight curb in the same boards as the house
 P_[1491]['p']=rect(7.1,20.2,13.3,29.4);P_[1492]['p']=rect(7.1,20.2,13.3,20.7);P_[1493]['p']=rect(12.8,20.7,13.3,29.4);P_.append(dict(P_[1492],p=rect(7.1,20.7,7.6,23.9)))
 P_[1482]['p']=rect(13.3,20.2,18.0,28.7);P_.append(dict(P_[1489],p=[(17.48,20.2),(17.52,20.17),(18.04,20.69),(18.0,20.72)]))
+# roof deck: boards on top only, the raised edge under them is plain dark metal
+for i in(1480,1481,1482):q=P_[i];P_.append(dict(q,m='richlite',k='clad',z=[186.3,187.21]));q['z']=[187.21,187.33]
 M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.27,22.36,48.715,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
