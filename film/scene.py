@@ -173,18 +173,16 @@ P_[1482]['p']=rect(13.3,20.2,18.0,28.7);P_.append(dict(P_[1489],p=[(17.48,20.2),
 # roof deck: boards on top only, the raised edge under them is plain dark metal
 for i in(1480,1481,1482):q=P_[i];P_.append(dict(q,m='richlite',k='clad',z=[186.3,187.21]));q['z']=[187.21,187.33]
 # balustrades are low-iron glass: clear, without the milky underside reflection
-M.add('glass_rail','#ffffff',.03,tint=(.975,.988,.98))
+M.add('glass_rail','#ffffff',.03,tint=(.93,.955,.945))
 for i,p in enumerate(P_):
     if p['m']=='glass' and (i in(1149,1150,1545) or p['z'] in([187.33,190.83],[175.85,179.35])):p['m']='glass_rail'
 for i in(1495,1497,1499,1500):P_[i]['m']='glass_sky'          # the small skylights too
-M.add('edge_glass','#a9c4bd',.18)          # polished edges: along the top, at the ends and at the joints between panes, about 4.5 ft apart
-for p in [p for p in P_ if p['m']=='glass_rail' and len(p['p'])==4 and p['z'] in([187.33,190.83],[175.85,179.35])]:
-    q=[Vector(c) for c in p['p']];a_,b_=(q[0]+q[3])/2,(q[1]+q[2])/2;c_=(q[1]-q[2])/2
-    if (q[1]-q[0]).length<(q[2]-q[1]).length:a_,b_=(q[0]+q[1])/2,(q[2]+q[3])/2;c_=(q[1]-q[0])/2
-    L_=(b_-a_).length;u_=(b_-a_)/L_*.022;n_=max(1,round(L_/4.5));z0,z1=p['z']
-    P_.append(dict(p,m='edge_glass',k='frame',z=[z1,z1+.045]))
-    for i in range(n_+1):
-        o=a_+(b_-a_)*min(max(i/n_,.03/L_),1-.03/L_);P_.append(dict(p,m='edge_glass',k='frame',p=[tuple(o+s_*u_+w_*c_*1.15) for s_,w_ in((-1,-1),(1,-1),(1,1),(-1,1))],z=[z0,z1]))
+# a slim black cap on every glass guard, indoors and out; the panes butt together without a visible joint
+for i in(1149,1150,1477,1478,1479):P_[i]['m']='glass_rail'
+for p in [p for i,p in enumerate(P_) if p['m']=='glass_rail' and len(p['p'])==4 and i!=1545]:
+    q=[Vector(c) for c in p['p']];a_,b_=(q[0]+q[3])/2,(q[1]+q[2])/2
+    if (q[1]-q[0]).length<(q[2]-q[1]).length:a_,b_=(q[0]+q[1])/2,(q[2]+q[3])/2
+    u_=(b_-a_).normalized()*.09;w_=Vector((-u_.y,u_.x));z1=p['z'][1];P_.append(dict(p,m='door_black',k='frame',p=[tuple(c) for c in(a_-u_-w_,b_+u_-w_,b_+u_+w_,a_-u_+w_)],z=[z1-.05,z1+.08]))
 M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.27,22.36,48.715,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
