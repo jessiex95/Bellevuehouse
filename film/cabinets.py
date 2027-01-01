@@ -10,7 +10,7 @@ TOP=303.3                          # fronts run up to the ceiling
 BASE=(0,60,110,160,220,257.6,377.6,477.6,522.6);SOUTH=(63.5,123.5,223.5,323.5,383.5)
 OVEN60=(-138.4,-78.4);OVEN76=(-78.4,-1.9)
 def apply(D,niche,M):
-    P=D['parts'];M.add('dk_bronze','#3a2d22',.45,.6,brush=1);M.add('mirror_m','#c9ccce',.03,1)
+    P=D['parts'];M.add('dk_bronze','#3a2d22',.45,.6,brush=1);M.add('channel_k','#3a2d22',.85);M.add('mirror_m','#c9ccce',.03,1)
     R=lambda x0,x1,s0,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)];Z=lambda a,b:[F+a*cm,F+b*cm]
     def new(m,x0,x1,s0,s1,a,b,k='furn'):P.append(dict(m=m,g='L1',k=k,r='kitchen',p=R(x0,x1,s0,s1),z=Z(a,b)))
     def put(i,x0,x1,s0,s1,a,b,m=None):P[i].update(p=R(x0,x1,s0,s1),z=Z(a,b));P[i]['m']=m or P[i]['m']
@@ -34,7 +34,9 @@ def apply(D,niche,M):
     # tall units: 60 pantry, 75.8 pantry, 60 pantry, 60 ovens, 76.5 ovens; bronze grip channels between the first three
     put(1027,xf,48.7,S(-198.4),S(0),10,TOP);put(1028,46.99,48.7,S(-341.9),S(0),0,10,'sahara')
     new('sahara',xf,48.7,S(-277.1),S(-201.3),10,TOP);new('sahara',xf,48.7,S(-341.9),S(-280),10,TOP)
-    for a,b in((-280,-277.1),(-201.3,-198.4)):new('dk_bronze',xf+q,48.7,S(a),S(b),10,TOP)
+    for a,b in((-280,-277.1),(-201.3,-198.4)):          # upright grip channel: back and both cheeks matt dark, so it reads as one straight line
+        new('channel_k',xf+.05,48.7,S(a),S(b),10,TOP)
+        for v,w in((a+.35,a+.7),(b-.7,b-.35)):new('channel_k',xf-h,xf+.2,S(v),S(w),10,TOP)
     for v,a,b in((-340,10,TOP),(-138.4,10,49),(-138.4,161,TOP),(-78.4,10,49),(-78.4,161,TOP),(-1.9,10,TOP)):vE(S(v),a,b)
     for a,b in((-340,-280),(-277.1,-201.3),(-198.4,-138.4),(-138.4,-1.9)):hE(222,S(a),S(b))          # separate top boxes over all five units (sheet A4)
     hE(49,S(-138.4),S(-1.9));hE(161,S(-138.4),S(-1.9))
