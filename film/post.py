@@ -12,7 +12,7 @@ def one(f):
     lum=a.max(2,keepdims=True);hot=a*np.clip((lum-.80)/.2,0,1)**1.5;s=W/1920;n=min(1,max(0,(k0-468)/48))              # bloom comes up with the night
     glow=sum(k*np.stack([G(hot[...,c],r*s) for c in range(3)],-1) for r,k in((5,.35),(22,.45),(80,.55)))*np.array([1,.82,.6],np.float32)*(.12+.68*n)
     a=1-(1-a)*(1-np.clip(glow,0,1));u=a-G(a,(1.2*s,1.2*s,0));a=a+.35*u
-    k=max(1-min(1,max(0,(k0-60)/50)),.8*min(1,max(0,(k0-1085)/55)));a=a*(1-k)+np.clip((a-.10)/.76,0,1)*k           # crisp ink on the opening sheet
+    k=max(1-min(1,max(0,(k0-60)/50)),.8*min(1,max(0,(k0-1085)/55)));L=a@np.array([.3,.59,.11],np.float32);L=np.maximum(L,1e-3)[...,None];c=np.clip((a*.55+L*.45)/L*np.interp(L,(0,.10,.20,.34,.60,.86),(0,.10,.225,.36,.64,.985)),0,1).astype(np.float32);a=a*(1-k)+c*k           # white sheet and crisp ink, while the black stone keeps its veins
     a=np.clip(a*VIG,0,1);a=a+.10*(a*a*(3-2*a)-a);a=a+np.random.default_rng(f).normal(0,.0065,(H,W,1)).astype(np.float32)
     q=min(1,max(0,(k0-1195)/46));a=a*(1-q*q*(3-2*q))**1.6           # slow fade to black
     return (np.clip(a,0,1)*255+.5).astype(np.uint8).tobytes()

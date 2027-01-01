@@ -113,6 +113,8 @@ for i in(233,243):D['parts'][i]['m']='steel'
 # cooking: 36 in five-burner gas hob and a separate 15 in induction module (built in props.hobs)
 for i in range(1017,1023):D['parts'][i].update(p=[(47.5,58),(47.52,58),(47.52,58.02),(47.5,58.02)],z=[167.6,167.7])
 # fireplace: light grey plaster wall, Storm Negro hearth, blackened steel panels under a knife-thin steel mantel
+M.add('subfloor','#c9a56f',.8,clay='#c9a56f')          # plywood shows in the build phase where cabinets, pantry wall and fireplace will stand
+for q_ in((36.3,49.2,33.9,66.95),(17.95,36.3,41.05,60.05),(20.95,36.3,60.05,64.85),(35.35,36.3,64.85,66.95)):D['parts'].append(dict(m='subfloor',g='L1',k='floor',p=[(q_[0],q_[2]),(q_[1],q_[2]),(q_[1],q_[3]),(q_[0],q_[3])],z=[164.6,164.645]))
 M.MD['plaster_fp'].update(c='#f1f3f4');M.add('plaster_stair','#c3c8d2',.93,t='stucco',tw=18.5,th=18.5,bump=7,bs=.10);M.add('storm_negro','#ffffff',.52,t='storm',tw=5.25,th=10.5);M.add('patina','#4a4b4d',.36,.75,bump=1.1,bs=.05)
 R_=lambda x0,x1,s0,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
 D['parts'][816].update(p=R_(21.4,22.6,48.0,59.3),z=[165.13,165.73],m='storm_negro');D['parts'][817].update(p=R_(21.4,22.3,48.2,59.1),m='steel')
@@ -444,7 +446,8 @@ def setup(t):
     bpy.context.view_layer.update();snow(t);
     if t>43.4:                      # last move: rise over the island while turning until the plan is upright, as in the first frame
         u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6375,-50.4675,cabinets.IT-TABLE))
-        T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+2.69*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
+        T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+2.69*u;el=e0*(1-u)+math.radians(89.6)*u;d_=min(d_,(cabinets.IT-TABLE+2.69-T_.z)/max(.05,math.sin(el))) if u>.02 else d_;      # stays below the lamp on the way
+        h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
         CO.location=e;CO.rotation_euler=(math.pi/2-el,0,h_-math.pi/2);L=L*(1-u)+26.9*u;R_=.015       # ends just under the lamp over the island
     if os.environ.get('CAM'):         # close-up check: CAM=ex,es,ez,gx,gs,gz,lens with heights in feet above the main floor
         q=[float(v) for v in os.environ['CAM'].split(',')];e,g=Vector((q[0],-q[1],q[2]+F-TABLE)),Vector((q[3],-q[4],q[5]+F-TABLE));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler();L=q[6]
