@@ -153,6 +153,9 @@ for i in range(36,82):P_[i]['p']=[(a,SM.get(round(c,2),c)) for a,c in P_[i]['p']
 P_[61]['p']=[(a,max(c,22.1)) for a,c in P_[61]['p']];P_[747]['p']=rect(41.7,22.1,41.95,22.41)
 for i in(36,39,45,48):
     q=P_[i];P_.append(dict(q,z=[174.3,q['z'][1]]));P_.append(dict(q,m='steel',p=[(a if i==36 else min(a,41.99),c) for a,c in q['p']],z=[172.4,174.3]));q['z']=[q['z'][0],172.4]
+# north balcony: glass guard along the whole edge and round the east end to the wall (the drawing stops it at the door), on a slim black shoe
+P_[1523]['p']=rect(25.8,-.30,42.10,-.25);P_.append(dict(P_[1523],p=rect(42.05,-.25,42.10,2.84)))
+for q in(rect(25.8,-.33,42.13,-.22),rect(42.02,-.22,42.13,2.84)):P_.append(dict(P_[1523],m='steel',k='frame',p=q,z=[175.85,176.06]))
 M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.27,22.36,48.715,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
