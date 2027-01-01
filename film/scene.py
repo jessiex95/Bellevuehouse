@@ -1,7 +1,7 @@
 # Builds and renders the film. usage: python scene.py <exportdir> <outdir> <frames a-b[/step] or a,b,c> [width] [samples]
 import sys,json,os,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import props,frame,copy
+import props,frame,copy,cabinets
 EXP,OUT,FR=sys.argv[1:4];WD=int(sys.argv[4]) if len(sys.argv)>4 else 1280;SPP=int(sys.argv[5]) if len(sys.argv)>5 else 40
 FPS=24;SLOW=1.13;WIPE=(15.2,18.4);TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
 r=json.load(open(f'{EXP}/model.json'));D=r['DATA'];rnd=random.Random(24)
@@ -52,10 +52,9 @@ def niche(i,face,u0,u1,z0,z1,d):    # real opening in a tall cabinet: split it i
     else:q=[(R_(x0,u0,s0,s1),Z),(R_(u1,x1,s0,s1),Z),(R_(u0,u1,s0,s1),[Z[0],z0]),(R_(u0,u1,s0,s1),[z1,Z[1]]),(R_(u0,u1,s0,s1-d),[z0,z1])]
     p['p'],p['z']=q[0]
     for a_,b_ in q[1:]:D['parts'].append(dict(p,p=a_,z=list(b_)))
-niche(1027,'W',42.62,46.58,167.33,170.82,1.35);niche(1037,'S',36.45,37.95,165.35,172.33,2.05)
 for i_ in(149,152,155,158,199,202,205):      # kitchen glazing reads as one black frame: no pale wall between the windows
     p=D['parts'][i_];Z=p['z'];p['z']=[Z[0],168.9];D['parts']+=[dict(p,z=[168.9,174.3],m='steel'),dict(p,z=[174.3,Z[1]])]
-D['lines']=[l for l in D['lines'] if not(l[7]=='L1' and abs(l[1]-43.3)<.06)]     # the tall wall has its own fronts now
+cabinets.apply(D,niche,M)
 cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
 for i in(1012,1013,1025,1026,1048,1050):D['parts'][i]['m']='pacific'
 for p in D['parts']:
@@ -71,7 +70,7 @@ A_(174.73,164.73,[(24.06,43.9),(29.05,43.9),(34.04,43.9),(24.06,49.85),(34.04,49
 A_(174.73,164.23,[(x,s) for s in(26.7,31.53) for x in(37.81,42.34,46.87)]);A_(174.2,164.2,[(46.84,s) for s in(11.34,15.57,19.79)])
 AIM={(24.06,49.85):(-.5,0),(24.06,56.9):(-.5,0),(29.05,62.7):(0,-.34),(34.04,62.7):(0,-.34),**{(x,31.53):(0,-.34) for x in(37.81,42.34,46.87)}}        # wall washers: fireplace, south wall, charred entry wall
 # over the island: Stickbulb linear pendant, clear white oak bar, matte black stem and canopy, 36 in above the top, 3000 K
-z_=167.77+3
+z_=cabinets.IT+3
 for w_,l_,s_,z0,z1,m_ in((.0625,8.33,53.95,z_+.012,z_+.104,'oak_stick'),(.04,8.27,53.95,z_,z_+.012,'led_k'),(.075,.34,53.95,z_+.03,z_+.125,'black_m'),(.031,.031,53.95,z_+.125,174.61,'black_m'),(.458,.625,53.95,174.6,174.73,'black_m')):
     D['parts'].append(dict(m=m_,g='L1',k='light',r='kitchen',p=[(40.2+a*w_/2,s_+c*l_/2) for a,c in((-1,-1),(1,-1),(1,1),(-1,1))],z=[z0,z1]))
 M.add('led_k','#ffe6c8',.5,e='#ffc88f',en=20,ed=2,nosamp=1);M.add('oak_stick','#dcc39c',.5,bump=30,bs=.06);M.add('black_m','#121213',.6,.3)
@@ -86,9 +85,7 @@ for i in(246,252,253):clampx(i,21.3)
 for i in(243,244,245):clampx(i,21.4)
 for i in(760,761,763):D['parts'][i]['p']=[(q[0],60.5 if q[1]>59.9 and q[0]>21 else q[1]) for q in D['parts'][i]['p']]
 for i in(233,243):D['parts'][i]['m']='steel'
-for l in D['lines']:                # the 36 in cabinet sits exactly under the gas hob
-    if abs(l[0]-46.64)<.01 and (abs(l[1]-56.9)<.01 or abs(l[1]-59.9)<.01):l[1]-=.32;l[4]-=.32
-# cooking: the plan has a 36 in five-burner gas hob and a separate 15 in induction module on its sink side (built in props.hobs)
+# cooking: 36 in five-burner gas hob and a separate 15 in induction module (built in props.hobs)
 for i in range(1017,1023):D['parts'][i].update(p=[(47.5,58),(47.52,58),(47.52,58.02),(47.5,58.02)],z=[167.6,167.7])
 # fireplace: light grey plaster wall, Storm Negro hearth, blackened steel panels under a knife-thin steel mantel
 M.MD['plaster_fp'].update(c='#f1f3f4');M.add('patina','#4a4b4d',.36,.75,bump=1.1,bs=.05)
@@ -273,7 +270,7 @@ for x,s,z,ew in[(42.17,s_,165.75,1) for s_ in(11.34,15.57,19.79)]+[(x_,33.05,165
 d1.obj('disc1',(0,0,0),SLG);d2.obj('disc2',(0,0,0),RFG)
 def area(loc,to,w,h,col):
     o=light('AREA','a',loc,col,ROOT,shape='RECTANGLE',size=w,size_y=h);o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
-STICK=area((40.2,-53.95,E(167.77+2.99)),(40.2,-53.95,E(160)),.05,8.2,(1,.80,.60))
+STICK=area((40.2,-53.95,E(cabinets.IT+2.99)),(40.2,-53.95,E(160)),.05,8.2,(1,.80,.60))
 f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=light('POINT','pend',(25.4,-35.2,f+7.2),WARM,ROOT,shadow_soft_size=1.0)
 TREEL=light('POINT','treel',(20.2,-36.2,f+5),(1,.6,.28),ROOT,shadow_soft_size=1.2);TABL=light('POINT','tabl',(25.1,-35.1,f+4.0),(1,.55,.24),ROOT,shadow_soft_size=.5)
 PEND.visible_glossy=TREEL.visible_glossy=TABL.visible_glossy=False
@@ -284,7 +281,7 @@ for q in D['lamps']:
 b.obj('disc0',(0,0,0),ROOT);BASE+=[(light('POINT','well',(27.5,-27.2,E(163.0)),WARM,ROOT,shadow_soft_size=.4),150),(light('POINT','well',(20.6,-27.2,E(161.5)),WARM,ROOT,shadow_soft_size=.4),130)]
 for o,_ in BASE[-2:]:o.visible_glossy=False
 HALL=light('POINT','hall',(43.4,-29.5,E(171.5)),(1,.66,.38),ROOT,shadow_soft_size=.6)
-APPL=[(light('POINT','appl',(x,-s,E(z)),(1,.88,.72),ROOT,shadow_soft_size=r_),e_*(2.4 if x<40 else 1)) for x,s,z,r_,e_ in((37.2,42.95,171.6,.06,16),(37.2,42.95,169.9,.06,16),(37.2,42.95,167.6,.06,16),(37.2,42.95,166.0,.06,12),(46.95,45.6,168.75,.05,7),(46.95,45.6,170.35,.05,6),(46.9,43.6,168.95,.05,3.5))]
+APPL=[(light('POINT','appl',(x,-s,E(z)),(1,.88,.72),ROOT,shadow_soft_size=r_),e_*(2.4 if x<40 else 1)) for x,s,z,r_,e_ in((37.2,42.95,171.6,.06,16),(37.2,42.95,169.9,.06,16),(37.2,42.95,167.6,.06,16),(37.2,42.95,166.0,.06,12),(46.95,45.87,167.9,.05,7),(46.95,45.87,169.75,.05,6),(46.9,43.63,167.95,.05,3.5))]
 APPL+=[(area((40.2,-49.2,E(174.3)),(44.5,-43.4,E(168.6)),4,2.2,(1,.90,.80)),170)];APPL[-1][0].visible_glossy=False
 HALL.visible_glossy=False       # keep the bulb out of the mirror
 OUTL=[]
@@ -305,7 +302,7 @@ def raw(n,V_,F_,mat,uv=None,smooth=False):
 def cube(n,x0,x1,y0,y1,z0,z1,m):return raw(n,[(x,y,z) for z in(z0,z1) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],m)
 PAPER=raw('paper',[(-26,-75.5,0),(74,-75.5,0),(74,10.5,0),(-26,10.5,0)],[(0,1,2,3)],paper,[(0,0),(1,0),(1,1),(0,1)])
 cols=[]
-ISL=(40.6,50.4,167.77);K48=40.                       # the sheet lies on the kitchen island, the model at 1:40
+ISL=(40.6,50.4,cabinets.IT);K48=40.                       # the sheet lies on the kitchen island, the model at 1:40
 PC=Vector((29,-31,-.08));ENVM=Matrix.Translation(PC)@Matrix.Scale(K48,4)@Matrix.Translation(-Vector((ISL[0],-ISL[1],E(ISL[2]))))
 bpy.context.view_layer.update();ENVC=bpy.data.collections.new('ENV');sc.collection.children.link(ENVC)
 for o in list(ROOT.children_recursive):
@@ -400,7 +397,7 @@ def setup(t):
     for o,e_ in EDAY:o.data.energy=e_*(1-n)**1.5;o.hide_render=inn or n>.98
     for (o,e_),a_,b_ in((EFIRE,.6,.42),(ETREE,.4,.5)):o.data.energy=e_*(a_*(1-n)+b_*n);o.hide_render=inn
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
-    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=120*v
+    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=0
     for o,e_ in BASE:o.data.energy=e_*ss(t,20.9,21.5);o.hide_render=t<20.9 or t>36.5
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
     for o in EAVE:o.hide_render=t<20.4
@@ -417,7 +414,7 @@ def setup(t):
     e=Vector((e[0],-e[1],e[2]));g=Vector((g[0],-g[1],g[2]));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler()
     bpy.context.view_layer.update();snow(t);
     if t>43.4:                      # last move: rise over the island while turning until the plan is upright, as in the first frame
-        u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6375,-50.4675,13.17))
+        u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6375,-50.4675,cabinets.IT-TABLE))
         T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+3.58*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
         CO.location=e;CO.rotation_euler=(math.pi/2-el,0,h_-math.pi/2);L=L*(1-u)+35*u;R_=.015
     if os.environ.get('CAM'):         # close-up check: CAM=ex,es,ez,gx,gs,gz,lens with heights in feet above the main floor
