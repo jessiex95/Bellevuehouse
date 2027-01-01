@@ -207,7 +207,7 @@ for a,b_ in((1557,1558),(1558,1559),(1559,1560),(1560,1561),(1561,1562),(1562,15
 for i,p in enumerate(D['parts']):        # the water bowl by the walk reads as a bin: out
     if p['g']=='SITE' and 52.4<bb(p)[0] and bb(p)[2]<54.6 and 27.5<bb(p)[1] and bb(p)[3]<29.7:p.update(z=[150,150.01])
 D['parts'][1146]['z']=[174.73,185.2]          # upper wall runs down over the floor edge: one flat face from ceiling to top
-DOOR={101};SKIP={42,43,44,55,56,57,*range(72,77),106,*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
+DOOR={101};SKIP={42,43,44,55,56,57,*range(72,77),106,*range(910,929),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
     if k not in stat:stat[k]=(B(M,snow),par)

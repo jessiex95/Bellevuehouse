@@ -8,6 +8,7 @@ def materials(M):
     a('velvet','#b39468',.5,.12,sheen=.7,bump=80,bs=.12);a('glass_ball','#fff',.02,tint=(.98,.95,.90));a('champ_rib','#dcc39a',.2,1);a('copper_s','#b9673c',.5,.7)
     a('rd_alu','#2b2c2e',.45,.6);a('rd_cush','#e2dccf',.95,bump=60,bs=.4);a('rd_cush2','#8f8a80',.95,bump=60,bs=.4);a('rd_teak','#a9794a',.55,t='veneer',tw=3,th=8);a('rd_stone','#3b3d3f',.55,grain=6);a('rd_rug','#b7afa1',1,bump=40,bs=.5);a('rd_pot','#4a4b4c',.6,grain=7);a('rd_flame','#ffb060',.5,e='#ff8a2a',en=16,ed=5,nosamp=1);a('rd_ter','#a8623c',.95,bump=60,bs=.4)
     a('boucle','#dcd6ca',.95,bump=60,bs=.5,sheen=1);a('boucle_c','#e4ded2',.95,bump=60,bs=.5,sheen=1);a('wool','#b9b6ae',1,bump=45,bs=.6,sheen=1);a('throw','#a88d6d',1,bump=40,bs=.7,sheen=1)
+    a('hide','#f1f3f7',.95,t='flaming',bump=75,bs=.3,sheen=.6);a('hide_s','#6d665c',.6);a('hide_b','#f2f5ff',.45,t='safari',bump=45,bs=.05);a('brandy','#4a3a28',.3,.9);a('hide_t','#8a8277',.6,bump=70,bs=.2,sheen=.6)
     a('caramel','#9a6238',.55,bump=25,bs=.15);a('walnut','#4c3528',.45,t='veneer',tw=3,th=8);a('oakleg','#c9ab7c',.5,t='veneer',tw=3,th=8)
     a('brass','#c08a4f',.25,1);a('copper_m','#c9794c',.3,1);a('champ','#d8bd92',.28,1);a('ivory','#efe6d6',.35);a('ivory_g','#efe6d6',.12)
     a('needle','#3c5a33',.7);a('needle2','#50713f',.7);a('euca','#7d9080',.8);a('trunk','#4a3626',.9);a('basket','#b08d5f',.9,bump=30,bs=.9)
@@ -63,18 +64,82 @@ def chair(b,x,s,face):
     b.tube([V2 for V2 in [(v.x,-v.y,v.z) for v in [(out[(m-1)*n+i]+inn[(m-1)*n+i])/2 for i in range(n)]]],.066,'boucle_c',8)
     for a in(-1,1):
         for c in(-1,1):b.tube([(x+a*.5,s+c*.48,z+1.4),(x+a*.63,s+c*.61,z)],[.055,.035],'walnut',10)
+def rbox(b,x0,x1,s0,s1,z0,z1,m,r=.1,crown=0,seam=0):
+    """soft upholstered block: rounded edges, domed top, optional stitched line round the upper edge"""
+    H=((x1-x0)/2,(s1-s0)/2,(z1-z0)/2);C=((x0+x1)/2,(s0+s1)/2,(z0+z1)/2);V=[];I={};Fc=[]
+    def ax(h):
+        e=[r*(1-math.cos(k*math.pi/10)) for k in range(6)];n=max(2,int(2*(h-r)/.18));return [-h+q for q in e]+[-(h-r)+2*(h-r)*k/n for k in range(1,n)]+[h-q for q in e[::-1]]
+    def pt(p):
+        q=[max(-(h-r),min(h-r,c)) for c,h in zip(p,H)];n=Vector([a-c for a,c in zip(p,q)]);n.normalize();P=Vector(q)+n*r
+        if crown and P.z>0:P.z+=crown*(1-(P.x/H[0])**2)*(1-(P.y/H[1])**2)
+        k=tuple(round(c,4) for c in P)
+        if k not in I:I[k]=len(V);V.append((C[0]+P.x,-(C[1]+P.y),C[2]+P.z))
+        return I[k]
+    for a in range(3):
+        u,v=(a+1)%3,(a+2)%3;U,W=ax(H[u]),ax(H[v])
+        for sg in(-1,1):
+            G=[]
+            for p in U:
+                row=[]
+                for q in W:c=[0,0,0];c[a]=sg*H[a];c[u]=p;c[v]=q;row.append(pt(c))
+                G.append(row)
+            for i in range(len(U)-1):
+                for k in range(len(W)-1):
+                    f=(G[i][k],G[i+1][k],G[i+1][k+1],G[i][k+1]);f=f if sg<0 else f[::-1]
+                    if len(set(f))>2:Fc.append(tuple(dict.fromkeys(f)))
+    b.mesh(V,Fc,m)
+    if seam:
+        q=r*.30;L=[]
+        for cx,cy,a0 in((1,1,0),(-1,1,1),(-1,-1,2),(1,-1,3)):
+            for k in range(7):t=(a0+k/6)*math.pi/2;L.append((C[0]+cx*(H[0]-r)+(r-q+.004)*math.cos(t),C[1]+cy*(H[1]-r)+(r-q+.004)*math.sin(t),z1-q+.002))
+        b.tube(L+L[:1],.011,m,6)
+def pillow(b,x,s,z,w,h,m,t=.5,rot=0,lean=.45):
+    """knife-edge cushion standing on z at x,s, facing west and leaning back to the east"""
+    n=18;V=[];Fc=[];R=Matrix.Rotation(rot,3,'Z')@Matrix.Rotation(lean,3,'Y');I={}
+    for sd in(-1,1):
+        for i in range(n+1):
+            for j in range(n+1):
+                u,v=2*i/n-1,2*j/n-1;k=1-.045*(1-u*u)*abs(v)**3;g=1-.045*(1-v*v)*abs(u)**3;f=max(0,(1-abs(u)**2.2)*(1-abs(v)**2.2))**.55*(1+.05*math.sin(5*u+rot*40)*math.cos(4*v+s))
+                p=R@Vector((sd*(t/2*f*(1-.18*v)+.012),u*w/2*g,(v*k+1)*h/2));V.append((x+p.x,-s+p.y,z+p.z));I[sd,i,j]=len(V)-1
+    for sd in(-1,1):
+        for i in range(n):
+            for j in range(n):f=(I[sd,i,j],I[sd,i+1,j],I[sd,i+1,j+1],I[sd,i,j+1]);Fc.append(f if sd>0 else f[::-1])
+    b.mesh(V,Fc,m);E_=[(i,0) for i in range(n)]+[(n,j) for j in range(n)]+[(i,n) for i in range(n,0,-1)]+[(0,j) for j in range(n,0,-1)]
+    L=[]
+    for i,j in E_:a,c=V[I[-1,i,j]],V[I[1,i,j]];L.append(((a[0]+c[0])/2,-(a[1]+c[1])/2,(a[2]+c[2])/2))
+    b.tube(L+L[:1],.02,m,6)
+def boxuv(b,n,k):
+    """lay a cloth or hide image square on every face added since face n; k: feet per repeat"""
+    i=sum(len(f) for f in b.f[:n])
+    for f in b.f[n:]:
+        P=[Vector(b.v[j]) for j in f];N=(P[1]-P[0]).cross(P[2]-P[0]);N=[abs(c) for c in N];a=N.index(max(N));u,v=((1,2),(0,2),(0,1))[a]
+        for p in P:b.uv[i]=(p[u]/k,p[v]/k);i+=1
 def sofa(b):
-    z=F;xc=32.3
-    for x in(30.6,34.0):
-        for s in(48.75,58.85):b.tube([(x,s,z+.45),(x,s,z)],[.07,.05],'oakleg',10)
-    b.sup(xc,53.8,z+.72,4.0,10.8,.72,'boucle',.12,.35,nu=60);
-    b.sup(33.95,53.8,z+1.5,.75,10.75,2.3,'boucle',.14,.3,nu=60)
-    for s in(48.72,58.88):b.sup(32.2,s,z+1.22,3.85,.72,1.75,'boucle',.2,.35)
-    for s in(50.62,53.8,56.98):b.sup(31.85,s,z+1.25,3.35,3.14,.72,'boucle',.2,.45);b.sup(33.35,s,z+2.05,.85,3.05,1.55,'boucle',.35,.45,tilt=(0,.16))
-    for s,m,r,w in((49.75,'wool',.35,1.55),(50.75,'caramel',.15,1.35),(57.75,'wool',-.3,1.55),(56.9,'boucle_c',-.1,1.25)):b.sup(32.65,s,z+2.15,.55,w,w,m,.6,.6,r,(0,.32))
-    for i in range(3):b.sup(30.75+i*.02,54.95,z+1.62,1.8,1.5,.07,'throw',.2,.4)      # throw folded over the seat edge
-    b.sup(30.12,54.95,z+1.05,.08,1.5,1.15,'throw',.3,.3)
-    for i in range(24):b.tube([(30.12,54.25+i*.061,z+.5),(30.1,54.25+i*.061,z+.32)],.012,'throw',4)
+    """Connery three-seater, 297 x 102 cm, traced from the maker's own plan, elevation and view: one upholstered band folding round back and arms with mitred corners,
+    three 83 cm seats, hide plinth floating on a set-back blade, three 64 cm cushions and one lower one in front. Cloth and hide images are the maker's: flaming.png, safari.png in the export dir, not in the repo"""
+    c=1/30.48;L,D=297*c,102*c;x1=34.30;x0=x1-D;s0=53.8-L/2;s1=53.8+L/2;z=F;T=23.9*c;zb=z+22.5*c;zp=z+10.4*c;za=z+68*c;n=len(b.f)
+    b.box((x0+x1)/2,53.8,z,D-44*c,L-44*c,10.5*c,'brandy')
+    rbox(b,x0,x1,s0,s1,zp,zb,'hide_b',.03,0,1);boxuv(b,n,.75);n=len(b.f)
+    for q in(-1,1):b.box(x0-.001,53.8+q*41.5*c,zp+.01,.004,.012,zb-zp-.02,'hide_s')
+    # section of the band, seen along its run: w from the outer face, h up from the plinth
+    r=.12;H=za-zb;S=[(0,.0)]+[(r-r*math.cos(k*math.pi/16),H-r+r*math.sin(k*math.pi/16)) for k in range(9)]+[(T-r+r*math.sin(k*math.pi/16),H-r+r*math.cos(k*math.pi/16)) for k in range(9)]+[(T,.0)]
+    S=[S[0]]+[(0,H*k/6) for k in range(1,5)]+S[1:-1]+[(T,H*k/6) for k in range(4,0,-1)]+[S[-1]]
+    def leg(P):            # P: stations, each a function of the section point -> x,s,z
+        V=[(x,-s,zz) for f in P for x,s,zz in(f(w,h) for w,h in S)];m=len(S);Fc=[(i*m+j,i*m+j+1,(i+1)*m+j+1,(i+1)*m+j) for i in range(len(P)-1) for j in range(m-1)];return V,Fc
+    def cap(w,h,d):w2=T/2+(w-T/2)*(1-2*d/T);return w2,h*(1-d/H)
+    ro=.07          # front of each arm turns over a small radius
+    for sg,o in((1,s0),(-1,s1)):
+        P=[(lambda w,h,dx=dx,d=d:(x0+.05+dx,o+sg*cap(w,h,d)[0],zb+cap(w,h,d)[1])) for dx,d in((ro*(1-math.cos(q)),ro*(1-math.sin(q))) for q in[k*math.pi/12 for k in range(7)])]
+        P+=[(lambda w,h,k=k:(x0+.05+ro+(x1-w-x0-.05-ro)*k/12,o+sg*w,zb+h)) for k in range(1,13)]
+        V,Fc=leg(P);m=len(S);Fc=Fc+[tuple(range(m))[::-1]];b.mesh(V,Fc if sg>0 else [f[::-1] for f in Fc],'hide')
+        b.tube([(x0+.05+ro*.25,o+sg*cap(w,h,ro*.3)[0],zb+cap(w,h,ro*.3)[1]) for w,h in S],.009,'hide',6)        # piped edge on the arm front
+    V,Fc=leg([(lambda w,h,k=k:(x1-w,s0+w+(s1-s0-2*w)*k/24,zb+h)) for k in range(25)]);b.mesh(V,Fc,'hide')
+    for sg,o in((1,s0),(-1,s1)):b.tube([(x1-w+.001,o+sg*w,zb+h+.001) for w,h in S[2:]],.008,'hide',6)        # seam down the mitre
+    a=s0+T+.003;W=(s1-s0-2*T-.006)/3
+    for k in range(3):rbox(b,x0+.01,x1-T-.003,a+k*W-(.045 if k else 0),a+(k+1)*W+(.045 if k<2 else 0),zb-.01,z+38.6*c,'hide',.12,.095,1)
+    zs=z+39.5*c
+    for q,ro_ in((55,.22),(149,0.),(227,-.03)):pillow(b,x1-(44 if q==55 else 41)*c,s0+q*c,zs,64*c,55*c,'hide',17*c,ro_,.42)
+    boxuv(b,n,1.1);n=len(b.f);pillow(b,x1-59*c,s0+177*c,zs+.02,64*c,44*c,'hide_t',14*c,-.03,.42)
 def vase(b,x,s,z,m='stone',k=1):b.lathe(x,s,z,[(.0001,0),(.26*k,0),(.42*k,.25*k),(.44*k,.5*k),(.3*k,.85*k),(.13*k,1.05*k),(.15*k,1.2*k),(.12*k,1.2*k),(.1*k,1.0*k)],m,32)
 def branches(b,x,s,z,rnd,n=7,L=2.2,m='euca'):
     for i in range(n):
@@ -98,12 +163,11 @@ def wallart(b):
         b.tube([(X+dx+r*math.cos(2*math.pi*t/96),64.3-d+.02,Z+dz+r*math.sin(2*math.pi*t/96)) for t in range(97)],.018,'glass_rim' if m!='brass_m' else m,6)
         plate(b,(c[0],c[1]+.03,c[2]),.06,(0,1,0),'brass_m',0,.03,20,2);b.tube([(c[0],64.3-d,c[2]),(c[0],64.29,c[2])],.02,'brass_m',6)
 def living(b,rnd):
-    wallart(b)
-    z=F+1.25        # round oak table top
+    wallart(b);keep=b;b=type(b)(b.M);z=F+1.25        # no coffee table: its old dressing goes to a throwaway builder, so the random draw for the rest of the house stays as reviewed
     for i,(w,d,m) in enumerate(((1.15,.85,'book2'),(1.05,.8,'book1'),(.9,.7,'book3'))):b.box(26.7,52.4,z+i*.11,w,d,.1,m,.2+i*.12)
     vase(b,27.75,53.5,z,'stone',.62);branches(b,27.75,53.5,z+.7,rnd,6,1.4)
     b.lathe(26.6,53.75,z,[(.0001,0),(.42,0),(.42,.04),(.0001,.05)],'tray',28);pillar(b,26.5,53.65,z+.05,.13,.45);pillar(b,26.78,53.9,z+.05,.11,.3)
-    pillar(b,25.4,55.2,F+1.0,.14,.4)
+    pillar(b,25.4,55.2,F+1.0,.14,.4);b=keep
     garland(b,[(22.0,56.9,F+1.05),(21.95,58,F+1.06),(22.05,59.2,F+1.05)],rnd,.36,16,2)
     # hearth: three slim trees of stacked metal discs at one end, a few large baubles in the greenery at the other; no candles
     for s,x,h,r,m in((48.55,22.2,1.95,.30,'brass_m'),(49.3,22.32,1.35,.25,'copper'),(49.95,22.18,.92,.20,'porcelain')):

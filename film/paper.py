@@ -36,8 +36,11 @@ def hand(x,s,t,size,rot=0):          # lettering put down by hand: every letter 
         g_=g_.rotate(rng.normal(0,2.2),center=(size*K,size*K));L.paste(255,(int(u-size*K*.7),0),g_);u+=f.getlength(ch)*rng.uniform(1.02,1.12)
     b_=L.getbbox();L=L.crop(b_).rotate(rot+rng.normal(0,.7),expand=True,resample=Image.BICUBIC);c_,e_=P(x,s);return L,(int(c_-L.width/2),int(e_-L.height/2))
 D=json.load(open(model))['DATA'];g=(70,68,66)
-for i in list(range(910,923))+list(range(923,929)):            # sofa and tables, as in the model
-    d.polygon([P(*q) for q in D['parts'][i]['p']],outline=g,width=8)
+sx0,sx1,sa,sb,sw=30.954,34.3,48.928,58.672,.784            # sofa as in the model: band with mitred corners, three seats
+d.polygon([P(*q) for q in((sx0,sa),(sx1,sa),(sx1,sb),(sx0,sb))],outline=g,width=8)
+d.line([P(*q) for q in((sx0,sa+sw),(sx1-sw,sa+sw),(sx1-sw,sb-sw),(sx0,sb-sw))],fill=g,width=6)
+for a_,b_ in((sa,sa+sw),(sb,sb-sw)):d.line([P(sx1,a_),P(sx1-sw,b_)],fill=g,width=5)
+for q in(52.44,55.16):d.line([P(sx0,q),P(sx1-sw,q)],fill=g,width=5)
 LAB=[]
 for x,s,t in((12.7,11,'OFFICE'),(27,8,'BED 4'),(38.2,9.2,'BATH 4'),(27.6,19,'WC'),(35.7,18.9,'MUD'),(42,28,'ENTRY'),(25.2,39.6,'DINING'),(27.3,46.2,'LIVING'),(44.6,62,'KITCHEN'),(43.6,38.4,'PANTRY'),(6.2,35,'PATIO')):
     LAB.append((hand(x,s,t,1.75),True))
