@@ -177,6 +177,8 @@ M.add('glass_rail','#ffffff',.03,tint=(.93,.955,.945))
 for i,p in enumerate(P_):
     if p['m']=='glass' and (i in(1149,1150,1545) or p['z'] in([187.33,190.83],[175.85,179.35])):p['m']='glass_rail'
 for i in(1495,1497,1499,1500):P_[i]['m']='glass_sky'          # the small skylights too
+# dining: upper white wall comes forward to the face of the black corner post, one flat plane as on the upper plan
+P_.append(dict(P_[1146],p=rect(18.35,40.40,36.25,40.96),z=[174.72,185.2]))
 # a slim black cap on every glass guard, indoors and out; the panes butt together without a visible joint
 for i in(1149,1150,1477,1478,1479):P_[i]['m']='glass_rail'
 for p in [p for i,p in enumerate(P_) if p['m']=='glass_rail' and len(p['p'])==4 and i!=1545]:

@@ -92,7 +92,7 @@ def plate(b,c,r,N,m,dish=.12,th=.02,na=30,nr=5,sq=1.):
     b.mesh(V,[(I(s_,k,i),I(s_,k,i+1),I(s_,k+1,i+1),I(s_,k+1,i)) for s_ in(0,1) for k in range(nr) for i in range(na)]+[(I(0,nr,i),I(0,nr,i+1),I(1,nr,i+1),I(1,nr,i)) for i in range(na)],m)
 def wallart(b):
     """living room south wall: overlapping discs of tinted glass on brass pins, one of brass"""
-    X,Z=31.05,F+5.35
+    X,Z=31.05,F+6.02
     for dx,dz,r,d,m in((-.55,.55,1.75,.16,'glass_smoke2'),(.95,-.55,1.45,.34,'glass_amber'),(-.35,-1.75,1.0,.52,'glass_rose'),(1.15,1.6,.85,.52,'glass_clear2'),(.15,1.05,.55,.7,'brass_m')):
         c=(X+dx,-64.3+d,Z+dz);plate(b,c,r,(0,1,0),m,.0,.05,96,8)
         b.tube([(X+dx+r*math.cos(2*math.pi*t/96),64.3-d+.02,Z+dz+r*math.sin(2*math.pi*t/96)) for t in range(97)],.018,'glass_rim' if m!='brass_m' else m,6)
