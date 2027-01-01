@@ -139,10 +139,15 @@ for q in(rect(36.3,22.1,49.3,33.3),rect(30.1,16.06,42.1,22.1),rect(30.1,22.1,36.
 P_[744].update(z=[164.12,174.81],p=rect(36.69,21.9,37.11,24.95))
 # entry floor: Inalco Pacific grey in large slabs cut as on A5.9/0. Joints line up with the finished corner, the door jamb and the end of the stair wall
 M.MD['pacific_gris']=dict(M.MD['tile_gris'],c='#ffffff',r=.5,t='pacific_gris',tw=10.5,th=5.25,rot=1,b=.002);M.MD['grout']=dict(c='#5f5f5c',r=.9,clay='#c9a56f');g_=.006
-for q in([(36.4,24.95),(41.5,24.95),(41.5,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],rect(41.5,24.95,43.6,33.3),rect(43.6,24.95,48.7,33.3),rect(37.1,22.4,41.5,24.95),rect(41.5,22.4,43.6,24.95),rect(43.6,22.4,48.7,24.95),rect(30.1,16.1,36.69,24.5),rect(36.69,16.1,41.5,22.4)):
+for q in([(36.4,24.95),(41.5,24.95),(41.5,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],rect(41.5,24.95,44.24,33.3),rect(44.24,24.95,48.7,33.3),rect(37.1,22.4,41.5,24.95),rect(41.5,22.4,44.24,24.95),rect(44.24,22.4,48.7,24.95),rect(30.1,16.1,36.69,24.5),rect(36.69,16.1,41.5,22.4)):
     X,Y=[a for a,_ in q],[c for _,c in q];P_.append(dict(P_[700],m='pacific_gris',p=[(a+g_*((a==min(X))-(a==max(X))),c+g_*((c==min(Y))-(c==max(Y)))) for a,c in q]))
 P_[700].update(m='grout',p=[(36.4,22.4),(48.7,22.4),(48.7,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],z=[164.13,164.22]);P_[698].update(m='grout',p=[(30.1,16.1),(41.5,16.1),(41.5,22.4),(36.4,22.4),(36.4,24.5),(30.1,24.5)],z=[164.13,164.22])
 for i in(1445,1475):P_[i]['p']=[(a,c+3.78) for a,c in P_[i]['p']]          # both handrails are on the glass side, none on the plaster wall
+# front door (schedule no. 1, entry pivot): one solid black leaf with full-height bar pulls in a fixed frame, pivot set in from the right jamb; slim sidelight beside it
+XM={42.35:42.27,42.48:42.40,43.02:43.54,43.15:43.67,43.6:44.24,43.73:44.37,47.97:48.61,48.1:48.74}          # sidelight 1'-4", door 4'-6", piers between: as drawn on A5.9/0
+for i in range(82,106):P_[i]['p']=[(XM.get(round(a,2),a),c) for a,c in P_[i]['p']]
+P_[96]['m']='glass';P_[107]['m']='richlite'          # black corner trim beside the big entry window
+M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.39,22.36,48.59,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
 M.add('strip','#ffe0b4',.4,e='#ffb25c',en=22,ed=1.5,nosamp=1);STRIPS=[]
@@ -164,7 +169,7 @@ for a,b_ in((1557,1558),(1558,1559),(1559,1560),(1560,1561),(1561,1562),(1562,15
 for i,p in enumerate(D['parts']):        # the water bowl by the walk reads as a bin: out
     if p['g']=='SITE' and 52.4<bb(p)[0] and bb(p)[2]<54.6 and 27.5<bb(p)[1] and bb(p)[3]<29.7:p.update(z=[150,150.01])
 D['parts'][1146]['z']=[174.73,185.2]          # upper wall runs down over the floor edge: one flat face from ceiling to top
-DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
+DOOR={101};SKIP={106,*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
     if k not in stat:stat[k]=(B(M,snow),par)
@@ -224,8 +229,11 @@ for l in D['lines']:                                  # panel joints
     else:(FIN.append(b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT)) if not ty.startswith('seam') else pop(b.obj('ln',((x0+x1)/2,-(s0+s1)/2,E(F)),ROOT),(x0+x1)/2,(s0+s1)/2))
 for k,(b,par) in stat.items():b.obj(k,(0,0,0),par)
 # front door leaf, hinged at its east jamb
-HINGE=(48.06,-22.43,E(164.23));DO=empty('DOOR',ROOT);DO.location=HINGE
-props.wreath(door,45.85,22.3,E(170.4),.82,rnd);dl=door.obj('leafdoor',HINGE,DO);dl.location=(0,0,0);FIN.append(dl)
+HINGE=(48.14,-22.44,E(164.23));DO=empty('DOOR',ROOT);DO.location=HINGE
+for s_ in(22.36-.15,22.53+.15):
+    door.box(44.76,s_,E(165.9),.07,.05,6.4,'steel',.01)
+    for z_ in(166.3,171.8):door.box(44.76,(s_+22.445)/2,E(z_),.05,abs(s_-22.445),.05,'steel')
+props.wreath(door,46.49,22.27,E(170.4),.82,rnd);dl=door.obj('leafdoor',HINGE,DO);dl.location=(0,0,0);FIN.append(dl)
 # furniture clusters pop up as whole pieces
 par=list(range(len(clust)))
 def find(a):
@@ -263,7 +271,7 @@ for x in(22.1,25.1,28.1):piece(props.chair,x,32.35,F,x,32.35,1);piece(props.chai
 piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);piece(props.entry,43.4,32.5,164.23,rnd);b=B(M);props.island(b);drop(b.obj('island',(40.6,-54.1,E(F)),ROOT),40.6,54.1);piece(props.appliances,45,44,F,rnd)
 TR=props.tree(M,ROOT,17.15,37.45,E(F),17.0,3.05,rnd);pop(TR,17.15,37.45)
 for q in((43.0,15.1),(47.9,15.1)) if 0 else ((43.45,18.4),):[pop(o,*q) for o in props.planter(M,ROOT,q[0],q[1],E(164.23),rnd)]
-b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),)];o=b.obj('lanterns',(50,-18,E(160)),ROOT);FIN.append(o)
+b=B(M);[props.lantern(b,*q) for q in((48.55,20.6,E(164.23),1.5),)];o=b.obj('lanterns',(50,-18,E(160)),ROOT);FIN.append(o)
 b=B(M);props.garland(b,[(49.3,14.4,E(167.38)),(49.3,18,E(167.38)),(49.62,22,E(167.38)),(49.7,26,E(167.38)),(49.7,30,E(167.38)),(49.7,34,E(167.38))],rnd,.42,16,3);FIN.append(b.obj('wallg',(49,-24,E(167.3)),ROOT))
 # outdoor string lights: in the garden trees and along the kitchen sill
 XL=B(M)
@@ -448,7 +456,7 @@ def snow(t):
     SNOW.data.vertices.foreach_set('co',(p[:,None]+OC[None]*k[:,None,None]).reshape(-1));SNOW.data.update()
 # ---- camera: t, eye(x,s,z), target(x,s,z), lens, fstop-like blur radius (ft), focus shift
 KEYS=[(0,(30.5,34.7,140),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,140),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(55.7,112.1,90),(31, 36, 4),35,1.0),(7.6,(83.8,104.7,84),(32, 36, 5),35,1.0),(10.6,(110.2,85.1,78),(33, 35, 8),35,0.9),(13.4,(125.2,57.0,73),(33, 34, 11),35,0.8),(16.6,(127.6,24.7,67),(33, 33, 12),35,0.8),(19.6,(120.5,0.5,59),(34, 32, 13),35,0.7),(22.2,(109.2,-10.7,46),(34, 31, 14),35,0.6),(24.2,(96.7,-15.1,31),(36, 29, 15),33,0.4),
- (25.8,(81,-10,19.5),(39.5,26,16),29,.22),(27.2,(60.5,-2.5,15.9),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.35,(45.7,19.8,15.0),(41.4,30,14.6),23,.03),(29.95,(44.6,24.6,15.1),(32,31.8,15.2),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,17.6),21,.025),(32.8,(34.0,32.6,15.9),(22.0,36.2,17.6),21,.03),(34.4,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(36.0,(34.0,43.0,15.6),(31.5,55,13.0),21,.02),(37.8,(34.9,46.8,15.5),(41.6,56.4,13.4),21,.02),
+ (25.8,(81,-10,19.5),(39.5,26,16),29,.22),(27.2,(60.5,-2.5,15.9),(44.5,22,15.0),27,.10),(28.5,(47.2,9.5,15.2),(45.5,25,14.8),25,.05),(29.35,(46.2,19.8,15.0),(41.7,30,14.6),23,.03),(29.95,(44.9,24.6,15.1),(32,31.8,15.2),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,17.6),21,.025),(32.8,(34.0,32.6,15.9),(22.0,36.2,17.6),21,.03),(34.4,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(36.0,(34.0,43.0,15.6),(31.5,55,13.0),21,.02),(37.8,(34.9,46.8,15.5),(41.6,56.4,13.4),21,.02),
  (39.6,(35.6,50.6,15.6),(45.0,53.2,13.9),21,.02),(41.4,(36.0,53.4,15.7),(45.0,45.6,14.5),22,.02),(43.4,(36.9,54.0,15.6),(42.0,44.1,14.2),22.5,.02)]
 KT=[k[0] for k in KEYS]
 def cr(t,vals):
@@ -503,7 +511,7 @@ def setup(t):
             if lv==2 or y<24.5 or (x<18 and y<29) or (x>38.5 and y<43.3) or (x<13.7):o.hide_render=True
         PORCH.hide_render=True
     else:PORCH.hide_render=t<20.2
-    DO.rotation_euler=(0,0,math.radians(100)*ss(t,27.7,29.1))
+    DO.rotation_euler=(0,0,math.radians(92)*ss(t,27.7,29.1))
     e,g=cr(t,[k[1] for k in KEYS]),cr(t,[k[2] for k in KEYS]);L=float(cr(t,[[k[3]] for k in KEYS])[0]);R_=max(.012,float(cr(t,[[k[4]] for k in KEYS])[0]))
     e=Vector((e[0],-e[1],e[2]));g=Vector((g[0],-g[1],g[2]));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler()
     bpy.context.view_layer.update();snow(t);
