@@ -417,7 +417,7 @@ def setup(t):
         v=back(w_,a,d,.0 if k=='z' and a<3.5 else 1.1);h=v<.002
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
-    val['front'].default_value=float(np.interp(clamp((t-15.2)/3.2),(0,.16,.88,1),(112,76,-10,-78)))      # most of the sweep is spent on the house itself
+    val['front'].default_value=float(np.interp(clamp((t-15.2)/3.2),(0,.14,.92,1),(112,54,0,-78)))      # most of the sweep is spent on the house itself
     n=ss(t,19.0,20.5);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
     SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);pk=ss(t,15.0,17.4)*(1-n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n+7.5e5*pk;KEY.data.color=tuple(np.array((1,.55,.26))*(1-pk)+np.array((1,.80,.60))*pk)
     c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.032,.052,.108))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
