@@ -36,7 +36,7 @@ def apply(D,niche,M):
     new('sahara',xf,48.7,S(-277.1),S(-201.3),10,TOP);new('sahara',xf,48.7,S(-341.9),S(-280),10,TOP)
     for a,b in((-280,-277.1),(-201.3,-198.4)):new('dk_bronze',xf+q,48.7,S(a),S(b),10,TOP)
     for v,a,b in((-340,10,TOP),(-138.4,10,49),(-138.4,161,TOP),(-78.4,10,49),(-78.4,161,TOP),(-1.9,10,TOP)):vE(S(v),a,b)
-    for a,b in((-340,-280),(-277.1,-201.3),(-198.4,-1.9)):hE(222,S(a),S(b))
+    hE(222,S(-138.4),S(-1.9))                    # top boxes over the ovens only; the three pantry columns have full-height fronts
     hE(49,S(-138.4),S(-1.9));hE(161,S(-138.4),S(-1.9))
     niche(1027,'W',S(-138.4)+.02,S(-1.9)-.02,F+49*cm+.02,F+161*cm-.02,1.35)
     # fridge wall: wine 45.7, freezer 90, fridge 90, side panels 1.9

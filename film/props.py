@@ -140,6 +140,21 @@ def wallart(b):
         c=(X+dx,-64.3+d,Z+dz);plate(b,c,r,(0,1,0),m,.0,.05,96,8)
         b.tube([(X+dx+r*math.cos(2*math.pi*t/96),64.3-d+.02,Z+dz+r*math.sin(2*math.pi*t/96)) for t in range(97)],.018,'glass_rim' if m!='brass_m' else m,6)
         plate(b,(c[0],c[1]+.03,c[2]),.06,(0,1,0),'brass_m',0,.03,20,2);b.tube([(c[0],64.3-d,c[2]),(c[0],64.29,c[2])],.02,'brass_m',6)
+ALCOVE=(18.65,21.08,47.3,48.45,F+2.85,F+8.35)          # x, s, z of the opening
+ALC_Z=[F+2.85,F+4.225,F+5.60,F+6.975];ALC_HEADS=[z-.05 for z in ALC_Z[1:]]+[F+8.35]
+def alcove(b):
+    """three oak shelves, a light strip at the back under each one and under the head, and a few art pieces"""
+    x0,x1,s0,s1,_,_=ALCOVE;m=(x0+x1)/2;up=F-164.73;Z_=[z+up for z in ALC_Z];H_=[z+up for z in ALC_HEADS]          # F is reset to the film's own datum by scene.py
+    for z in Z_[1:]:b.box(m,(s0+.06+s1)/2,z-.05,x1-x0,s1-s0-.06,.1,'oakleg')
+    for z in H_:b.box(m,s1-.05,z-.03,x1-x0-.04,.05,.03,'led_k')
+    def loop(x,s,z,rx,rz,t,mt,tilt=0,n=64):b.tube([(x+rx*math.cos(a)*math.cos(tilt),s+rx*math.cos(a)*math.sin(tilt),z+rz*math.sin(a)) for a in [2*math.pi*i/n for i in range(n+1)]],t,mt,16)
+    sm=s0+.55
+    z=Z_[0];vase(b,x0+.72,sm+.05,z,'stone',.92);b.box(x1-.62,sm,z,.82,.62,.11,'book1',.06);b.box(x1-.64,sm,z+.11,.72,.55,.09,'book2',-.05);b.ball(x1-.62,sm,z+.20+.17,.17,'copper_m',1,32)
+    z=Z_[1]+.05;b.box(x1-.78,sm,z,.46,.34,.12,'ivory');loop(x1-.78,sm,z+.12+.44,.37,.37,.085,'dk_bronze',.35);b.lathe(x0+.5,sm,z,[(.0001,0),(.15,0),(.19,.12),(.17,.38),(.07,.58),(.055,.80),(.075,.84),(.05,.84),(.04,.6),(.0001,.55)],'ivory',32)
+    z=Z_[2]+.05;b.lathe(x0+.62,sm,z,[(.0001,0),(.2,0),(.34,.18),(.36,.36),(.27,.56),(.13,.66),(.13,.72),(.10,.72),(.10,.64),(.0001,.58)],'brass',40)
+    for dz,w,h,a in((.15,.56,.30,.2),(.41,.40,.24,-.5),(.60,.26,.17,.9)):b.sup(x1-.6,sm,z+dz,w,w*.8,h,'stone',1,1,a)
+    z=Z_[3]+.05;b.box(m-.35,sm+.22,z,.95,.05,1.05,'dk_bronze');b.box(m-.35,sm+.19,z+.06,.83,.03,.93,'ivory');loop(m-.35,sm+.165,z+.53,.24,.24,.018,'copper_m');loop(m-.27,sm+.165,z+.47,.15,.15,.014,'dk_bronze')
+    b.lathe(x1-.5,sm-.05,z,[(.0001,0),(.13,0),(.17,.2),(.13,.5),(.10,.62),(.13,.7),(.10,.7),(.0001,.6)],'stone',32)
 def living(b,rnd):
     wallart(b);keep=b;b=type(b)(b.M);z=F+1.25        # no coffee table: its old dressing goes to a throwaway builder, so the random draw for the rest of the house stays as reviewed
     for i,(w,d,m) in enumerate(((1.15,.85,'book2'),(1.05,.8,'book1'),(.9,.7,'book3'))):b.box(26.7,52.4,z+i*.11,w,d,.1,m,.2+i*.12)
@@ -231,7 +246,7 @@ def clad(b,x,s,z,r,h,ang):
         strap([q(r-.005,h-.10),q(r+.03,h-.085),q(r+.09,h-.03),q(r+.17,h+.01),q(r+.45,h+.06),q(r+.62,h+.085),q(r+.66,h+.08)],.072,.022)
         for o in(-.022,.022):b.ball(x+c*(r+.006)-d*o,s+d*(r+.006)+c*o,z+h-.10,.011,m,1,10)
 def kitchen(b,rnd):
-    hobs(b);hood(b)
+    hobs(b)
     # undermount sink 90.5 x 45 cm and black metal tap, 26.6 cm high
     x0,x1,s0,s1=46.9,48.36,cabinets.S(64.8),cabinets.S(155.2);b.box((x0+x1)/2,(s0+s1)/2,(F+HC)+.0008,x1-x0,s1-s0,.002,'hob_steel');b.box((x0+x1)/2,(s0+s1)/2,(F+HC)+.0022,x1-x0-.05,s1-s0-.05,.001,'sink_in')
     s=cabinets.S(110);x=48.47;h=.873;b.tube([(x,s,(F+HC)),(x,s,(F+HC)+.17)],.062,'tap',24);b.tube([(x,s,(F+HC)+.17),(x,s,(F+HC)+h-.16)]+[(x-.16+.16*math.cos(a*math.pi/16),s,(F+HC)+h-.16+.16*math.sin(a*math.pi/16)) for a in range(1,9)]+[(x-.72,s,(F+HC)+h)],.046,'tap',24)
