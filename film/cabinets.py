@@ -15,7 +15,7 @@ def apply(D,niche,M):
     def new(m,x0,x1,s0,s1,a,b,k='furn'):P.append(dict(m=m,g='L1',k=k,r='kitchen',p=R(x0,x1,s0,s1),z=Z(a,b)))
     def put(i,x0,x1,s0,s1,a,b,m=None):P[i].update(p=R(x0,x1,s0,s1),z=Z(a,b));P[i]['m']=m or P[i]['m']
     D['lines']=[l for l in D['lines'] if not(l[7]=='L1' and str(l[6]).startswith('seam') and l[0]>35.9 and l[1]>33.9)]
-    xf=46.65;sf=64.44;e=.0055;h=.004;q=.1       # fronts, half joint, how proud, channel depth
+    xf=46.65;sf=64.44;e=.0055;h=.0115;q=.1       # fronts, half joint, how proud (more than the random swell scene.put gives the fronts, or that buries them), channel depth
     sh=new                                       # joints: 3-4 mm, tone on tone
     vE=lambda s,a,b,m='seam_k',x=xf:new(m,x-h,x+.02,s-e,s+e,a,b);hE=lambda z,s0,s1,m='seam_k',x=xf:new(m,x-h,x+.02,s0,s1,z-.17,z+.17)
     vS=lambda x,a,b,m='seam_k',s=sf:new(m,x-e,x+e,s-h,s+.02,a,b);hS=lambda z,x0,x1,m='seam_k',s=sf:new(m,x0,x1,s-h,s+.02,z-.17,z+.17)
