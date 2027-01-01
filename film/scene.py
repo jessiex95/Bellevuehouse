@@ -147,11 +147,11 @@ for i in(1445,1475):P_[i]['p']=[(a,c+3.78) for a,c in P_[i]['p']]          # bot
 XM={42.35:42.27,42.48:42.33,43.02:43.61,43.15:43.665,43.6:44.25,43.73:44.26,47.97:48.73,48.1:48.745}          # sidelight 1'-4", door 4'-6", piers between: as drawn on A5.9/0
 for i in range(82,106):P_[i]['p']=[(XM.get(round(a,2),a),c) for a,c in P_[i]['p']]
 P_[96]['m']='glass';P_[92]['m']='door_black';P_[140]['p']=[(max(a,48.77),c) for a,c in P_[140]['p']];P_[107]['m']='richlite'          # black corner trim beside the big entry window
-# high windows H J K L over the porch wall (A3.0): one continuous black band up to the soffit, an even 4 in. of black between panes (the drawing has wider, uneven posts; slimmed on request), siding only below the sill
-SM={.3:.58,.43:.71,2.87:3.395,3.0:3.475,3.4:3.645,3.53:3.725,12.07:12.565,12.2:12.645,12.5:12.815,12.63:12.895,15.17:15.735,15.3:15.815,15.8:15.985,15.93:16.065,21.47:21.91,21.6:22.04};P_[729]['p']=[(min(a,41.6),c) for a,c in P_[729]['p']]
+# three high windows over the porch wall (plan: by the door, one long 11'-11" one, shower): one continuous black band up to the soffit, an even 4 in. of black between panes (the drawing has wider, uneven posts; slimmed on request), siding only below the sill
+SM={.3:.58,.43:.71,2.87:3.395,3.0:3.475,3.4:3.645,3.53:3.725,12.07:15.735,12.2:15.815,15.3:15.815,15.8:15.985,15.93:16.065,21.47:21.91,21.6:22.04};P_[729]['p']=[(min(a,41.6),c) for a,c in P_[729]['p']]
 for i in range(36,82):P_[i]['p']=[(a,SM.get(round(c,2),c)) for a,c in P_[i]['p']]
 P_[61]['p']=[(a,max(c,22.1)) for a,c in P_[61]['p']];P_[747]['p']=rect(41.7,22.1,41.95,22.41)
-for i in(36,39,42,45,48):
+for i in(36,39,45,48):
     q=P_[i];P_.append(dict(q,z=[174.3,q['z'][1]]));P_.append(dict(q,m='steel',p=[(a if i==36 else min(a,41.99),c) for a,c in q['p']],z=[172.4,174.3]));q['z']=[q['z'][0],172.4]
 M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.27,22.36,48.715,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
@@ -175,7 +175,7 @@ for a,b_ in((1557,1558),(1558,1559),(1559,1560),(1560,1561),(1561,1562),(1562,15
 for i,p in enumerate(D['parts']):        # the water bowl by the walk reads as a bin: out
     if p['g']=='SITE' and 52.4<bb(p)[0] and bb(p)[2]<54.6 and 27.5<bb(p)[1] and bb(p)[3]<29.7:p.update(z=[150,150.01])
 D['parts'][1146]['z']=[174.73,185.2]          # upper wall runs down over the floor edge: one flat face from ceiling to top
-DOOR={101};SKIP={106,*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
+DOOR={101};SKIP={42,43,44,55,56,57,*range(72,77),106,*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
     if k not in stat:stat[k]=(B(M,snow),par)
@@ -364,9 +364,9 @@ for q in D['lamps']:
     for (ax,as_),(tx,ts) in AIM.items():
         if lv==1 and abs(ax-x)+abs(as_-s)<.1:o.rotation_euler=Vector((tx,ts,-1)).to_track_quat('-Z','Y').to_euler();o.data.spot_size=2.55;o.data.spot_blend=1;o.data.shadow_soft_size=.4;wash=1.7
     LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),wash*(.7 if lv==1 and x>36 and s>42 else 1.0 if z<180 else 2.6)))
-# step lights: porch wall 18 in, charred entry wall 12 in, riser between entry and dining
+# step lights: charred entry wall only, 12 in up (the porch wall ones were dropped from the design)
 M.add('step','#ffe2ba',.5,e='#ffc078',en=11,ed=.2,nosamp=1)
-for x,s,z,ew in[(42.17,s_,165.75,1) for s_ in(11.34,15.57,19.79)]+[(x_,33.05,165.23,0) for x_ in(38.86,45.84)]:
+for x,s,z,ew in[(x_,33.05,165.23,0) for x_ in(38.86,45.84)]:
     d1.box(x,s,E(z)-.11,.03 if ew else .42,.42 if ew else .03,.2,'step')
     o=light('SPOT','step',(x+.08*ew,-s+.08*(1-ew),E(z)),WARM,ROOT,shadow_soft_size=.1,spot_size=2.4,spot_blend=.9);o.rotation_euler=Vector((.7*ew,.7*(1-ew),-1)).to_track_quat('-Z','Y').to_euler();LAMP.append((o,1,21.2,.07))
 d1.obj('disc1',(0,0,0),SLG);d2.obj('disc2',(0,0,0),RFG)
