@@ -144,10 +144,16 @@ for q in([(36.4,24.95),(41.5,24.95),(41.5,33.3),(36.3,33.3),(36.3,29.0),(36.4,29
 P_[700].update(m='grout',p=[(36.4,22.4),(48.7,22.4),(48.7,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],z=[164.13,164.22]);P_[698].update(m='grout',p=[(30.1,16.1),(41.5,16.1),(41.5,22.4),(36.4,22.4),(36.4,24.5),(30.1,24.5)],z=[164.13,164.22])
 for i in(1445,1475):P_[i]['p']=[(a,c+3.78) for a,c in P_[i]['p']]          # both handrails are on the glass side, none on the plaster wall
 # front door (schedule no. 1, entry pivot): one solid black leaf with full-height bar pulls in a fixed frame, pivot set in from the right jamb; slim sidelight beside it
-XM={42.35:42.27,42.48:42.33,43.02:43.61,43.15:43.67,43.6:44.24,43.73:44.27,47.97:48.71,48.1:48.74}          # sidelight 1'-4", door 4'-6", piers between: as drawn on A5.9/0
+XM={42.35:42.27,42.48:42.33,43.02:43.61,43.15:43.665,43.6:44.25,43.73:44.26,47.97:48.73,48.1:48.745}          # sidelight 1'-4", door 4'-6", piers between: as drawn on A5.9/0
 for i in range(82,106):P_[i]['p']=[(XM.get(round(a,2),a),c) for a,c in P_[i]['p']]
-P_[96]['m']='glass';P_[140]['p']=[(max(a,48.77),c) for a,c in P_[140]['p']];P_[107]['m']='richlite'          # black corner trim beside the big entry window
-M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.29,22.36,48.69,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
+P_[96]['m']='glass';P_[92]['m']='door_black';P_[140]['p']=[(max(a,48.77),c) for a,c in P_[140]['p']];P_[107]['m']='richlite'          # black corner trim beside the big entry window
+# high windows H J K L over the porch wall (A3.0): one continuous black band up to the soffit, aluminium trim between the units, siding only below the sill
+SM={.3:.58,.43:.71,2.87:3.26,3.0:3.39,3.4:3.73,3.53:3.86,12.07:12.48,12.2:12.61,12.5:12.85,12.63:12.98,15.17:15.54,15.3:15.67,15.8:16.13,15.93:16.26,21.47:21.91,21.6:22.04}
+for i in range(36,82):P_[i]['p']=[(a,SM.get(round(c,2),c)) for a,c in P_[i]['p']]
+P_[61]['p']=[(a,max(c,22.1)) for a,c in P_[61]['p']]
+for i in(36,39,42,45,48):
+    q=P_[i];P_.append(dict(q,z=[174.3,q['z'][1]]));P_.append(dict(q,m='steel',p=[(a if i==36 else min(a,41.99),c) for a,c in q['p']],z=[172.4,174.3]));q['z']=[q['z'][0],172.4]
+M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.27,22.36,48.715,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
 M.add('strip','#ffe0b4',.4,e='#ffb25c',en=22,ed=1.5,nosamp=1);STRIPS=[]
