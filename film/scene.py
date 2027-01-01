@@ -131,8 +131,19 @@ for i in(271,274,284,287):
     p=D['parts'][i];D['parts'].append(dict(p,m='steel',z=[174.3,p['z'][1]]));p['z']=[p['z'][0],174.3]
 for q in([(13.44,29.2),(18.42,29.2),(18.42,29.3),(13.44,29.3)],[(18.3,24.96),(18.42,24.96),(18.42,29.3),(18.3,29.3)]):D['parts'].append(dict(p,m='steel',p=q,z=[174.68,175.98]))      # edge of the upstairs landing, round the corner to the stair
 D['parts'][1571]['p']=[(48.6,14),(50,14),(50,34.35),(49.37,34.35),(49.37,22.2),(48.6,22.2)]          # stood inside the entry window: plain white wall there
-# one 6 in. riser from the sunken entry up to the dining floor: oak tread with a nosing, riser set back in its shadow
-M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,24.95),(36.34,24.95),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,24.95),(36.47,24.95),(36.47,33.3),(36.15,33.3)],z=[164.60,164.735])
+# A5.9/4: one 6 in. riser from the sunken entry up to the dining floor, only as wide as the dining opening; the basement stair beside it starts level with the entry floor
+P_=D['parts'];rect=lambda x0,s0,x1,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)];s_=dict(P_[641]);P_[641]['p']=rect(36.3,33.3,42.1,67.0);P_[640]['p']=rect(42.1,33.3,49.3,67.0)
+# the mudroom is on the entry level too (A4.2, A5.8)
+P_[638]['p']=[(17.9,-.3),(42.1,-.3),(42.1,16.06),(30.1,16.06),(30.1,22.1),(17.9,22.1)];P_[642]['p']=rect(17.9,22.1,30.1,24.9)
+for q in(rect(36.3,22.1,49.3,33.3),rect(30.1,16.06,42.1,22.1),rect(30.1,22.1,36.3,24.9)):P_.append(dict(s_,p=q,z=[163.5,164.12]))
+P_[744].update(z=[164.12,174.81],p=rect(36.69,21.9,37.11,24.95))
+# entry floor: Inalco Pacific grey in large slabs cut as on A5.9/0. Joints line up with the finished corner, the door jamb and the end of the stair wall
+M.MD['pacific_gris']=dict(M.MD['tile_gris'],c='#ffffff',r=.5,t='pacific_gris',tw=10.5,th=5.25,rot=1,b=.002);M.MD['grout']=dict(c='#5f5f5c',r=.9,clay='#c9a56f');g_=.006
+for q in([(36.4,24.95),(41.5,24.95),(41.5,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],rect(41.5,24.95,43.6,33.3),rect(43.6,24.95,48.7,33.3),rect(37.1,22.4,41.5,24.95),rect(41.5,22.4,43.6,24.95),rect(43.6,22.4,48.7,24.95),rect(30.1,16.1,36.69,24.5),rect(36.69,16.1,41.5,22.4)):
+    X,Y=[a for a,_ in q],[c for _,c in q];P_.append(dict(P_[700],m='pacific_gris',p=[(a+g_*((a==min(X))-(a==max(X))),c+g_*((c==min(Y))-(c==max(Y)))) for a,c in q]))
+P_[700].update(m='grout',p=[(36.4,22.4),(48.7,22.4),(48.7,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],z=[164.13,164.22]);P_[698].update(m='grout',p=[(30.1,16.1),(41.5,16.1),(41.5,22.4),(36.4,22.4),(36.4,24.5),(30.1,24.5)],z=[164.13,164.22])
+for i in(1445,1475):P_[i]['p']=[(a,c+3.78) for a,c in P_[i]['p']]          # both handrails are on the glass side, none on the plaster wall
+M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
 M.add('strip','#ffe0b4',.4,e='#ffb25c',en=22,ed=1.5,nosamp=1);STRIPS=[]
 def floating(i,e,below=True):
@@ -152,6 +163,7 @@ for a,b_ in((1557,1558),(1558,1559),(1559,1560),(1560,1561),(1561,1562),(1562,15
     lo['p']=[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
 for i,p in enumerate(D['parts']):        # the water bowl by the walk reads as a bin: out
     if p['g']=='SITE' and 52.4<bb(p)[0] and bb(p)[2]<54.6 and 27.5<bb(p)[1] and bb(p)[3]<29.7:p.update(z=[150,150.01])
+D['parts'][1146]['z']=[174.73,185.2]          # upper wall runs down over the floor edge: one flat face from ceiling to top
 DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):

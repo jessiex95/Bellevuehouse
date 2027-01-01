@@ -5,7 +5,7 @@ from lib import *
 F=164.73;HC,HI=cabinets.CT-F,cabinets.IT-F
 def materials(M):
     a=M.add
-    a('velvet','#d3b184',.5,.12,sheen=1,bump=80,bs=.12);a('glass_ball','#fff',.02,tint=(.98,.95,.90));a('champ_rib','#dcc39a',.2,1);a('copper_s','#b9673c',.5,.7)
+    a('velvet','#b39468',.5,.12,sheen=.7,bump=80,bs=.12);a('glass_ball','#fff',.02,tint=(.98,.95,.90));a('champ_rib','#dcc39a',.2,1);a('copper_s','#b9673c',.5,.7)
     a('rd_alu','#2b2c2e',.45,.6);a('rd_cush','#e2dccf',.95,bump=60,bs=.4);a('rd_cush2','#8f8a80',.95,bump=60,bs=.4);a('rd_teak','#a9794a',.55,t='veneer',tw=3,th=8);a('rd_stone','#3b3d3f',.55,grain=6);a('rd_rug','#b7afa1',1,bump=40,bs=.5);a('rd_pot','#4a4b4c',.6,grain=7);a('rd_flame','#ffb060',.5,e='#ff8a2a',en=16,ed=5,nosamp=1);a('rd_ter','#a8623c',.95,bump=60,bs=.4)
     a('boucle','#dcd6ca',.95,bump=60,bs=.5,sheen=1);a('boucle_c','#e4ded2',.95,bump=60,bs=.5,sheen=1);a('wool','#b9b6ae',1,bump=45,bs=.6,sheen=1);a('throw','#a88d6d',1,bump=40,bs=.7,sheen=1)
     a('caramel','#9a6238',.55,bump=25,bs=.15);a('walnut','#4c3528',.45,t='veneer',tw=3,th=8);a('oakleg','#c9ab7c',.5,t='veneer',tw=3,th=8)
@@ -205,7 +205,7 @@ def kitchen(b,rnd):
     for s,h in((62.6,.75),(63.05,.5),(63.4,.95)):pillar(b,47.9,s,z,.13,h)
     for i,(dx,h) in enumerate(((0,.9),(.35,.7),(.62,1.05))):b.lathe(48.1,53.6+dx,(F+HC),[(.0001,0),(.13,0),(.13,h*.6),(.04,h*.78),(.04,h),(.0001,h)],('wrap_green','brass','ivory')[i],18)
 def entry(b,rnd):
-    """hall: big round mirror on the charred boards, dressed bench, runner"""
+    """hall: big round mirror on the charred boards, dressed bench"""
     z=F-.5;cx,cz,R=43.6,z+5.75,2.15
     def ring(r,s,m,w,n=96):b.tube([(cx+r*math.cos(2*math.pi*i/n),s,cz+r*math.sin(2*math.pi*i/n)) for i in range(n+1)],w,m,10)
     n=96;V=[(cx+R*math.cos(2*math.pi*i/n),-33.06,cz+R*math.sin(2*math.pi*i/n)) for i in range(n)];b.mesh(V,[tuple(range(n))],'mirror_r',False)
@@ -219,7 +219,6 @@ def entry(b,rnd):
     b.lathe(41.7,32.5,z,[(.0001,0),(.5,0),(.62,.35),(.58,.85),(.52,.85),(.5,.3),(.0001,.2)],'basket',32);b.sup(41.7,32.5,z+.8,.95,.8,.5,'wool',.7,.7)
     for x,s,w,h,m,rb in((43.0,32.5,.95,.75,'wrap_ivory','ribbon'),(44.0,32.45,.75,.95,'kraft','ribbon_i')):b.box(x,s,z,w,w*.85,h,m,.1);b.box(x,s,z-.002,.1,w*.85+.02,h+.012,rb,.1);b.box(x,s,z-.002,w+.02,.1,h+.012,rb,.1)
     lantern(b,39.9,32.5,z,1.7);lantern(b,39.0,32.7,z,1.15)
-    b.box(43.3,28.6,z+.005,7.6,3.4,.05,'runner');b.box(43.3,28.6,z+.004,7.9,3.1,.045,'ribbon_i')
 def melt(b,x,s,z,r,m,rnd):
     """Melt pendant: a globe that sagged while hot. Flattened crown, soft lobes, one or two thumb-like dents, LED module inside"""
     nu,nv=64,40;ph=[rnd.uniform(0,6.28) for _ in range(6)];V=[]
@@ -391,21 +390,20 @@ def tree(mats,parent,x,s,z,H,R,rnd,seedm=('needle','needle2')):
             b.lathe(X,Y,Z,[(max(1e-4,q*(math.cos(f)*(1+.055*math.cos(f*22)))),q*math.sin(f)) for f in [-math.pi/2+math.pi*e/44 for e in range(45)]],'copper_m' if w==1 else 'ivory_g',24)
         else:b.ball(X,Y,Z,q,('copper_m','champ','ivory','copper_s')[(i//2)%4],1,26)
         cap(X,Y,Z,q)
-    if big:                    # wide velvet ribbon: streamers from the top, tucked into the branches every couple of feet, and a bow under the star
-        V=[];Fr=[]
-        for j in range(8):
-            a0=j*6.283/8+rnd.uniform(-.1,.1);N=150;ph=rnd.uniform(0,6.28);L_=rnd.uniform(.86,.95);tw=rnd.choice((-1,1))*rnd.uniform(.35,.6);k0=len(V)
-            for e in range(N+1):
-                u=e/N;h=H*(.965-L_*u);w=.225*min(1,.45+u*2.2);c=abs(math.sin(u*math.pi*6.5+ph*.2));rr=R0(h)*.985+.30*c-.10;a=a0+tw*u+.10*math.sin(u*9+ph)/max(.35,R0(h)/R);tl=.35*math.cos(u*math.pi*13+ph)
-                px,py=rr*math.cos(a),rr*math.sin(a);tx,ty=-math.sin(a),math.cos(a)
-                for sg in(-1,1):V.append((px+tx*w*sg+math.cos(a)*tl*w*sg*.5,py+ty*w*sg+math.sin(a)*tl*w*sg*.5,h+.05*sg))
-            Fr+=[(k0+2*e,k0+2*e+1,k0+2*e+3,k0+2*e+2) for e in range(N)]
+    if big:                    # velvet ribbon wound round the tree, and a small bow under the star
+        V=[];Fr=[];hs=.17*H
+        while hs<.88*H:              # ribbon wound round and round the tree, dipping in soft swags between the branch tips
+            n_=int(40+R0(hs)*40);ph=rnd.uniform(0,6.28);k0=len(V);sw=max(4,int(R0(hs)*2.2));tilt=rnd.uniform(-.25,.25)
+            for e in range(n_+1):
+                a=6.283*e/n_+ph;d=abs(math.sin((a-ph)*sw/2));h=hs+tilt*math.sin(a-ph)-.32*d*min(1,R0(hs)/R*1.6);rr=R0(h)*.97+.08-.05*d
+                for sg in(-1,1):V.append((rr*math.cos(a),rr*math.sin(a),h+sg*.085))
+            Fr+=[(k0+2*e,k0+2*e+1,k0+2*e+3,k0+2*e+2) for e in range(n_)];hs+=1.75-.5*hs/H
         b.mesh(V,Fr,'velvet')
         for a in range(6):       # loops of the bow
             q=a*6.283/6+.3;V=[];n_=22
             for e in range(n_+1):
-                f=6.283*e/n_;r_=.10+.52*(1-math.cos(f))/2*1.5;z_=H*.955+.22*math.sin(f)+.10*(1-math.cos(f))
-                for sg in(-1,1):V.append((math.cos(q)*r_-math.sin(q)*.17*sg,math.sin(q)*r_+math.cos(q)*.17*sg,z_))
+                f=6.283*e/n_;r_=.06+.34*(1-math.cos(f))/2;z_=H*.955+.10*math.sin(f)+.04*(1-math.cos(f))
+                for sg in(-1,1):V.append((math.cos(q)*r_-math.sin(q)*.07*sg,math.sin(q)*r_+math.cos(q)*.07*sg,z_))
             b.mesh(V,[(2*e,2*e+1,2*e+3,2*e+2) for e in range(n_)],'velvet')
     V=[];Fc=[];z0=H+.28
     for i in range(16):V.append(((.42 if i%2==0 else .16)*math.sin(i*math.pi/8),0,z0+(.42 if i%2==0 else .16)*math.cos(i*math.pi/8)))
