@@ -14,7 +14,7 @@ def materials(M):
     a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
-    a('clad','#c6c7c8',.17,1);a('knob_ring','#8d8f92',.35,.3);a('tap','#17181a',.28,.8);a('sink_in','#6d7073',.35,.8,brush=1);a('slx','#4a382a',.32,.9,brush=1,e='#ffb868',en=.35,ed=.1);a('slx_led','#ffdcae',.4,e='#ff7a1e',en=2.3,ed=.8);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
+    a('hood_st','#b4bac0',.3,1);a('hood_led','#fff3e2',.4,e='#ffdcb4',en=9,ed=0);a('clad','#c6c7c8',.17,1);a('knob_ring','#8d8f92',.35,.3);a('tap','#17181a',.28,.8);a('sink_in','#6d7073',.35,.8,brush=1);a('slx','#4a382a',.32,.9,brush=1,e='#ffb868',en=.35,ed=.1);a('slx_led','#ffdcae',.4,e='#ff7a1e',en=2.3,ed=.8);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
     a('gg_steel','#a3a6aa',.27,.9,brush=1);a('gg_smoke','#85888d',.3,.7,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('glass_smk','#888',.1)
     a('mirror_r','#e8e6e2',.02,1);a('halo','#ffd9a0',.4,e='#ffb765',en=9,ed=.3);a('runner','#a9886a',1,bump=50,bs=.6,sheen=1)
     a('glassware','#dfe6e6',.03);a('tray','#3a2b20',.45);a('bulb','#ffd9a0',.4,e='#ffc37a',en=16,ed=.3,nosamp=1);a('spot','#fff0d8',.4,e='#ffcf96',en=14,ed=.2,nosamp=1);a('pine_l','#3f5a37',.8)
@@ -149,6 +149,25 @@ def hobs(b):
         a_,c_=(55.55,56.49) if s<56.48 else (56.53,57.41) if s<57.38 else (57.45,58.38);l,q=(x0+.09,cx) if x<47.55 else (cx,x1-.09) if x>47.75 else (x0+.09,x1-.09)
         for u0,u1,v0,v1 in((l,x-.09,s,s),(x+.09,q,s,s),(x,x,a_,s-.09),(x,x,s+.09,c_)):b.box((u0+u1)/2,(v0+v1)/2,H-.04,max(u1-u0,.035),max(v1-v0,.035),.04,'hob_iron')
     for a_,c_ in((55.55,56.49),(57.45,58.38)):b.box(cx,(a_+c_)/2,H-.04,.035,c_-a_,.04,'hob_iron')
+HOOD=(47.7,cabinets.S(317.6),HC+.02+2.5)          # centred on the cooktop cabinet, 30 in above the hobs
+def hood(b):
+    """Elica Vavano Island 48: 48 x 24 x 5 in canopy with a bevelled lower rim, 13 x 12 in two-part chimney, four LEDs, baffle filters"""
+    x,s,z=HOOD;z+=F;L,W,m=4.,2.,'hood_st';top=F+9.995;a,e=.25,.19
+    def ring(L0,W0,z0,L1,W1,z1,mt=m):
+        q=lambda l,w,h:[(x+i*w/2,-(s+j*l/2),h) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))];A,C=q(L0,W0,z0),q(L1,W1,z1)
+        for i in range(4):j=(i+1)%4;b.mesh([A[i],A[j],C[j],C[i]],[(0,1,2,3)],mt,False)
+    zb=z+.15;zt=z+5/12-.03                                   # bevel, fascia, sloping top edge
+    ring(L-2*e,W-2*e,z,L,W,zb);ring(L,W,zb,L,W,zt);ring(L,W,zt,L-.12,W-.12,zt+.03);b.box(x,s,zt+.026,W-.12,L-.12,.005,m)
+    ring(L-2*e,W-2*e,z,L-2*e-.03,W-2*e-.03,z+.06);l,w=L-2*e-.03,W-2*e-.03;b.box(x,s,z+.07,w,l,.01,'gg_black')
+    for X in(x-w/2+.16,x+w/2-.16):b.box(X,s,z+.05,.32,l,.012,m)                                # plates with lamps along front and back
+    n=34
+    for i in range(n):b.box(x,s-l/2+(i+.5)*l/n,z+.045,w-.66,l/n*.55,.02,m)                      # baffles
+    for X in(x-w/2+.16,x+w/2-.16):
+        for c in(-1.25,1.25):b.tube([(X,s+c,z+.05),(X,s+c,z+.04)],.1,m,32);b.tube([(X,s+c,z+.042),(X,s+c,z+.036)],.078,'hood_led',32)
+    for c in(-.14,.14):b.tube([(x-w/2+.16,s+c,z+.05),(x-w/2+.16,s+c,z-.01)],.055,m,32)          # two control knobs
+    cw,cd=13/12,1.;j=z+5/12+(top-z-5/12)*.55
+    b.box(x,s,z+5/12-.004,cd,cw,j-z-5/12,m);b.box(x,s,j+.006,cd-.02,cw-.02,top-j-.006,m);b.box(x,s,j-.002,cd-.05,cw-.05,.012,'gg_black')
+    for sg in(-1,1):b.box(x,s+sg*(cw/2-.008),z+5/12,.02,.02,j-z-5/12,'gg_black');b.box(x-.02,s+sg*(cw/2-.016),j+.006,.016,.02,top-j-.006,'gg_black')     # seam down the sides
 def clad(b,x,s,z,r,h,ang):
     """bonded stainless steel pan with lid; ang: direction of the long handle, None for a stockpot with two loops"""
     m='clad';b.lathe(x,s,z,[(.0001,0),(r*.9,0),(r*.97,.015),(r,.05),(r,h-.02),(r+.018,h),(r+.006,h+.004),(r-.012,h-.02),(r-.012,.1)],m,64)
@@ -167,7 +186,7 @@ def clad(b,x,s,z,r,h,ang):
         strap([q(r-.005,h-.10),q(r+.03,h-.085),q(r+.09,h-.03),q(r+.17,h+.01),q(r+.45,h+.06),q(r+.62,h+.085),q(r+.66,h+.08)],.072,.022)
         for o in(-.022,.022):b.ball(x+c*(r+.006)-d*o,s+d*(r+.006)+c*o,z+h-.10,.011,m,1,10)
 def kitchen(b,rnd):
-    hobs(b)
+    hobs(b);hood(b)
     # undermount sink 90.5 x 45 cm and black metal tap, 26.6 cm high
     x0,x1,s0,s1=46.9,48.36,cabinets.S(64.8),cabinets.S(155.2);b.box((x0+x1)/2,(s0+s1)/2,(F+HC)+.0008,x1-x0,s1-s0,.002,'hob_steel');b.box((x0+x1)/2,(s0+s1)/2,(F+HC)+.0022,x1-x0-.05,s1-s0-.05,.001,'sink_in')
     s=cabinets.S(110);x=48.47;h=.873;b.tube([(x,s,(F+HC)),(x,s,(F+HC)+.17)],.062,'tap',24);b.tube([(x,s,(F+HC)+.17),(x,s,(F+HC)+h-.16)]+[(x-.16+.16*math.cos(a*math.pi/16),s,(F+HC)+h-.16+.16*math.sin(a*math.pi/16)) for a in range(1,9)]+[(x-.72,s,(F+HC)+h)],.046,'tap',24)

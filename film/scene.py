@@ -5,6 +5,12 @@ import props,frame,copy,cabinets
 EXP,OUT,FR=sys.argv[1:4];WD=int(sys.argv[4]) if len(sys.argv)>4 else 1280;SPP=int(sys.argv[5]) if len(sys.argv)>5 else 40
 FPS=24;SLOW=1.13;WIPE=(15.2,18.4);TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
 r=json.load(open(f'{EXP}/model.json'));D=r['DATA'];rnd=random.Random(24)
+# kitchen and pantry windows start 4'-6" above the floor (sections and cabinet elevations agree); the web model has 4'-2"
+SILL=169.23;up=lambda z:SILL if abs(z-168.9)<.005 else SILL+.13 if abs(z-169.03)<.005 else z
+for p in D['parts']:
+    if p['g']=='L1' and p['k'] in('wall','clad','frame','glass','furn') and min(q[0] for q in p['p'])>35 and min(q[1] for q in p['p'])>33.05 and not 1027<=D['parts'].index(p)<=1036:p['z']=[up(z) for z in p['z']]
+for l in D['lines']:
+    if l[7]=='L1' and l[0]>35 and l[1]>33.05:l[2],l[5]=up(l[2]),up(l[5])
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 M=Mats(r['MD'],EXP);props.materials(M)
 for k,v in dict(richlite=dict(r=.42),steel=dict(m=.6),xmas=dict(c='#ffd9a0',e='#ffb055',en=22,ed=0,nosamp=1),fire=dict(en=26,ed=0,nosamp=1),ember=dict(en=5,ed=0,nosamp=1),led=dict(en=7,ed=0),shade=dict(en=3,ed=0),copper=dict(r=.16),smoke=dict(r=.12)).items():M.MD[k].update(v)
@@ -53,7 +59,7 @@ def niche(i,face,u0,u1,z0,z1,d):    # real opening in a tall cabinet: split it i
     p['p'],p['z']=q[0]
     for a_,b_ in q[1:]:D['parts'].append(dict(p,p=a_,z=list(b_)))
 for i_ in(149,152,155,158,199,202,205):      # kitchen glazing reads as one black frame: no pale wall between the windows
-    p=D['parts'][i_];Z=p['z'];p['z']=[Z[0],168.9];D['parts']+=[dict(p,z=[168.9,174.3],m='steel'),dict(p,z=[174.3,Z[1]])]
+    p=D['parts'][i_];Z=p['z'];p['z']=[Z[0],SILL];D['parts']+=[dict(p,z=[SILL,174.3],m='steel'),dict(p,z=[174.3,Z[1]])]
 cabinets.apply(D,niche,M)
 cuttile(1227,[(30.6,33.1)]);cuttile(1244,[(46.9,48.5),(55.5,59.4)])
 for i in(1012,1013,1025,1026,1048,1050):D['parts'][i]['m']='pacific'
@@ -198,7 +204,7 @@ b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),(47.95,13.3,E(163
 b=B(M);props.garland(b,[(48.95,14.4,E(167.38)),(48.95,18,E(167.38)),(48.95,22,E(167.38)),(48.95,26,E(167.38)),(48.95,30,E(167.38)),(48.95,34,E(167.38))],rnd,.42,16,3);ANI.append((b.obj('wallg',(49,-24,E(167.3)),ROOT),'z',7.2,.5))
 # outdoor string lights: in the garden trees and along the kitchen sill
 XL=B(M)
-b=B(M);props.garland(b,[(49.55,47,E(168.98)),(49.55,52,E(168.98)),(49.55,57,E(168.98)),(49.55,62,E(168.98)),(49.55,66.8,E(168.98))],rnd,.32,16,2);FIN.append(b.obj('sillg',(49.5,-57,E(168.9)),ROOT))
+b=B(M);props.garland(b,[(49.55,47,E(SILL+.08)),(49.55,52,E(SILL+.08)),(49.55,57,E(SILL+.08)),(49.55,62,E(SILL+.08)),(49.55,66.8,E(SILL+.08))],rnd,.32,16,2);FIN.append(b.obj('sillg',(49.5,-57,E(168.9)),ROOT))
 # foliage cards, grouped by plant
 G=[q for q in D['sph'] if q['m']=='green' or q['m'].startswith('leaf')];Gc=np.array([q['c'] for q in G]);Gr=np.array([q['rad'] for q in G]);cards={}
 for lf in r['leaves']:
@@ -274,7 +280,7 @@ STICK=area((40.2,-53.95,E(cabinets.IT+2.99)),(40.2,-53.95,E(160)),.05,8.2,(1,.80
 f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=light('POINT','pend',(25.4,-35.2,f+7.2),WARM,ROOT,shadow_soft_size=1.0)
 TREEL=light('POINT','treel',(20.2,-36.2,f+5),(1,.6,.28),ROOT,shadow_soft_size=1.2);TABL=light('POINT','tabl',(25.1,-35.1,f+4.0),(1,.55,.24),ROOT,shadow_soft_size=.5)
 PEND.visible_glossy=TREEL.visible_glossy=TABL.visible_glossy=False
-PORCH=light('POINT','porch',(45.8,-19,E(173.6)),WARM,ROOT,shadow_soft_size=.3);UNDER=area((48.2,-57,E(170.3)),(47.5,-57,E(167.7)),3,.3,WARM)
+PORCH=light('POINT','porch',(45.8,-19,E(173.6)),WARM,ROOT,shadow_soft_size=.3);hx,hs,hz=props.HOOD;UNDER=area((hx,-hs,hz+F-TABLE-.03),(hx,-hs,0),2.6,1.1,(1,.86,.70))
 b=B(M);BASE=[]                    # basement lights, seen down the stair
 for q in D['lamps']:
     if q[4]==0 and 14<q[0]<27 and 21<q[1]<34:b.lathe(q[0],q[1],E(q[2])-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14);BASE.append((light('SPOT','base',(q[0],-q[1],E(q[2])-.08),WARM,ROOT,shadow_soft_size=.16,spot_size=2.4,spot_blend=.8),520))
@@ -397,7 +403,7 @@ def setup(t):
     for o,e_ in EDAY:o.data.energy=e_*(1-n)**1.5;o.hide_render=inn or n>.98
     for (o,e_),a_,b_ in((EFIRE,.6,.42),(ETREE,.4,.5)):o.data.energy=e_*(a_*(1-n)+b_*n);o.hide_render=inn
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
-    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=0
+    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=34*v
     for o,e_ in BASE:o.data.energy=e_*ss(t,20.9,21.5);o.hide_render=t<20.9 or t>36.5
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
     for o in EAVE:o.hide_render=t<20.4
