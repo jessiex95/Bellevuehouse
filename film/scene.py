@@ -138,7 +138,7 @@ P_[638]['p']=[(17.9,-.3),(42.1,-.3),(42.1,16.06),(30.1,16.06),(30.1,22.1),(17.9,
 for q in(rect(36.3,22.1,49.3,33.3),rect(30.1,16.06,42.1,22.1),rect(30.1,22.1,36.3,24.9)):P_.append(dict(s_,p=q,z=[163.5,164.12]))
 P_[744].update(z=[164.12,174.81],p=rect(36.69,21.9,37.11,24.95))
 # entry floor: Inalco Pacific grey in large slabs cut as on A5.9/0. Joints line up with the finished corner, the door jamb and the end of the stair wall
-M.MD['pacific_gris']=dict(M.MD['tile_gris'],c='#ffffff',r=.5,t='pacific_gris',tw=10.5,th=5.25,rot=1,b=.002);M.MD['grout']=dict(c='#5f5f5c',r=.9,clay='#c9a56f');g_=.006
+M.MD['pacific_gris']=dict(M.MD['tile_gris'],c='#b2b5ba',r=.5,t='pacific_gris',tw=10.5,th=5.25,rot=1,b=.002);M.MD['grout']=dict(c='#5f5f5c',r=.9,clay='#c9a56f');g_=.006
 for q in([(36.4,24.95),(41.5,24.95),(41.5,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],rect(41.5,24.95,44.24,33.3),rect(44.24,24.95,48.7,33.3),rect(37.1,22.4,41.5,24.95),rect(41.5,22.4,44.24,24.95),rect(44.24,22.4,48.7,24.95),rect(30.1,16.1,36.69,24.5),rect(36.69,16.1,41.5,22.4)):
     X,Y=[a for a,_ in q],[c for _,c in q];P_.append(dict(P_[700],m='pacific_gris',p=[(a+g_*((a==min(X))-(a==max(X))),c+g_*((c==min(Y))-(c==max(Y)))) for a,c in q]))
 P_[700].update(m='grout',p=[(36.4,22.4),(48.7,22.4),(48.7,33.3),(36.3,33.3),(36.3,29.0),(36.4,29.0)],z=[164.13,164.22]);P_[698].update(m='grout',p=[(30.1,16.1),(41.5,16.1),(41.5,22.4),(36.4,22.4),(36.4,24.5),(30.1,24.5)],z=[164.13,164.22])
