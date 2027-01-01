@@ -3,7 +3,8 @@ import sys,json,os,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file
 from lib import *
 import props,frame,copy,cabinets
 EXP,OUT,FR=sys.argv[1:4];WD=int(sys.argv[4]) if len(sys.argv)>4 else 1280;SPP=int(sys.argv[5]) if len(sys.argv)>5 else 40
-FPS=24;SLOW=1.13;WIPE=(15.2,18.4);TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
+from timing import T as PACE,FPS
+WIPE=(15.2,18.4);TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
 r=json.load(open(f'{EXP}/model.json'));D=r['DATA'];rnd=random.Random(24)
 # kitchen and pantry windows start 4'-6" above the floor (sections and cabinet elevations agree); the web model has 4'-2"
 SILL=169.23;up=lambda z:SILL if abs(z-168.9)<.005 else SILL+.13 if abs(z-169.03)<.005 else z
@@ -112,7 +113,7 @@ for i in(233,243):D['parts'][i]['m']='steel'
 # cooking: 36 in five-burner gas hob and a separate 15 in induction module (built in props.hobs)
 for i in range(1017,1023):D['parts'][i].update(p=[(47.5,58),(47.52,58),(47.52,58.02),(47.5,58.02)],z=[167.6,167.7])
 # fireplace: light grey plaster wall, Storm Negro hearth, blackened steel panels under a knife-thin steel mantel
-M.MD['plaster_fp'].update(c='#f1f3f4');M.add('patina','#4a4b4d',.36,.75,bump=1.1,bs=.05)
+M.MD['plaster_fp'].update(c='#f1f3f4');M.add('plaster_stair','#c3c8d2',.93,t='stucco',tw=18.5,th=18.5,bump=7,bs=.10);M.add('storm_negro','#ffffff',.52,t='storm',tw=5.25,th=10.5);M.add('patina','#4a4b4d',.36,.75,bump=1.1,bs=.05)
 R_=lambda x0,x1,s0,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
 D['parts'][816].update(p=R_(21.4,22.6,48.0,59.3),z=[165.13,165.73],m='storm_negro');D['parts'][817].update(p=R_(21.4,22.3,48.2,59.1),m='steel')
 D['parts'][770].update(p=R_(21.4,21.62,48.2,51),z=[165.73,167.08],m='patina');D['parts'][771].update(p=R_(21.4,21.62,56.6,59.1),z=[165.73,167.08],m='patina')
@@ -139,7 +140,7 @@ for i,p in enumerate(D['parts']):
     if i in DOOR:put(door,p);continue
     if g in('L1','CORE') and k in('wall','clad','frame','glass','door','stair'):
         b=B(M,1 if k=='clad' else 0);put(b,p);o=b.obj(f'{k}{i}',(cx,-cy,E(F)),ROOT)
-        if g=='L1' or k=='wall':FIN.append(o)
+        if g=='L1' or k in('wall','glass'):FIN.append(o)
         else:ANI.append((o,'z',4.1+1.0*clamp((cx-18)/20) if k!='wall' else wave(cy,.95,1.45),.6))
         continue
     if g=='L1':
@@ -168,7 +169,10 @@ for i,p in enumerate(D['parts']):
             b=B(M,1);put(b,p);t0=4.0+1.5*rnd.random() if k!='tree' else 5.3+.02*cy;ANI.append((b.obj('site%d'%i,(cx,-cy,E(p['z'][0])),ROOT),'z',t0,.6));continue
         clust.append((i,p,(x0-.08,s0-.08,x1+.08,s1+.08)))
 CL=[]
-def pop(o,x,s):t0=4.3+3.6*clamp((s+2)/68)*.75+.9*rnd.random();ANI.append((o,'u',t0,.55));CL.append((x,s,t0))
+def pop(o,x,s,inside_=True):          # everything inside the house waits for the finished walls; the frame stands empty. Only the garden pops up in the build phase
+    t0=4.3+3.6*clamp((s+2)/68)*.75+.9*rnd.random();CL.append((x,s,t0))
+    if inside_:FIN.extend([q for q in(o,*o.children_recursive) if q.type=='MESH'])
+    else:ANI.append((o,'u',t0,.55))
 for l in D['lines']:                                  # panel joints
     x0,s0,z0,x1,s1,z1,ty,g=l;w=.045 if g=='L2' else .02;b=B(M,1 if g=='L2' else 0)
     if g=='L1' and ty.startswith('seam'):      # cabinet joints: 3-4 mm, tone on tone
@@ -209,17 +213,17 @@ for v in gr.values():
     for q in list(sph):
         if q['g']==v[0][1]['g'] and bx[0]<q['c'][0]<bx[2] and bx[1]<q['c'][1]<bx[3] and q.get('r')!='living':b.ball(q['c'][0],q['c'][1],E(q['c'][2]),q['rad'],q['m'],q.get('sy',1),28);sph.remove(q)
     x,s=(bx[0]+bx[2])/2,(bx[1]+bx[3])/2;z=min(E(c[1]['z'][0]) for c in v);pend=v[0][1]['k']=='light'
-    pop(b.obj('cl',(x,-s,max(c[1]['z'][1] for c in v)-TABLE if pend else z),ROOT),x,s)
+    pop(b.obj('cl',(x,-s,max(c[1]['z'][1] for c in v)-TABLE if pend else z),ROOT),x,s,v[0][1]['g']!='SITE')
 for q in sph:
-    if q['g']=='SITE' and inside(*q['c'][:2]) or (q['g']=='L1' and q.get('r')!='living'):b=B(M,1 if q['g']=='SITE' else 0);b.sup(q['c'][0],q['c'][1],E(q['c'][2]),2*q['rad'],2*q['rad'],2*q['rad']*q.get('sy',1),q['m'],.8 if q['m']=='boulder' else 1,.8 if q['m']=='boulder' else 1,rnd.random()*3);pop(b.obj('sp',(q['c'][0],-q['c'][1],E(q['c'][2]-q['rad']*.8)),ROOT),*q['c'][:2])
+    if q['g']=='SITE' and inside(*q['c'][:2]) or (q['g']=='L1' and q.get('r')!='living'):b=B(M,1 if q['g']=='SITE' else 0);b.sup(q['c'][0],q['c'][1],E(q['c'][2]),2*q['rad'],2*q['rad'],2*q['rad']*q.get('sy',1),q['m'],.8 if q['m']=='boulder' else 1,.8 if q['m']=='boulder' else 1,rnd.random()*3);pop(b.obj('sp',(q['c'][0],-q['c'][1],E(q['c'][2]-q['rad']*.8)),ROOT),*q['c'][:2],q['g']!='SITE')
 [hang(k_) for k_ in MELT]
 def piece(fn,x,s,z,*a):b=B(M);fn(b,*a);o=b.obj(fn.__name__,(x,-s,E(z)),ROOT);pop(o,x,s);return o
 for x in(22.1,25.1,28.1):piece(props.chair,x,32.35,F,x,32.35,1);piece(props.chair,x,37.85,F,x,37.85,-1)
-piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);FIN.append(piece(props.entry,43.4,32.5,164.23,rnd));ANI.pop();b=B(M);props.island(b);pop(b.obj('island',(40.6,-54.1,E(F)),ROOT),40.6,54.1);piece(props.appliances,45,44,F,rnd)
-TR=props.tree(M,ROOT,17.15,37.45,E(F),17.0,3.05,rnd);ANI.append((TR,'u',7.6,.9))
-for q in((43.0,15.1),(47.9,15.1)) if 0 else ((43.45,18.4),):[ANI.append((o,'u',7.0+.2*i_,.7)) for i_,o in enumerate(props.planter(M,ROOT,q[0],q[1],E(164.23),rnd))]
-b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),(47.95,13.3,E(163.73),1.2),(55.0,14.6,E(162.23),1.1),(50.6,22.2,E(161.23),1.1),(55.9,22.1,E(160.7),1.2),(66,22.0,E(160.0),1.2),(76,22.0,E(159.6),1.2))];o=b.obj('lanterns',(50,-18,E(160)),ROOT);ANI.append((o,'z',6.6,.5))
-b=B(M);props.garland(b,[(48.95,14.4,E(167.38)),(48.95,18,E(167.38)),(48.95,22,E(167.38)),(48.95,26,E(167.38)),(48.95,30,E(167.38)),(48.95,34,E(167.38))],rnd,.42,16,3);ANI.append((b.obj('wallg',(49,-24,E(167.3)),ROOT),'z',7.2,.5))
+piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);piece(props.entry,43.4,32.5,164.23,rnd);b=B(M);props.island(b);pop(b.obj('island',(40.6,-54.1,E(F)),ROOT),40.6,54.1);piece(props.appliances,45,44,F,rnd)
+TR=props.tree(M,ROOT,17.15,37.45,E(F),17.0,3.05,rnd);pop(TR,17.15,37.45)
+for q in((43.0,15.1),(47.9,15.1)) if 0 else ((43.45,18.4),):[pop(o,*q) for o in props.planter(M,ROOT,q[0],q[1],E(164.23),rnd)]
+b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),(47.95,13.3,E(163.73),1.2),(55.0,14.6,E(162.23),1.1),(50.6,22.2,E(161.23),1.1),(55.9,22.1,E(160.7),1.2),(66,22.0,E(160.0),1.2),(76,22.0,E(159.6),1.2))];o=b.obj('lanterns',(50,-18,E(160)),ROOT);FIN.append(o)
+b=B(M);props.garland(b,[(48.95,14.4,E(167.38)),(48.95,18,E(167.38)),(48.95,22,E(167.38)),(48.95,26,E(167.38)),(48.95,30,E(167.38)),(48.95,34,E(167.38))],rnd,.42,16,3);FIN.append(b.obj('wallg',(49,-24,E(167.3)),ROOT))
 # outdoor string lights: in the garden trees and along the kitchen sill
 XL=B(M)
 b=B(M);props.garland(b,[(49.55,47,E(SILL+.08)),(49.55,52,E(SILL+.08)),(49.55,57,E(SILL+.08)),(49.55,62,E(SILL+.08)),(49.55,66.8,E(SILL+.08))],rnd,.32,16,2);FIN.append(b.obj('sillg',(49.5,-57,E(168.9)),ROOT))
@@ -298,7 +302,8 @@ STICK=area((40.2,-53.95,E(cabinets.IT+2.99)),(40.2,-53.95,E(160)),.05,8.2,(1,.80
 f=E(F);FIRE=area((21.5,-53.8,f+1.75),(30,-53.8,f+1.0),5,.6,(1,.38,.1));PEND=light('POINT','pend',(25.4,-35.2,f+7.2),WARM,ROOT,shadow_soft_size=1.0)
 TREEL=light('POINT','treel',(20.2,-36.2,f+5),(1,.6,.28),ROOT,shadow_soft_size=1.2);TABL=light('POINT','tabl',(25.1,-35.1,f+4.0),(1,.55,.24),ROOT,shadow_soft_size=.5)
 PEND.visible_glossy=TREEL.visible_glossy=TABL.visible_glossy=False
-PORCH=light('POINT','porch',(45.8,-19,E(173.6)),WARM,ROOT,shadow_soft_size=.3);hx,hs,hz=props.HOOD;UNDER=area((hx,-hs,hz+F-TABLE-.03),(hx,-hs,0),2.6,1.1,(1,.86,.70))
+PORCH=light('POINT','porch',(45.8,-19,E(173.6)),WARM,ROOT,shadow_soft_size=.3);SWASH=area((27.4,-28.6,E(182.6)),(27.4,-25.0,E(172)),17,.5,(1,.93,.86));SWASH.visible_glossy=False     # washes the plaster behind the stair, neutral so it reads grey
+hx,hs,hz=props.HOOD;UNDER=area((hx,-hs,hz+F-TABLE-.03),(hx,-hs,0),2.6,1.1,(1,.86,.70))
 b=B(M);BASE=[]                    # basement lights, seen down the stair
 for q in D['lamps']:
     if q[4]==0 and 14<q[0]<27 and 21<q[1]<34:b.lathe(q[0],q[1],E(q[2])-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14);BASE.append((light('SPOT','base',(q[0],-q[1],E(q[2])-.08),WARM,ROOT,shadow_soft_size=.16,spot_size=2.4,spot_blend=.8),520))
@@ -383,8 +388,8 @@ def snow(t):
     c=CO.location;d=np.sqrt(((p-np.array(c))**2).sum(1));r0=30-24*ss(t,23.5,27.2);k=k*np.clip((d-r0)/(r0*.4),0,1)   # none right at the lens: a blurred flake would veil the frame
     SNOW.data.vertices.foreach_set('co',(p[:,None]+OC[None]*k[:,None,None]).reshape(-1));SNOW.data.update()
 # ---- camera: t, eye(x,s,z), target(x,s,z), lens, fstop-like blur radius (ft), focus shift
-KEYS=[(0,(30.5,34.7,143),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,143),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(66,114,88),(31,36,4),35,1.0),(7.6,(106,98,82),(32,36,5),35,1.0),(10.6,(124,70,80),(33,35,8),35,.9),(13.4,(130,55,78),(33,34,11),35,.8),(16.6,(131,40,73),(33,33,12),35,.8),(19.6,(127,29,65),(34,32,13),35,.7),(22.2,(122,24,50),(34,31,14),35,.6),(24.2,(116,20,33),(35,30,15),33,.4),
- (25.8,(92,11,18.5),(39,27,16),29,.22),(27.2,(62,2.5,15.8),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.35,(45.7,19.8,15.0),(41.4,30,14.6),23,.03),(29.95,(44.6,24.6,15.1),(32,31.8,14.7),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(32.8,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(34.4,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(36.0,(34.0,43.0,15.6),(31.5,55,13.0),21,.02),(37.8,(34.9,46.8,15.5),(41.6,56.4,13.4),21,.02),
+KEYS=[(0,(30.5,34.7,140),(30.5,33.7,0),35,.4),(.95,(30.5,34.7,140),(30.5,33.7,0),35,.4),(3.0,(44,108,96),(31,36,0),35,.8),(4.6,(55.7,112.1,90),(31, 36, 4),35,1.0),(7.6,(83.8,104.7,84),(32, 36, 5),35,1.0),(10.6,(110.2,85.1,78),(33, 35, 8),35,0.9),(13.4,(125.2,57.0,73),(33, 34, 11),35,0.8),(16.6,(127.6,24.7,67),(33, 33, 12),35,0.8),(19.6,(120.5,0.5,59),(34, 32, 13),35,0.7),(22.2,(109.2,-10.7,46),(34, 31, 14),35,0.6),(24.2,(96.7,-15.1,31),(36, 29, 15),33,0.4),
+ (25.8,(81,-10,19.5),(39.5,26,16),29,.22),(27.2,(60.5,-2.5,15.9),(44.5,22,15.0),27,.10),(28.5,(47.0,9.5,15.2),(44.9,25,14.8),25,.05),(29.35,(45.7,19.8,15.0),(41.4,30,14.6),23,.03),(29.95,(44.6,24.6,15.1),(32,31.8,14.7),21,.025),(31.0,(40.8,29.6,15.4),(25,35.4,14.6),21,.025),(32.8,(34.0,32.6,15.9),(22.0,36.2,14.0),21,.03),(34.4,(33.6,37.6,15.6),(23.5,47.5,13.6),21,.02),(36.0,(34.0,43.0,15.6),(31.5,55,13.0),21,.02),(37.8,(34.9,46.8,15.5),(41.6,56.4,13.4),21,.02),
  (39.6,(35.6,50.6,15.6),(45.0,53.2,13.9),21,.02),(41.4,(36.0,53.4,15.7),(45.0,45.6,14.5),22,.02),(43.4,(36.9,54.0,15.6),(42.0,44.1,14.2),22.5,.02)]
 KT=[k[0] for k in KEYS]
 def cr(t,vals):
@@ -410,7 +415,7 @@ def setup(t):
         v=back(w_,a,d,.0 if k=='z' and a<3.5 else 1.1);h=v<.002
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
-    val['front'].default_value=112-190*ss(t,15.2,18.4)
+    val['front'].default_value=float(np.interp(clamp((t-15.2)/3.2),(0,.16,.88,1),(112,76,-10,-78)))      # most of the sweep is spent on the house itself
     n=ss(t,19.0,21.2);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
     SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);pk=ss(t,15.0,17.4)*(1-n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n+7.5e5*pk;KEY.data.color=tuple(np.array((1,.55,.26))*(1-pk)+np.array((1,.80,.60))*pk)
     c=np.array((.92,.80,.68))*.42*(1-n)+np.array((.032,.052,.108))*n;bg[0].default_value=(*c,1);bg[1].default_value=1
@@ -421,7 +426,7 @@ def setup(t):
     for o,e_ in EDAY:o.data.energy=e_*(1-n)**1.5;o.hide_render=inn or n>.98
     for (o,e_),a_,b_ in((EFIRE,.6,.42),(ETREE,.4,.5)):o.data.energy=e_*(a_*(1-n)+b_*n);o.hide_render=inn
     for o,lv,a,k in LAMP:v=ss(t,a,a+.25);o.data.energy=LE*k*v*(1 if lv==1 else .8);o.hide_render=v<=0
-    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=34*v
+    v=ss(t,20.8,22.4);FIRE.data.energy=260*v*(1+.08*math.sin(t*17)+.06*math.sin(t*29));PEND.data.energy=420*v;STICK.data.energy=70*v;TREEL.data.energy=170*v;TABL.data.energy=90*v;HALL.data.energy=170*v;[setattr(o.data,'energy',e_*v) for o,e_ in APPL];PORCH.data.energy=420*ss(t,20.2,20.9);UNDER.data.energy=34*v;SWASH.data.energy=420*v
     for o,e_ in BASE:o.data.energy=e_*ss(t,20.9,21.5);o.hide_render=t<20.9 or t>36.5
     for o,e_ in OUTL:o.data.energy=e_*ss(t,20.3,21.1);o.hide_render=t<20.3 or t>30.7
     for o in EAVE:o.hide_render=t<20.4
@@ -439,8 +444,8 @@ def setup(t):
     bpy.context.view_layer.update();snow(t);
     if t>43.4:                      # last move: rise over the island while turning until the plan is upright, as in the first frame
         u=clamp((t-43.4)/4.4);u=u**3*(u*(6*u-15)+10);v_=g-e;T0=e+v_*.36;hd=math.atan2(v_.y,v_.x);e0=math.asin(-v_.z/v_.length);T1=Vector((40.6375,-50.4675,cabinets.IT-TABLE))
-        T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+3.58*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
-        CO.location=e;CO.rotation_euler=(math.pi/2-el,0,h_-math.pi/2);L=L*(1-u)+35*u;R_=.015
+        T_=T0.lerp(T1,u);d_=v_.length*.36*(1-u)+2.69*u;el=e0*(1-u)+math.radians(89.6)*u;h_=hd*(1-u)+math.pi/2*u;e=T_-Vector((math.cos(el)*math.cos(h_),math.cos(el)*math.sin(h_),-math.sin(el)))*d_;g=T_
+        CO.location=e;CO.rotation_euler=(math.pi/2-el,0,h_-math.pi/2);L=L*(1-u)+26.9*u;R_=.015       # ends just under the lamp over the island
     if os.environ.get('CAM'):         # close-up check: CAM=ex,es,ez,gx,gs,gz,lens with heights in feet above the main floor
         q=[float(v) for v in os.environ['CAM'].split(',')];e,g=Vector((q[0],-q[1],q[2]+F-TABLE)),Vector((q[3],-q[4],q[5]+F-TABLE));CO.location=e;CO.rotation_euler=(g-e).to_track_quat('-Z','Y').to_euler();L=q[6]
     gl=2.6<t<45.5                   # no lamp glare on the stone while the plan is read from above
@@ -459,4 +464,4 @@ if __name__=='__main__':
     for f_ in fr:
         p=f'{OUT}/{f_:04d}.png'
         if os.path.exists(p) or os.path.exists(p+'.lock'):continue
-        open(p+'.lock','w').close();T=time.time();setup(f_/FPS/SLOW);sc.render.filepath=p;bpy.ops.render.render(write_still=True);os.remove(p+'.lock');print('frame',f_,round(time.time()-T,1),flush=True)
+        open(p+'.lock','w').close();T=time.time();setup(PACE(f_/FPS));sc.render.filepath=p;bpy.ops.render.render(write_still=True);os.remove(p+'.lock');print('frame',f_,round(time.time()-T,1),flush=True)

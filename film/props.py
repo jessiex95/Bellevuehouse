@@ -15,7 +15,7 @@ def materials(M):
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
     a('hood_st','#b4bac0',.3,1);a('hood_led','#fff3e2',.4,e='#ffdcb4',en=9,ed=0);a('clad','#c6c7c8',.17,1);a('knob_ring','#8d8f92',.35,.3);a('tap','#17181a',.28,.8);a('sink_in','#6d7073',.35,.8,brush=1);a('slx','#4a382a',.32,.9,brush=1,e='#ffb868',en=.35,ed=.1);a('slx_led','#ffdcae',.4,e='#ff7a1e',en=2.3,ed=.8);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
-    a('gg_steel','#a3a6aa',.27,.9,brush=1);a('gg_smoke','#85888d',.3,.7,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('glass_smk','#888',.1)
+    a('gg_steel','#a3a6aa',.27,.9,brush=1);a('gg_smoke','#85888d',.3,.7,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('wn_steel','#8a8076',.34,.72);a('wn_alu','#4b4d50',.38,.75);a('wn_led','#fff0dc',.4,e='#ffcf96',en=30,ed=1);a('wn_oak','#c39a63',.5);a('wn_cream','#ece4d2',.6);a('wn_cream2','#ddd2ba',.6);a('wn_gold','#cdbf9a',.35,.5);a('wn_green','#5f6b25',.14);a('wn_rose','#8c3b3e',.12);a('wn_pink','#d98f86',.35,.4);a('glass_wn','#fff',.02,tint=(.93,.94,.92));a('glass_smk','#888',.1)
     a('mirror_r','#e8e6e2',.02,1);a('halo','#ffd9a0',.4,e='#ffb765',en=9,ed=.3);a('runner','#a9886a',1,bump=50,bs=.6,sheen=1)
     a('glassware','#dfe6e6',.03);a('tray','#3a2b20',.45);a('bulb','#ffd9a0',.4,e='#ffc37a',en=16,ed=.3,nosamp=1);a('spot','#fff0d8',.4,e='#ffcf96',en=14,ed=.2,nosamp=1);a('pine_l','#3f5a37',.8)
 def spray(b,p,d,L,rnd,m='needle',n=60,w=.5):
@@ -259,6 +259,54 @@ def island(b):
     for i in range(3):
         s=s0+e5+120*cm*(i+.5)
         for A,C in((z0,zb-g/2),(zb+g/2,zf)):b.box(x0+fr/2,s,A,fr,120*cm-2*g,C-A,m)
+def wine(b,rnd):
+    """Gaggenau RVW 417 770 behind the cabinet maker's panel: dark brushed steel interior, three zones each lit by a hidden 3000 K bar,
+    anthracite aluminium trays with oak slats, touch display under the top zone, divider with the name under the middle one"""
+    W=cabinets.W;cm=cabinets.cm;Z=lambda a_:F+a_*cm;Y=43.11;a,c=Z(34.3),Z(197.6);x0,x1=W(7),W(42.5);m=(x0+x1)/2;w=x1-x0;H=c-a;h=lambda px:c-(px-125)/1132*H    # px: height in the maker's front view
+    D=1.62;yb=Y-.24-D;yf=Y-.24;ym=(yb+yf)/2
+    b.box(m,yb-.02,a,w,.04,H,'wn_steel')
+    for x in(x0-.012,x1+.012):b.box(x,ym,a,.024,D,H,'wn_steel')
+    b.box(m,ym,a-.02,w,D,.024,'wn_steel');b.box(m,ym,c-.004,w,D,.024,'wn_steel')
+    # door: seal frame behind the cut-out, clear UV glass
+    g0,g1=W(10.1),W(39.4)
+    for S0,S1,A,C in((g0,g1,a,a+.03),(g0,g1,c-.03,c),(g0,g0+.03,a+.03,c-.03),(g1-.03,g1,a+.03,c-.03)):b.box((S0+S1)/2,Y+.035,A,S1-S0,.06,C-A,'gg_frame')
+    b.box((g0+g1)/2,Y+.045,a+.03,g1-g0-.06,.016,H-.06,'glass_wn')
+    for top,vent in((125,162),(482,490),(797,803)):          # light bar behind a lip at the head of every zone, air slot on the back wall
+        z=h(top);b.box(m,yb+.46,z-.030,w-.06,.10,.022,'wn_led');b.box(m,yb+.53,z-.055,w-.02,.02,.053,'wn_alu');b.box(m,yf-.12,z-.030,w-.06,.05,.018,'wn_led');b.box(m,yf-.08,z-.06,w-.02,.02,.058,'wn_alu')
+        b.box(m,yb+.004,h(vent)-.045,w*.74,.012,.045,'gg_black')
+    b.box(m,yf-.3,h(482),w,.6,h(415)-h(482),'gg_glass');b.box(m,ym-.3,h(482),w,D-.6,h(415)-h(482),'wn_steel')
+    for k,tx in((-.16,'54\u00b0'),(0,'61\u00b0'),(.16,'54\u00b0')):b.text(tx,(m+k,yf+.006,h(455)),(1,0,0),.042,'gg_disp');b.box(m+k,yf+.004,h(438),.05,.003,.014,'gg_disp')
+    b.box(m,ym,h(797),w,D,h(767)-h(797),'wn_alu');b.text('GAGGENAU',(m,yf+.006,h(786)),(1,0,0),.036,'gg_ink')
+    L=lambda:rnd.choice(('wn_cream','wn_cream','wn_cream2'))
+    def lie(x,z,base,glass,foil,r=.123):          # bottle on its side, neck or foot to the front; label on the upper side
+        y=lambda q:yf-.10-q;pr=[(0,.046),(.012,.052),(.30,.049),(.42,.060),(.56,r*.97),(.62,r),(.97,r),(.985,r*.9)]
+        if base:pr=[(.985-q,R) for q,R in pr[::-1]]
+        b.tube([(x,y(q),z+r) for q,_ in pr],[R for _,R in pr],glass,20)
+        if base:b.tube([(x,y(-.002),z+r),(x,y(.02),z+r)],[r*.55,r*.6],'gg_black',20)
+        else:b.tube([(x,y(-.004),z+r),(x,y(.30),z+r)],.0545,foil,18)
+        q0=.985-.90 if base else .64;b.tube([(x,y(q0),z+r),(x,y(q0+.26),z+r)],r+.0015,L(),24)
+    def stand(x,z):b.lathe(x,yf-.55,z,[(.0001,.0),(.14,0),(.147,.02),(.147,.48),(.13,.60),(.07,.74),(.05,.82),(.05,1.0),(.0001,1.0)],'gg_btl',28);b.lathe(x,yf-.55,z,[(.149,.13),(.149,.40)],'wn_cream',28);b.lathe(x,yf-.55,z,[(.073,.74),(.054,.82),(.054,1.015),(.0001,1.02)],'wn_gold',24)
+    def tray(px,kind='slat'):        # front bar 20 px high; returns the height the bottles rest at
+        z1=h(px);z0=h(px+20);b.box(m,yf-.02,z0,w-.03,.04,z1-z0,'wn_alu')
+        for x in(x0+.05,x1-.05):b.box(x,ym,z0+.01,.03,D-.1,.045,'wn_alu')
+        zt=z0+.055
+        if kind=='oak':b.box(m,ym+.1,zt,w*.76,D-.45,.03,'wn_oak');[b.box(m,ym+.1+q*(D-.45)/2,zt+.03,w*.76,.03,.03,'wn_oak') for q in(-1,1)];return zt+.03
+        for k in range(5):b.box(x0+.12+k*(w-.24)/4,ym,zt-.03,.045,D-.2,.045,'wn_oak')
+        return zt+.015
+    X=lambda u:m+u*w          # u from the same front view
+    R1,R2,G='gg_btl','gg_btl2','wn_green'
+    z=tray(206);[lie(X(u),z,0,R1,'wn_gold') for u in(-.08,.26)]
+    z=tray(296);[lie(X(u),z,f_,R1,'wn_gold') for u,f_ in((-.27,0),(-.09,1),(.09,0),(.27,1))]
+    for u,f_ in((-.24,1),(-.07,0),(.23,0)):lie(X(u),h(415)+.005,f_,'wn_rose','wn_pink')
+    z=tray(652);[stand(X(u),z) for u in(-.09,.25)]
+    z=tray(743);lie(X(-.25),z,0,R1,'wn_gold',.138);lie(X(.09),z,1,R1,'wn_gold',.145)
+    tray(870,'oak')
+    z=tray(960);[lie(X(u),z,0,R1,'gg_foil') for u in(-.08,.26)]
+    z=tray(1050);[lie(X(u),z,f_,R1,'gg_foil') for u,f_ in((-.27,0),(-.09,1),(.09,0),(.27,1))]
+    z=tray(1140);[lie(X(u),z,0,G,'wn_green') for u in(-.25,.09)]
+    z=h(1250);b.box(m,yf-.02,a,w-.03,.04,.05,'wn_alu')
+    for k in range(5):b.box(x0+.12+k*(w-.24)/4,ym,a+.005,.045,D-.2,.045,'wn_oak')
+    for u in(-.07,.24):lie(X(u),a+.05,1,R1,'gg_foil',.145)
 def appliances(b,rnd):
     """Gaggenau Expressive: combi-microwave, coffee machine, warming drawer | combi-steam, oven; wine cabinet, integrated cooling; induction top"""
     X=46.6;cm=cabinets.cm
@@ -293,21 +341,7 @@ def appliances(b,rnd):
         b.text(clock,(f-.009,m,dz+dh-.075),(0,1,0),.05,'gg_disp');b.text('GAGGENAU',(f-.003,m,fa+.10),(0,1,0),.036,'gg_ink')
     L0,L1=(cabinets.S(v) for v in cabinets.OVEN60);R0,R1=(cabinets.S(v) for v in cabinets.OVEN76);L0+=.02;L1-=.01;R0+=.01;R1-=.02;Z=lambda a:F+a*cm
     for s0,s1,a,c,kind,clock in((L0,L1,49,71,'drawer',''),(L0,L1,71,116,'coffee','18:30'),(L0,L1,116,161,'mw','18:30'),(R0,R1,49,116,'oven','180\u00b0C'),(R0,R1,116,161,'steam','18:30')):unit(s0,s1,Z(a)+.008,(c-a)*cm-.016,kind,clock)
-    # wine climate cabinet, glass door in a dark frame, lit from the sides; faces south
-    W=cabinets.W;TOP=cabinets.TOP;Y=43.11;a,c=Z(34.3),Z(197.6);x0,x1=W(10.1),W(39.4);m=(x0+x1)/2;w=x1-x0
-    b.box(m,Y-1.95,a,w,.05,c-a,'gg_dark');b.box(m,Y-1,a,w,2,.05,'gg_dark');b.box(m,Y-1,c-.05,w,2,.05,'gg_dark')
-    for x in(x0+.025,x1-.025):b.box(x,Y-1,a,.05,2,c-a,'gg_dark');b.box(x+(.035 if x<m else -.035),Y-.16,a+.2,.015,.03,c-a-.4,'gg_led')
-    for S0,S1,A,C in((x0,x1,a,a+.04),(x0,x1,c-.04,c),(x0,x0+.04,a+.04,c-.04),(x1-.04,x1,a+.04,c-.04)):b.box((S0+S1)/2,Y+.045,A,S1-S0,.06,C-A,'gg_frame')
-    b.box(m,Y+.05,a+.04,w-.08,.02,c-a-.08,'glass_smk')
-    n=12
-    for i in range(n):
-        zz=a+.14+i*(c-a-.3)/(n-.4)
-        if i==7:b.box(m,Y-.12,zz-.06,w-.12,.1,.30,'gg_glass');b.text('12\u00b0',(m,Y-.065,zz+.05),(1,0,0),.09,'gg_disp');continue
-        b.box(m,Y-.14,zz-.045,w-.14,.07,.075,'gg_oak');b.box(m,Y-1.0,zz-.03,w-.14,1.6,.02,'gg_dark')
-        for k in range(3):
-            x=x0+.18+k*(w-.36)/2
-            if rnd.random()<.12:continue
-            bt=rnd.choice(('gg_btl','gg_btl','gg_btl2'));b.tube([(x,Y-q,zz+.17) for q in(.22,.225,.55,.70,1.1,1.75)],[.045,.047,.047,.125,.13,.13],bt,16);b.tube([(x,Y-q,zz+.17) for q in(.215,.5)],[.052,.052],rnd.choice(('gg_foil','copper_m','gg_foil2')),14)
+    wine(b,rnd);W=cabinets.W;TOP=cabinets.TOP;Y=43.11
     # integrated fridge and freezer: handleless fronts with fine shadow gaps
     g=.006;front=lambda u0,u1,A,C:b.box((W(u0)+W(u1))/2,Y+.04,Z(A)+g,W(u1)-W(u0)-2*g,.08,(C-A)*cm-2*g,'graphite')
     front(1.9,47.6,5,34.3);front(1.9,47.6,197.6,222);front(47.6,137.6,5,222);front(137.6,227.6,5,222)          # wine cabinet, freezer, fridge: full height doors

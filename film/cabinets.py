@@ -40,7 +40,7 @@ def apply(D,niche,M):
     hE(49,S(-138.4),S(-1.9));hE(161,S(-138.4),S(-1.9))
     niche(1027,'W',S(-138.4)+.02,S(-1.9)-.02,F+49*cm+.02,F+161*cm-.02,1.35)
     # fridge wall: wine 45.7, freezer 90, fridge 90, side panels 1.9
-    put(1037,FX0,W(229.5),40.55,43.16,5,TOP);put(1038,FX0,W(229.5),40.55,43.1,0,5,'graphite');niche(1037,'S',W(10.1),W(39.4),F+34.3*cm,F+197.6*cm,2.05)
+    put(1037,FX0,W(229.5),40.55,43.16,5,TOP);put(1038,FX0,W(229.5),40.55,43.1,0,5,'graphite');niche(1037,'S',W(6.7),W(42.8),F+34*cm,F+197.9*cm,2.05)
     for i in(711,712):P.append(dict(P[i],p=R(43.4,43.75,40.5,43.3)))
     # sink, hobs and hood are built in props
     for i in(1014,1015,1016,1054,1055,1056):P[i].update(p=R(47.5,47.52,58,58.02),z=[F+2.8,F+2.81])
