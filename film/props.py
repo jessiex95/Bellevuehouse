@@ -1,9 +1,12 @@
 # Refined furniture (same places, sizes and colours as the web model) and the Christmas dressing. Warm white + copper.
 import math,random,cabinets
+import numpy as np
 from lib import *
 F=164.73;HC,HI=cabinets.CT-F,cabinets.IT-F
 def materials(M):
     a=M.add
+    a('velvet','#d3b184',.5,.12,sheen=1,bump=80,bs=.12);a('glass_ball','#fff',.02,tint=(.98,.95,.90));a('champ_rib','#dcc39a',.2,1);a('copper_s','#b9673c',.5,.7)
+    a('rd_alu','#2b2c2e',.45,.6);a('rd_cush','#e2dccf',.95,bump=60,bs=.4);a('rd_cush2','#8f8a80',.95,bump=60,bs=.4);a('rd_teak','#a9794a',.55,t='veneer',tw=3,th=8);a('rd_stone','#3b3d3f',.55,grain=6);a('rd_rug','#b7afa1',1,bump=40,bs=.5);a('rd_pot','#4a4b4c',.6,grain=7);a('rd_flame','#ffb060',.5,e='#ff8a2a',en=16,ed=5,nosamp=1);a('rd_ter','#a8623c',.95,bump=60,bs=.4)
     a('boucle','#dcd6ca',.95,bump=60,bs=.5,sheen=1);a('boucle_c','#e4ded2',.95,bump=60,bs=.5,sheen=1);a('wool','#b9b6ae',1,bump=45,bs=.6,sheen=1);a('throw','#a88d6d',1,bump=40,bs=.7,sheen=1)
     a('caramel','#9a6238',.55,bump=25,bs=.15);a('walnut','#4c3528',.45,t='veneer',tw=3,th=8);a('oakleg','#c9ab7c',.5,t='veneer',tw=3,th=8)
     a('brass','#c08a4f',.25,1);a('copper_m','#c9794c',.3,1);a('champ','#d8bd92',.28,1);a('ivory','#efe6d6',.35);a('ivory_g','#efe6d6',.12)
@@ -368,12 +371,42 @@ def tree(mats,parent,x,s,z,H,R,rnd,seedm=('needle','needle2')):
     for i in range(n):
         u=(i+.5)/n;u=1-(1-u)**.62;h=.95*H*u+.055*H;r=R*(1-u)**.86+.16;a=i*2.39996+rnd.uniform(-.2,.2);o=bpy.data.objects.new('b',kinds[i%5].data);bpy.context.collection.objects.link(o);o.parent=root;o.location=(0,0,h)
         pt=-.16+.75*u**2+rnd.uniform(-.09,.09);k=r*rnd.uniform(.9,1.08);o.rotation_euler=(rnd.uniform(-.3,.3),-pt,a);o.scale=(k,k*.95,max(k,.6));tips.append((k,a,h,pt))
-    b=B(mats);b.lathe(0,0,0,[(.0001,0),(.85,0),(1.0,.55),(1.05,.95),(.97,.95),(.0001,.8)],'basket',36);b.tube([(0,0,0),(0,0,H*.98)],[.17,.02],'trunk',10)
-    for i in range(int(46*H)):
-        k,a,h,pt=rnd.choice(tips);t=rnd.uniform(.5,1.0);a+=rnd.uniform(-.25,.25);b.ball(k*t*math.cos(a)*math.cos(pt),-k*t*math.sin(a)*math.cos(pt),h+k*t*math.sin(pt)+rnd.uniform(.0,.09),.032,'fairy_t',1,6)
-    for i in range(int(9*H)):
-        k,a,h,pt=tips[int(i*len(tips)/(9*H))];t=rnd.uniform(.82,.98);q=rnd.uniform(.1,.19)*(1.0 if h<H*.7 else .7);X,Y,Z=k*t*math.cos(a)*math.cos(pt),-k*t*math.sin(a)*math.cos(pt),h+k*t*math.sin(pt)-q-.05
-        b.ball(X,Y,Z,q,rnd.choice(('copper_m','champ','ivory_g','copper_m','caramel','champ')),1,18);b.lathe(X,Y,Z+q*.95,[(.03,0),(.03,.05),(.0001,.05)],'brass',8)
+    b=B(mats);b.lathe(0,0,0,[(.0001,0),(.85,0),(1.0,.55),(1.05,.95),(.97,.95),(.0001,.8)],'basket',36);b.tube([(0,0,0),(0,0,H*.98)],[.17,.02],'trunk',10);big=H>10
+    at=lambda k,a,h,pt,t:(k*t*math.cos(a)*math.cos(pt),-k*t*math.sin(a)*math.cos(pt),h+k*t*math.sin(pt))
+    for i in range(int((88 if big else 46)*H)):          # two sizes of warm light, deeper ones glow through the branches
+        k,a,h,pt=rnd.choice(tips);t=rnd.uniform(.35,1.0);X,Y,Z=at(k,a+rnd.uniform(-.25,.25),h,pt,t);b.ball(X,Y,Z+rnd.uniform(0,.09),(.05 if i%9==0 else .027) if big else .032,'fairy_t',1,8 if i%9==0 else 6)
+    def cap(X,Y,Z,q):b.lathe(X,Y,Z+q*.95,[(.03,0),(.03,.05),(.0001,.05)],'brass',8)
+    n=int((13 if big else 9)*H);R0=lambda h:R*(1-max(0,min(1,(h/H-.055)/.95)))**.86+.16
+    for i in range(n):
+        k,a,h,pt=tips[int(i*len(tips)/n)];t=rnd.uniform(.84,1.0);q=rnd.uniform(.1,.19)*(1.0 if h<H*.7 else .7)
+        if big:q=rnd.choice((.12,.15,.19,.24,.28))*(1 if h<H*.55 else .78 if h<H*.8 else .55)
+        X,Y,Z=at(k,a,h,pt,t);Z-=q+.05
+        if not big:b.ball(X,Y,Z,q,rnd.choice(('copper_m','champ','ivory_g','copper_m','caramel','champ')),1,18);cap(X,Y,Z,q);continue
+        w=i%10
+        if w in(3,8):          # clear glass with a gilt core
+            b.ball(X,Y,Z,q,'glass_ball',1,24);b.ball(X,Y,Z,q*.34,'champ',1,12)
+        elif w==5:             # long drop
+            b.lathe(X,Y,Z,[(.0001,-q*2.1),(q*.18,-q*1.5),(q*.62,-q*.55),(q*.72,0),(q*.45,q*.6),(.03,q*.95)],'champ_rib',24)
+        elif w in(1,6):        # ribbed ball
+            b.lathe(X,Y,Z,[(max(1e-4,q*(math.cos(f)*(1+.055*math.cos(f*22)))),q*math.sin(f)) for f in [-math.pi/2+math.pi*e/44 for e in range(45)]],'copper_m' if w==1 else 'ivory_g',24)
+        else:b.ball(X,Y,Z,q,('copper_m','champ','ivory','copper_s')[(i//2)%4],1,26)
+        cap(X,Y,Z,q)
+    if big:                    # wide velvet ribbon: streamers from the top, tucked into the branches every couple of feet, and a bow under the star
+        V=[];Fr=[]
+        for j in range(8):
+            a0=j*6.283/8+rnd.uniform(-.1,.1);N=150;ph=rnd.uniform(0,6.28);L_=rnd.uniform(.86,.95);tw=rnd.choice((-1,1))*rnd.uniform(.35,.6);k0=len(V)
+            for e in range(N+1):
+                u=e/N;h=H*(.965-L_*u);w=.225*min(1,.45+u*2.2);c=abs(math.sin(u*math.pi*6.5+ph*.2));rr=R0(h)*.985+.30*c-.10;a=a0+tw*u+.10*math.sin(u*9+ph)/max(.35,R0(h)/R);tl=.35*math.cos(u*math.pi*13+ph)
+                px,py=rr*math.cos(a),rr*math.sin(a);tx,ty=-math.sin(a),math.cos(a)
+                for sg in(-1,1):V.append((px+tx*w*sg+math.cos(a)*tl*w*sg*.5,py+ty*w*sg+math.sin(a)*tl*w*sg*.5,h+.05*sg))
+            Fr+=[(k0+2*e,k0+2*e+1,k0+2*e+3,k0+2*e+2) for e in range(N)]
+        b.mesh(V,Fr,'velvet')
+        for a in range(6):       # loops of the bow
+            q=a*6.283/6+.3;V=[];n_=22
+            for e in range(n_+1):
+                f=6.283*e/n_;r_=.10+.52*(1-math.cos(f))/2*1.5;z_=H*.955+.22*math.sin(f)+.10*(1-math.cos(f))
+                for sg in(-1,1):V.append((math.cos(q)*r_-math.sin(q)*.17*sg,math.sin(q)*r_+math.cos(q)*.17*sg,z_))
+            b.mesh(V,[(2*e,2*e+1,2*e+3,2*e+2) for e in range(n_)],'velvet')
     V=[];Fc=[];z0=H+.28
     for i in range(16):V.append(((.42 if i%2==0 else .16)*math.sin(i*math.pi/8),0,z0+(.42 if i%2==0 else .16)*math.cos(i*math.pi/8)))
     V+=[(0,.1,z0),(0,-.1,z0)]
@@ -393,3 +426,48 @@ def lantern(b,x,s,z,h=1.3):
     for a in(-1,1):
         for c in(-1,1):b.box(x+a*w/2,s+c*w/2,z,.05,.05,h,'steel')
     b.box(x,s,z,w+.06,w+.06,.06,'steel');b.box(x,s,z+h,w+.12,w+.12,.07,'steel');b.lathe(x,s,z+h+.07,[(.3,0),(.12,.18),(.0001,.2)],'steel',4);pillar(b,x,s,z+.06,.14,.6)
+
+def roofdeck(M,root,z0):
+    """roof deck in low, plain modern pieces: L sofa, two lounge chairs and a linear fire table on a rug, planters along the glass. Returns [(object, x, s)]"""
+    import plants
+    R=np.random.RandomState(9);out=[]
+    def done(b,x,s):out.append((b.obj('roofd',(x,-s,z0),root),x,s))
+    new=lambda:B(M,1)
+    b=new();b.box(32.6,37.2,z0+.012,13.2,10.2,.035,'rd_rug');done(b,32.6,37.2)
+    def seat(x,s,w,d,back):         # one sofa module run: slim dark frame, teak rail, thick cushions; back: list of N S E W
+        b=new();b.box(x,s,z0+.28,w,d,.16,'rd_alu')
+        for a in(-1,1):
+            for c in(-1,1):b.box(x+a*(w/2-.25),s+c*(d/2-.25),z0,.14,.14,.3,'rd_alu')
+        alongx=w>d;n=max(1,round((w if alongx else d)/2.9));L=(w if alongx else d)/n
+        for i in range(n):
+            o=-(w if alongx else d)/2+L*(i+.5);b.sup(x+(o if alongx else 0),s+(0 if alongx else o),z0+.76,(L if alongx else w)-.05,(d if alongx else L)-.05,.62,'rd_cush',.14,.4)
+        for e in back:
+            if e in'NS':
+                q=s+(-1 if e=='N' else 1)*(d/2-.06);b.box(x,q,z0+.44,w,.12,1.35,'rd_teak')
+                for i in range(n):b.sup(x-w/2+L*(i+.5),q+(.42 if e=='N' else -.42),z0+1.52,L-.1,.62,1.15,'rd_cush',.25,.45,tilt=((-.14 if e=='N' else .14),0))
+            else:
+                q=x+(1 if e=='E' else -1)*(w/2-.06);b.box(q,s,z0+.44,.12,d,1.35,'rd_teak');m=max(1,round(d/2.9));l=d/m
+                for i in range(m):b.sup(q+(-.42 if e=='E' else .42),s-d/2+l*(i+.5),z0+1.52,.62,l-.1,1.15,'rd_cush',.25,.45,tilt=(0,(-.14 if e=='E' else .14)))
+        return b
+    b=seat(32.4,42.0,11.0,3.1,'S');[b.sup(x_,42.5,z0+1.5,1.35,.5,1.3,m_,.6,.6,r_,(.25,0)) for x_,m_,r_ in((28.2,'rd_ter',.2),(29.4,'rd_cush2',-.1),(35.6,'rd_cush2',.15))];done(b,32.4,42.0)
+    b=seat(38.6,38.4,3.1,7.2,'E');b.sup(39.1,36.0,z0+1.5,.5,1.35,1.3,'rd_ter',.6,.6,.2,(0,-.25));done(b,38.6,38.4)
+    for x,r_ in((30.3,.22),(34.4,-.18)):         # lounge chairs, facing the sofa
+        b=seat(x,32.9,2.7,2.7,'N')
+        for a in(-1,1):b.box(x+a*1.4,32.95,z0+1.25,.16,2.5,.09,'rd_teak');b.box(x+a*1.4,34.0,z0+.3,.1,.12,.97,'rd_alu')
+        done(b,x,32.9)
+    b=new();x,s=32.4,37.6;b.box(x,s,z0,5.3,1.7,.95,'rd_stone');b.box(x,s,z0+.95,5.7,2.1,.13,'rd_stone');b.box(x,s,z0+1.075,3.9,.55,.02,'rd_alu')      # linear fire table
+    for i in range(46):q=x-1.85+3.7*(i+.5)/46;h=.30+.34*abs(math.sin(i*1.7))*R.uniform(.6,1.1);b.lathe(q,s+R.uniform(-.14,.14),z0+1.09,[(.0001,0),(.05,.05),(.055,h*.35),(.025,h*.75),(.0001,h)],'rd_flame',7)
+    done(b,x,s)
+    b=new();b.lathe(37.0,42.3,z0,[(.0001,0),(.62,0),(.62,.04),(.05,.06),(.05,1.35),(.72,1.37),(.72,1.45),(.0001,1.45)],'rd_alu',32);lantern(b,37.0,42.3,z0+1.45,.9);done(b,37.0,42.3)
+    plants.materials(M) if 'g_box' not in M.MD else None
+    def trough(x,s,w,d,h,items):
+        b=new();b.box(x,s,z0,w,d,h,'rd_pot');b.box(x,s,z0+h-.02,w-.16,d-.16,.03,'g_mulch');g=B(M,2)
+        for i,(dx,ds,k,z) in enumerate(items):
+            q=B(M,2);plants.KIND[k](q,np.random.RandomState(40+i));plants.stamp(g,q,x+dx,s+ds,z0+h-.05,z,i*1.3)
+        o=b.obj('roofd',(x,-s,z0),root);c=g.obj('roofd_pl',(x,-s,z0),None);c.parent=o;c.location=(0,0,0);out.append((o,x,s))
+    row=lambda L,ks,a=.55:[(-L/2+.5+i*(L-1)/max(1,len(ks)-1),0,k,z) for i,(k,z) in enumerate(ks)]
+    trough(40.9,31.9,1.7,5.2,1.7,[(0,-1.7,'reed',.75),(0,-.6,'box',.62),(0,.6,'reed',.72),(0,1.75,'hakone',.75)])
+    trough(25.1,45.7,8.6,1.5,1.6,row(8.6,[('hakone',.7),('reed',.72),('box',.6),('reed',.7),('hyd',.62),('reed',.74),('hakone',.7)]))
+    trough(20.0,38.0,2.4,2.4,1.9,[(0,0,'cloudpine',.58),(.75,.7,'hakone',.5),(-.7,.75,'mondo',.8)])
+    trough(21.4,31.0,2.0,2.0,1.6,[(0,0,'box',1.0)])
+    return out

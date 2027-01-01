@@ -56,7 +56,7 @@ def joists(polys,top,rnd,ew):
         for (a,c) in zip(P,P[1:]+P[:1]):
             if math.dist(a,c)>.6:out.append((*a,*c,'rim'))
     return out
-def build(M,parts,E,L1P,L2P,RFP,slabs,roofs,rnd,wave):
+def build(M,parts,E,L1P,L2P,RFP,slabs,roofs,rnd,wave,decks=()):
     """returns [(object, kind, start, duration)] in film time; kinds: z grows upward, d is lowered in"""
     A=[];C=lambda p:(sum(q[0] for q in p['p'])/4,sum(q[1] for q in p['p'])/4)
     for i in range(3):M.add('fir%d'%(i+1),('#dcb786','#d3ab78','#e4c497')[i],.72,own=1)
@@ -66,15 +66,22 @@ def build(M,parts,E,L1P,L2P,RFP,slabs,roofs,rnd,wave):
     for p in L1P:x,s=C(p);one(root,lambda b:wall(b,dict(p),E(max(p['z'][0],164.2) if p['g']=='CORE' else p['z'][0]),E(min(p['z'][1],174.8)),rnd),(x,s,164.73),'z',wave(s,.95,1.45),.6)
     for q in HSS1:x,s=GX(q[0]),GS(q[1]);one(root,lambda b:column(b,x,s,E(164.0),E(174.8),.27,'redox'),(x,s,164.73),'z',wave(s,.95,1.45),.6)
     for q in WOOD1:x,s=GX(q[0]),GS(q[1]);one(root,lambda b:column(b,x,s,E(164.0),E(174.8),.46,'fir2'),(x,s,164.73),'z',wave(s,.95,1.45),.6)
-    for i,(n,a,c,e,f,d,fl) in enumerate(STEEL3):one(root,lambda b:ibeam(b,GX(a),GS(c),GX(e),GS(f),E(175.86),d,fl),(GX((a+e)/2),GS((c+f)/2),175),'d',9.6+.085*i,.7)
+    for i,(n,a,c,e,f,d,fl) in enumerate(STEEL3):one(root,lambda b:ibeam(b,GX(a),GS(c),GX(e),GS(f),E(175.86),d,fl),(GX((a+e)/2),GS((c+f)/2),175),'d',8.7+.075*i,.7)
     def lay(js,top,t0,L):
         for q in js:x,s=(q[0]+q[2])/2,(q[1]+q[3])/2;rim=len(q)>4;one(root,lambda b:(bar(b,*q[:4],E(top)-1.02,.11,1.02,'fir2') if rim else tji(b,*q[:4],E(top),rnd.choice(('fir1','fir2','fir3')))),(x,s,top),'d',t0+L*clamp_((x+0)/50)+.08*rnd.random(),.6)
     clamp_=lambda v:max(0.,min(1.,v))
-    lay(joists(slabs,0,rnd,lambda x,s:x>36 and 24.9<s<41),175.84,10.35,.75)
-    for i,P in enumerate(slabs):x,s=sum(q[0] for q in P)/len(P),sum(q[1] for q in P)/len(P);one(root,lambda b:b.prism(P,[E(175.865),E(175.94)],'osb'),(x,s,175.9),'d',11.0+.05*i,.55)
-    for p in L2P:x,s=C(p);z0=max(p['z'][0],175.94);one(root,lambda b:wall(b,dict(p),E(z0),E(min(p['z'][1],185.0)),rnd) if p['z'][1]-z0>.2 else None,(x,s,175.94),'z',wave(s,11.45,1.3),.6)
-    for q,m,w in[(q,'redox',.27) for q in HSS2]+[(q,'fir2',.46) for q in WOOD2]:x,s=GX(q[0]),GS(q[1]);one(root,lambda b:column(b,x,s,E(175.94),E(185.05),w,m),(x,s,175.94),'z',wave(s,11.45,1.3),.6)
-    for (n,a,c,e,f,d,fl) in STEELR:one(root,lambda b:ibeam(b,GX(a),GS(c),GX(e),GS(f),E(186.12),d,fl),(GX((a+e)/2),GS(c),186),'d',12.85,.7)
-    lay(joists(roofs,0,rnd,lambda x,s:False),186.1,13.05,.8)
-    for p in RFP:x,s=C(p);one(root,lambda b:wall(b,dict(p),E(186.12),E(189.6),rnd),(x,s,186.1),'z',13.95,.55)
+    lay(joists(slabs,0,rnd,lambda x,s:x>36 and 24.9<s<41),175.84,9.35,.75)
+    for i,P in enumerate(slabs):x,s=sum(q[0] for q in P)/len(P),sum(q[1] for q in P)/len(P);one(root,lambda b:b.prism(P,[E(175.865),E(175.94)],'osb'),(x,s,175.9),'d',10.05+.05*i,.55)
+    for p in L2P:x,s=C(p);z0=max(p['z'][0],175.94);one(root,lambda b:wall(b,dict(p),E(z0),E(min(p['z'][1],185.0)),rnd) if p['z'][1]-z0>.2 else None,(x,s,175.94),'z',wave(s,10.6,1.15),.6)
+    for q,m,w in[(q,'redox',.27) for q in HSS2]+[(q,'fir2',.46) for q in WOOD2]:x,s=GX(q[0]),GS(q[1]);one(root,lambda b:column(b,x,s,E(175.94),E(185.05),w,m),(x,s,175.94),'z',wave(s,10.6,1.15),.6)
+    for (n,a,c,e,f,d,fl) in STEELR:one(root,lambda b:ibeam(b,GX(a),GS(c),GX(e),GS(f),E(186.12),d,fl),(GX((a+e)/2),GS(c),186),'d',12.85,.6)
+    lay(joists(roofs,0,rnd,lambda x,s:False),186.1,12.95,.7)
+    for p in RFP:x,s=C(p);one(root,lambda b:wall(b,dict(p),E(186.12),E(189.6),rnd),(x,s,186.1),'z',13.75,.5)
+    for P in decks:          # roof deck: sleepers on the joists with a rim, then a few boards' worth of bearers
+        for a,c in zip(P,P[1:]+P[:1]):
+            if math.dist(a,c)>.6:one(rf,lambda b:bar(b,*a,*c,E(186.34),.13,.86,'fir3'),((a[0]+c[0])/2,(a[1]+c[1])/2,186.3),'d',14.05+.25*rnd.random(),.45)
+        s0=min(q[1] for q in P);s1=max(q[1] for q in P);k=s0+1.33
+        while k<s1-.3:
+            for a,c in scan(P,k,1):one(rf,lambda b:bar(b,a+.1,k,c-.1,k,E(186.34),.13,.84,rnd.choice(('fir1','fir2','fir3'))),((a+c)/2,k,186.3),'d',14.1+.4*(k-s0)/(s1-s0+1),.45)
+            k+=1.333
     return A
