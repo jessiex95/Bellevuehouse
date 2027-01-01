@@ -246,7 +246,7 @@ def island(b):
     b.prism(rnd_(0),[zc,zt],m);b.prism([(x0+.2,s0+.2),(x1-.2,s0+.2),(x1-.2,s1-.2),(x0+.2,s1-.2)],[z0,zf-.02],m)
     b.prism([(x0+k_,s0+k_),(x1-k_,s0+k_),(x1-k_,s1-k_),(x0+k_,s1-k_)],[F,z0],'mirror_m')
     o=lambda k,z:[(x0+k,-(s0+k),z),(x1-k,-(s0+k),z),(x1-k,-(s1-k),z),(x0+k,-(s1-k),z)]
-    T,U,L0,L1=o(.055,zc-.001),o(.165,zf-.03),o(.125,zf-.012),o(.15,zf-.012)
+    T,U,L0,L1=o(.012,zc-.001),o(.165,zf-.03),o(.066,zf+.003),o(.094,zf+.003)          # mitred from the very edge of the top; strip on the ledge, clear of the end panels
     for i in range(4):
         j=(i+1)%4;b.mesh([T[i],T[j],U[j],U[i]],[(0,1,2,3)],'slx',False);b.mesh([L0[i],L0[j],L1[j],L1[i]],[(0,1,2,3)],'slx_led',False)
     g=.006

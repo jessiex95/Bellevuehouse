@@ -489,10 +489,12 @@ def setup(t):
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
     for o,z_,a in DRP:          # set down from above: falls, one small bounce
-        u_=(t-a)/.62;o.hide_render=u_<=0
+        u_=(t-a)/.62
+        for c in(o,*o.children_recursive):c.hide_render=u_<=0
         if u_>0:o.location.z=z_+(34*(1-(u_/.66)**2) if u_<.66 else .5*max(0,1-((u_-.83)/.17)**2) if u_<1 else 0);k_=min(1,.15+u_*4);o.scale=(k_,)*3
     for o,k,a in PLT:
-        v=back(t,a,.75,1.1);o.hide_render=v<.002
+        v=back(t,a,.75,1.1)
+        for c in(o,*o.children_recursive):c.hide_render=v<.002
         if v>=.002:o.scale=(k*v,)*3
     val['front'].default_value=float(np.interp(clamp((t-15.2)/3.2),(0,.14,.92,1),(112,54,0,-78)))      # most of the sweep is spent on the house itself
     n=ss(t,19.0,20.5);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
