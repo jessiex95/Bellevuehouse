@@ -156,6 +156,20 @@ for i in(36,39,45,48):
 # north balcony: glass guard along the whole edge and round the east end to the wall (the drawing stops it at the door), on a slim black shoe
 P_[1523]['p']=rect(25.8,-.30,42.10,-.25);P_.append(dict(P_[1523],p=rect(42.05,-.25,42.10,2.84)))
 for q in(rect(25.8,-.33,42.13,-.22),rect(42.02,-.22,42.13,2.84)):P_.append(dict(P_[1523],m='steel',k='frame',p=q,z=[175.85,176.06]))
+# skylight over the stair: six equal units in black frames (five on the roof plan, six on request), darker glass so it does not read as the white shaft below
+M.add('glass_sky','#ffffff',.05,tint=(.60,.66,.70))
+w_=(37.36-18.44+.22)/6
+for i in range(6):
+    q=dict(P_[1090],m='glass_sky',p=rect(18.44+i*w_,21.14,18.44+(i+1)*w_-.22,29.06),z=[190.32,190.38])
+    if i<5:P_[1090+i]=q
+    else:P_.append(q)
+for q in[rect(18.0,20.7,37.8,21.14),rect(18.0,29.06,37.8,29.5),rect(18.0,21.14,18.44,29.06),rect(37.36,21.14,37.8,29.06)]+[rect(18.44+i*w_-.22,21.14,18.44+i*w_,29.06) for i in range(1,6)]:P_.append(dict(P_[1095],m='steel',k='frame',p=q,z=[190.26,190.48]))
+# roof deck guards: skylight curb and west parapet up to the drawn 36 in; lift shaft reaches as far north as the skylight, which closes the walk to the stair
+for i in range(1086,1090):P_[i]['z'][1]=190.2
+for i in(*range(1095,1099),1483):P_[i]['z'][1]=190.33
+for i in range(1095,1099):P_[i]['m']='cedar'          # skylight curb in the same boards as the house
+P_[1491]['p']=rect(7.1,20.2,13.3,29.4);P_[1492]['p']=rect(7.1,20.2,13.3,20.7);P_[1493]['p']=rect(12.8,20.7,13.3,29.4);P_.append(dict(P_[1492],p=rect(7.1,20.7,7.6,23.9)))
+P_[1482]['p']=rect(13.3,20.2,18.0,28.7);P_.append(dict(P_[1489],p=[(17.48,20.2),(17.52,20.17),(18.04,20.69),(18.0,20.72)]))
 M.add('door_black','#121212',.42,bump=60,bs=.05);P_[101].update(m='door_black',k='door',p=rect(44.27,22.36,48.715,22.53),z=[164.28,174.15]);P_[104]['z']=[164.23,164.26]
 M.add('riser','#8f6c48',.55,t='planks',tw=8,th=1.2);p=D['parts'][751];D['parts'].append(dict(p,m='riser',p=[(36.2,29.0),(36.34,29.0),(36.34,33.3),(36.2,33.3)],z=[164.23,164.60]));p.update(p=[(36.15,29.0),(36.42,29.0),(36.42,33.3),(36.15,33.3)],z=[164.60,164.735])
 # outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
