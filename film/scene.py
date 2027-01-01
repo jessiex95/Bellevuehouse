@@ -1,7 +1,7 @@
 # Builds and renders the film. usage: python scene.py <exportdir> <outdir> <frames a-b[/step] or a,b,c> [width] [samples]
 import sys,json,os,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import props,frame,copy,cabinets
+import props,frame,copy,cabinets,plants
 EXP,OUT,FR=sys.argv[1:4];WD=int(sys.argv[4]) if len(sys.argv)>4 else 1280;SPP=int(sys.argv[5]) if len(sys.argv)>5 else 40
 from timing import T as PACE,FPS
 WIPE=(15.2,18.4);TABLE=154.6;F=164.73;H0=-(F-TABLE)-.06
@@ -130,6 +130,25 @@ for i in(273,286,514,525,261,271,274,284):D['parts'][i]['m']='steel'     # and t
 for i in(271,274,284,287):
     p=D['parts'][i];D['parts'].append(dict(p,m='steel',z=[174.3,p['z'][1]]));p['z']=[p['z'][0],174.3]
 for q in([(13.44,29.2),(18.42,29.2),(18.42,29.3),(13.44,29.3)],[(18.3,24.96),(18.42,24.96),(18.42,29.3),(18.3,29.3)]):D['parts'].append(dict(p,m='steel',p=q,z=[174.68,175.98]))      # edge of the upstairs landing, round the corner to the stair
+# outdoor concrete steps: each tread is a thin slab floating on a recessed base, warm LED strip under the lip. e: edges left open (N S E W)
+M.add('strip','#ffe0b4',.4,e='#ffb25c',en=22,ed=1.5,nosamp=1);STRIPS=[]
+def floating(i,e,below=True):
+    p=D['parts'][i];x0,s0,x1,s1=bb(p);z=p['z'][1];lip,st=.07,.34;R=lambda a,b_,c,d_:[(a,c),(b_,c),(b_,d_),(a,d_)]
+    a0,a1,c0,c1=x0-lip*('W' in e),x1+lip*('E' in e),s0-lip*('N' in e),s1+lip*('S' in e);b0,b1,d0,d1=x0+st*('W' in e),x1-st*('E' in e),s0+st*('N' in e),s1-st*('S' in e)
+    p.update(p=R(a0,a1,c0,c1),z=[z-.24,z]);D['parts'].append(dict(p,p=R(b0,b1,d0,d1),z=[160,z-.239]))
+    k=.13;y=z-.262
+    for c,q,to in(('N',R(a0+k,a1-k,c0+k,c0+k+.06),(0,-1)),('S',R(a0+k,a1-k,c1-k-.06,c1-k),(0,1)),('E',R(a1-k-.06,a1-k,c0+k,c1-k),(1,0)),('W',R(a0+k,a0+k+.06,c0+k,c1-k),(-1,0))):
+        if c in e:D['parts'].append(dict(p,m='strip',p=q,z=[y,z-.241]));xs=[v[0] for v in q];ss_=[v[1] for v in q];STRIPS.append(((xs[0]+xs[2])/2,(ss_[0]+ss_[2])/2,y-.01,to,max(abs(xs[2]-xs[0]),abs(ss_[2]-ss_[0]))))
+for i,e in((1557,'N'),(1558,'E'),(1559,'E'),(1560,'SE'),(1561,'SE'),(1562,'SE'),(1563,'SE'),*((i,'S') for i in range(1574,1579)),*((i,'W') for i in range(1580,1585))):floating(i,e)
+for a,b_ in((1557,1558),(1558,1559),(1559,1560),(1560,1561),(1561,1562),(1562,1563),(1574,1575),(1575,1576),(1576,1577),(1577,1578),(1578,1579),(1580,1581),(1581,1582),(1582,1583),(1583,1584)):      # the slab below runs on under the lip above
+    lo,up_=D['parts'][b_],D['parts'][a];x0,s0,x1,s1=bb(lo);X0,S0,X1,S1=bb(up_);m=.34
+    if abs(S0-s1)<.2:s1+=m
+    elif abs(S1-s0)<.2:s0-=m
+    elif abs(X1-x0)<.2:x0-=m
+    elif abs(X0-x1)<.2:x1+=m
+    lo['p']=[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
+for i,p in enumerate(D['parts']):        # the water bowl by the walk reads as a bin: out
+    if p['g']=='SITE' and 52.4<bb(p)[0] and bb(p)[2]<54.6 and 27.5<bb(p)[1] and bb(p)[3]<29.7:p.update(z=[150,150.01])
 DOOR={101,102,103,104,105,106};SKIP={*range(910,923),929,930,931,*range(939,993),996,*range(1017,1023),*range(1029,1037),1039,*range(997,1010),829,830,831,832}
 stat={};clust=[]
 def st(k,par,snow):
@@ -138,7 +157,7 @@ def st(k,par,snow):
 door=B(M)
 for i,p in enumerate(D['parts']):
     g,k=p['g'],p['k'];x0,s0,x1,s1=bb(p);cx,cy=(x0+x1)/2,(s0+s1)/2
-    if i in SKIP or k=='xmas':continue
+    if i in SKIP or k=='xmas' or (k=='tree' and math.hypot(cx-63,cy-30.5)<3):continue          # no. 1 by the drive is a black pine on the tree list, left out with the red maple: the strip by the drive is a single row of white hydrangeas
     if i in DOOR:put(door,p);continue
     if g in('L1','CORE') and k in('wall','clad','frame','glass','door','stair'):
         b=B(M,1 if k=='clad' else 0);put(b,p);o=b.obj(f'{k}{i}',(cx,-cy,E(F)),ROOT)
@@ -224,7 +243,7 @@ for x in(22.1,25.1,28.1):piece(props.chair,x,32.35,F,x,32.35,1);piece(props.chai
 piece(props.sofa,32.3,53.8,F);piece(props.living,26.8,53,F,rnd);piece(props.table,25.1,35.1,F+2.4,rnd);piece(props.kitchen,40.6,54,F,rnd);piece(props.gifts,17.4,37.4,F,rnd);piece(props.entry,43.4,32.5,164.23,rnd);b=B(M);props.island(b);pop(b.obj('island',(40.6,-54.1,E(F)),ROOT),40.6,54.1);piece(props.appliances,45,44,F,rnd)
 TR=props.tree(M,ROOT,17.15,37.45,E(F),17.0,3.05,rnd);pop(TR,17.15,37.45)
 for q in((43.0,15.1),(47.9,15.1)) if 0 else ((43.45,18.4),):[pop(o,*q) for o in props.planter(M,ROOT,q[0],q[1],E(164.23),rnd)]
-b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),(47.95,13.3,E(163.73),1.2),(55.0,14.6,E(162.23),1.1),(50.6,22.2,E(161.23),1.1),(55.9,22.1,E(160.7),1.2),(66,22.0,E(160.0),1.2),(76,22.0,E(159.6),1.2))];o=b.obj('lanterns',(50,-18,E(160)),ROOT);FIN.append(o)
+b=B(M);[props.lantern(b,*q) for q in((47.9,20.9,E(164.23),1.5),)];o=b.obj('lanterns',(50,-18,E(160)),ROOT);FIN.append(o)
 b=B(M);props.garland(b,[(48.95,14.4,E(167.38)),(48.95,18,E(167.38)),(48.95,22,E(167.38)),(48.95,26,E(167.38)),(48.95,30,E(167.38)),(48.95,34,E(167.38))],rnd,.42,16,3);FIN.append(b.obj('wallg',(49,-24,E(167.3)),ROOT))
 # outdoor string lights: in the garden trees and along the kitchen sill
 XL=B(M)
@@ -240,6 +259,7 @@ for lf in r['leaves']:
 trunks=[(-3.5,8.5),(-3,56.5),(-13,68),(13.5,83.5),(63,30.5),(-21,27)]
 for j,L in cards.items():
     c=G[j]['c'];g=L[0][0]
+    if g=='SITE' and 42<c[0]<56 and -7<c[1]<9 or (50<c[0]<78 and 27.5<c[1]<34):continue          # the L bed is planted in plants.py
     if (g=='SITE' and not inside(c[0],c[1])) or (g=='L1' and (abs(c[0]-25.1)<.1 or abs(c[0]-27.6)<.1)):continue
     P0=np.concatenate([q[1] for q in L]);U=np.concatenate([q[2] for q in L]);C=np.concatenate([q[3] for q in L]);n=len(P0);me=bpy.data.meshes.new('lf')
     base=[(a,s) for a,s in trunks if math.hypot(a-c[0],s-c[1])<4.6];ox,os_=base[0] if base else c[:2];oz=E(c[2])-G[j]['rad']*(1.8 if base else .9);o3=np.array([ox,-os_,oz])
@@ -276,6 +296,21 @@ for s_ in(33.8,64.2):
 b.obj('terrain',(0,0,0),ROOT)
 EAVE=[]
 EAVE.append(XL.obj('strings',(0,0,0),ROOT))
+# planting; comes up right behind the colour
+GQ=np.asarray(M.image('terrain','jpg').pixels[:],np.float32).reshape(M.image('terrain','jpg').size[1],M.image('terrain','jpg').size[0],-1)[...,:3];TC=tv[...,:2]
+def ground(x,s):
+    a,b_,c=TC[:,0],TC[:,1],TC[:,2];d=(b_[:,1]-c[:,1])*(a[:,0]-c[:,0])+(c[:,0]-b_[:,0])*(a[:,1]-c[:,1])+1e-12;u=((b_[:,1]-c[:,1])*(x-c[:,0])+(c[:,0]-b_[:,0])*(s-c[:,1]))/d;v=((c[:,1]-a[:,1])*(x-c[:,0])+(a[:,0]-c[:,0])*(s-c[:,1]))/d;k=np.where((u>=-1e-4)&(v>=-1e-4)&(u+v<=1.0001))[0]
+    if not len(k):return None
+    k=k[np.argmax([u[i]*tv[i,0,2]+v[i]*tv[i,1,2]+(1-u[i]-v[i])*tv[i,2,2] for i in k])];return u[k]*tv[k,0]+v[k]*tv[k,1]+(1-u[k]-v[k])*tv[k,2]
+def green(x,s,r_):          # lawn or bed all round this point, no paving
+    for i in range(7):
+        q=ground(x+(r_*math.cos(i) if i else 0),s+(r_*math.sin(i) if i else 0))
+        if q is None:return False
+        h_,w_=GQ.shape[:2];c=GQ[int(np.clip(q[4]%1*h_,0,h_-1)),int(np.clip(q[3]%1*w_,0,w_-1))]
+        if c.min()>.38 or c[1]-c[2]<.03:return False
+    return True
+def gz(x,s):q=ground(x,s);return float(q[2]) if q is not None else hg(x,s)
+PLT=[(o,k,float(np.interp(-x,(-112,-54,0,78),(0,.14,.92,1)))*3.2+15.2+.35+.5*rnd.random()) for o,x,k in plants.build(M,ROOT,E(163.48),gz,green,os.environ.get('BED','A'))];print('plants',len(PLT),flush=True)
 # recessed lamps
 LAMP=[]
 def light(kind,name,loc,col,parent=None,**k):
@@ -315,10 +350,9 @@ HALL=light('POINT','hall',(43.4,-29.5,E(171.5)),(1,.66,.38),ROOT,shadow_soft_siz
 APPL=[(light('POINT','appl',(x,-s,E(z)),(1,.88,.72),ROOT,shadow_soft_size=r_),e_*(2.4 if x<40 else 1)) for x,s,z,r_,e_ in((37.2,42.95,171.6,.06,16),(37.2,42.95,169.9,.06,16),(37.2,42.95,167.6,.06,16),(37.2,42.95,166.0,.06,12),(46.95,45.87,167.9,.05,7),(46.95,45.87,169.75,.05,6),(46.9,43.63,167.95,.05,3.5))]
 APPL+=[(area((40.2,-49.2,E(174.3)),(44.5,-43.4,E(168.6)),4,2.2,(1,.90,.80)),170)];APPL[-1][0].visible_glossy=False
 HALL.visible_glossy=False       # keep the bulb out of the mirror
-OUTL=[]
+OUTL=[(area((x,-s,E(z)),(x+.5*a,-(s+.5*b_),E(z)-.5),(L if b_ else .06),(.06 if b_ else L),(1,.60,.27)),16*L) for x,s,z,(a,b_),L in STRIPS]
 for x,sy,z,to,e in((52,-37,E(162.4),0,260),(52,-47,E(162.4),0,260),(52,-57,E(162.4),0,260)):OUTL.append((light('SPOT','ext',(x,sy,z),WARM,ROOT,shadow_soft_size=.15,spot_size=2.4,spot_blend=.7),e))
-for x,sy,z,e in((60.5,-29,E(160.6),420),(48.5,-10,E(164.2),160),(-6,-10,E(162.6),380),(0,-55,E(161.8),380)):o=light('SPOT','up',(x,sy,z),WARM,ROOT,shadow_soft_size=.15,spot_size=1.6,spot_blend=.8);o.rotation_euler=(math.pi-.25,0,0);OUTL.append((o,e))
-for x,sy,z in((55,-14.6,163),(55.9,-22.1,161.5),(66,-22,160.8),(76,-22,160.4)):OUTL.append((light('POINT','lan',(x,sy,E(z)),(1,.6,.28),ROOT,shadow_soft_size=.15),22))
+for x,sy,z,e in((60.5,-29,E(160.6),420),(48.5,-10,E(164.2),160),(44.6,-5.6,E(163.9),900),(34.2,-(-8.4),E(161.6),260),(-6,-10,E(162.6),380),(0,-55,E(161.8),380)):o=light('SPOT','up',(x,sy,z),WARM,ROOT,shadow_soft_size=.15,spot_size=1.6,spot_blend=.8);o.rotation_euler=(math.pi-.25,0,0);OUTL.append((o,e))
 # ---- the desk
 paper=bpy.data.materials.new('paper');paper.use_nodes=True;t=NT(paper.node_tree);im=t('ShaderNodeTexImage');im.image=bpy.data.images.load(f'{EXP}/paper.jpg');pb=t.n['Principled BSDF'];nz=t('ShaderNodeTexNoise',{'Scale':3.,'Detail':6.});t.l.new(t('ShaderNodeBump',{'Strength':.12,'Distance':.05,'Height':nz.outputs[0]}).outputs[0],pb.inputs['Normal']);t.l.new(im.outputs[0],pb.inputs['Base Color']);pb.inputs['Roughness'].default_value=.85
 def plain(n,c,r_=.5,m=0,e=0):
@@ -339,7 +373,7 @@ bpy.context.view_layer.update();ENVC=bpy.data.collections.new('ENV');sc.collecti
 for o in list(ROOT.children_recursive):
     if o.type!='MESH':continue
     c=o.matrix_world@(sum((Vector(q) for q in o.bound_box),Vector())/8);n=o.name
-    if n not in stat and n!='terrain' and not n.startswith('disc') and (-c.y<21 or (c.z>E(174.5) and -c.y>47 and c.x>18)) or n.startswith(('strings','eave','snow')):continue
+    if n not in stat and n!='terrain' and not n.startswith('disc') and (-c.y<21 or (c.z>E(174.5) and -c.y>47 and c.x>18)) or n.startswith(('strings','eave','snow','gdn')):continue
     q=o.copy();q.parent=None;q.matrix_world=ENVM@o.matrix_world;ENVC.objects.link(q)
     for k,sl in enumerate(q.material_slots):
         r_=M.rev.get(sl.material.name)
@@ -417,6 +451,9 @@ def setup(t):
         v=back(w_,a,d,.0 if k=='z' and a<3.5 else 1.1);h=v<.002
         for c in (o,*o.children_recursive):c.hide_render=h
         if not h:o.scale=(1,1,v) if k=='z' else (v,v,v)
+    for o,k,a in PLT:
+        v=back(t,a,.75,1.1);o.hide_render=v<.002
+        if v>=.002:o.scale=(k*v,)*3
     val['front'].default_value=float(np.interp(clamp((t-15.2)/3.2),(0,.14,.92,1),(112,54,0,-78)))      # most of the sweep is spent on the house itself
     n=ss(t,19.0,20.5);val['night'].default_value=ss(t,20.3,22.4);val['snow'].default_value=ss(t,20.8,24.8)
     SUN.data.energy=3.3*(1-n)+.02;SUN.data.color=tuple(np.array((1,.86,.70))*(1-n)+np.array((.45,.6,1))*n);pk=ss(t,15.0,17.4)*(1-n);KEY.data.energy=1.5e5*(1-n)+3.0e5*n+7.5e5*pk;KEY.data.color=tuple(np.array((1,.55,.26))*(1-pk)+np.array((1,.80,.60))*pk)
