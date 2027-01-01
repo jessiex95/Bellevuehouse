@@ -37,7 +37,9 @@ def garland(b,pts,rnd,r=.38,lights=10,balls=3,step=.17,lr=.8):
             q=a.lerp(c,i/n);dr=(c-a).normalized();dd=Vector((dr.x+rnd.uniform(-.9,.9),-dr.y+rnd.uniform(-.9,.9),dr.z+rnd.uniform(-.25,.8)));spray(b,q,dd,r*1.7,rnd,rnd.choice(('needle','needle2','needle2')),16,r*.55)
             if rnd.random()<.33:
                 for k in range(4):s=.14;b.sup(q.x+rnd.uniform(-r,r),q.y+rnd.uniform(-r,r)*.8,q.z+rnd.uniform(0,r*.7),s*1.5,s*1.1,.025,'euca',1,1,rnd.random()*6,(rnd.uniform(-.8,.8),rnd.uniform(-.8,.8)),8,4)
-            if rnd.random()<lights/40:b.ball(q.x+rnd.uniform(-r,r)*lr,q.y+rnd.uniform(-r,r)*lr,q.z+rnd.uniform(.05,r*.8)*min(1,lr/.5),.028,'fairy',1,6)
+            if rnd.random()<lights/40:
+                v=(q.x+rnd.uniform(-r,r)*lr,q.y+rnd.uniform(-r,r)*lr,q.z+rnd.uniform(.05,r*.8)*min(1,lr/.5))
+                if i or a is not P[0] or lr>=.5:b.ball(*v,.028,'fairy',1,6)          # none past the first sprig, where nothing holds it
             if rnd.random()<balls/40:b.ball(q.x+rnd.uniform(-r,r)*.7,q.y+rnd.uniform(-r,r)*.7,q.z+r*.35,rnd.uniform(.09,.15),rnd.choice(('copper_m','champ','ivory_g')),1,14)
 def candle(b,x,s,z,h,r=.04,hold='brass',hh=.35):
     b.lathe(x,s,z,[(.0001,0),(.16,0),(.165,.02),(.03,.05),(.022,hh*.5),(.03,hh-.05),(.065,hh-.02),(.065,hh+.03),(.0001,hh+.03)],hold,20);b.lathe(x,s,z+hh,[(r,0),(r*.96,h),(.0001,h+.01)],'wax',12);flame(b,x,s,z+hh+h)
