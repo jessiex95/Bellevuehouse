@@ -8,7 +8,7 @@ node export.js exp                                   # model, textures, terrain 
 venv/bin/python paper.py plan.pdf fonts exp/paper.jpg exp/model.json
 for s in oak pacific storm stucco decor; do venv/bin/python $s.py exp; done   # floor, counter, entry floor and island stone, stair wall plaster, rug
 ./render.sh venv/bin/python exp frames               # Cycles on CPU, resumable
-venv/bin/python post.py frames house-film.mp4 1228
+venv/bin/python post.py frames house-film.mp4 1236
 ```
 
 `plan.pdf` (layered main level sheet) and the fonts (Caveat, Instrument Sans as `f1..f3.ttf`, `ArchitectsDaughter-Regular.ttf`) are not in the repo.

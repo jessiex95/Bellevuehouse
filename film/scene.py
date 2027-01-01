@@ -88,7 +88,13 @@ D['parts'][705]['p']=[(18.3,41),(21.4,41),(21.4,47.2),(18.3,47.2)];D['parts'].ap
 # downlights as on the revised ceiling plan (living, kitchen) and its alternate (entry, porch); the web model has them 2.1 ft west and .75 ft south
 for q in D['lamps']:
     if q[4]==1:q[0]+=(1.65 if 45.8<q[0]<46 and 57<q[1]<60.5 else 2.1);q[1]-=.75
+    if q[4]==2:q[0]+=.93;q[1]-=.76            # upper level sheet: 11 in and 9 in the other way
 D['lamps']=[q for q in D['lamps'] if q[4]!=1 or not(q[1]>41.5 or q[0]>37 and 25<q[1]<33 or q[0]>42 and 10<q[1]<21) or 47<q[0]<48 and 56<q[1]<60]
+near=lambda q,*L:any(abs(q[0]-x)+abs(q[1]-s)<.3 for x,s in L)
+D['lamps']=[q for q in D['lamps'] if not(q[4]==1 and near(q,(15.79,30.83),(15.79,38.43),(47.56,57.06),(47.56,59.06)) or q[4]==2 and 19<q[0]<34 and abs(q[1]-22.56)<.1)]      # not on the plan: two hung in mid-air in the dining void, two over the hood, three in the skylight well
+for q in D['lamps']:
+    if q[4]==1 and q[2]==174.2 and near(q,(15.79,23.21),(15.79,26.69),(20.33,13.77),(38.68,3.89),(9.17,15.93)):q[2]=174.73         # up against the ceiling
+    if q[4]==1 and near(q,(26.1,23.03)):q[0]=27.12
 A_=lambda z,f,L:D['lamps'].extend([x,s,z,f,1,1] for x,s in L)
 A_(174.73,164.73,[(24.06,43.9),(29.05,43.9),(34.04,43.9),(24.06,49.85),(34.04,49.85),(24.06,56.9),(34.04,56.9),(24.06,62.7),(29.05,62.7),(34.04,62.7),     # living
  (37.6,45.4),(41.1,45.4),(44.6,45.4),(44.6,41.75),(41.83,49.9),(41.83,53.9),(41.83,57.95),(47.68,47.8),(47.68,50.65),(47.68,53.45),(47.68,60.7),(37.95,65.2),(42.83,65.2),(47.68,65.2),(20.35,1.79),(9.2,8.05)])
