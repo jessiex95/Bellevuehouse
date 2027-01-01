@@ -71,7 +71,7 @@ class Mats:
         if d.get('e'):
             b.inputs['Emission Color'].default_value=lin(d['e']);t.l.new(t.math('MULTIPLY',R,t.math('MULTIPLY_ADD',T.outputs['night'],d.get('en',d.get('ei',1)*3),d.get('ed',.15))),b.inputs['Emission Strength'])
         if name.startswith('glass') or name in('water',):
-            fr=t('ShaderNodeFresnel',{'IOR':1.45});tr=t('ShaderNodeBsdfTransparent',{0:(.86,.9,.9,1) if name=='glass' else (.985,.99,.985,1) if name=='glass_clear' else (.68,.67,.66,1) if name=='glass_smk' else (.6,.64,.66,1)});gl=t('ShaderNodeBsdfGlossy',{'Roughness':.03 if name!='glass_priv' else .4})
+            fr=t('ShaderNodeFresnel',{'IOR':1.45});tr=t('ShaderNodeBsdfTransparent',{0:(*d['tint'],1) if d.get('tint') else (.86,.9,.9,1) if name=='glass' else (.985,.99,.985,1) if name=='glass_clear' else (.68,.67,.66,1) if name=='glass_smk' else (.6,.64,.66,1)});gl=t('ShaderNodeBsdfGlossy',{'Roughness':.03 if name!='glass_priv' else .4})
             sh=t('ShaderNodeMixShader',{0:t.math('MULTIPLY',fr.outputs[0],.3 if name=='glass_clear' else .75)});t.l.new(tr.outputs[0],sh.inputs[1]);t.l.new(gl.outputs[0],sh.inputs[2]);sh=sh.outputs[0]
             if name=='glass_priv':
                 x=t('ShaderNodeMixShader',{0:.45});t.l.new(sh,x.inputs[1]);t.l.new(b.outputs[0],x.inputs[2]);sh=x.outputs[0]

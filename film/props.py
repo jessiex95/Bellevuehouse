@@ -8,13 +8,13 @@ def materials(M):
     a('caramel','#9a6238',.55,bump=25,bs=.15);a('walnut','#4c3528',.45,t='veneer',tw=3,th=8);a('oakleg','#c9ab7c',.5,t='veneer',tw=3,th=8)
     a('brass','#c08a4f',.25,1);a('copper_m','#c9794c',.3,1);a('champ','#d8bd92',.28,1);a('ivory','#efe6d6',.35);a('ivory_g','#efe6d6',.12)
     a('needle','#3c5a33',.7);a('needle2','#50713f',.7);a('euca','#7d9080',.8);a('trunk','#4a3626',.9);a('basket','#b08d5f',.9,bump=30,bs=.9)
-    a('plaster_art','#ded5c6',.9,bump=9,bs=.1);a('char_art','#2b2927',.7,bump=5,bs=.25);a('bronze_art','#a5835a',.34,1,bump=40,bs=.05);a('sand_art','#b49f86',.9,bump=9,bs=.1)
+    a('champ_m','#c9b48f',.26,1);a('glass_amber','#fff',.03,tint=(.96,.80,.55));a('glass_rose','#fff',.03,tint=(.93,.82,.76));a('glass_smoke2','#fff',.03,tint=(.64,.62,.61));a('glass_clear2','#fff',.03,tint=(.90,.94,.93));a('glass_rim','#fff',.03,tint=(.55,.6,.56))
     a('hob_steel','#8f9194',.32,1);a('hob_glass','#070708',.06);a('hob_mark','#8a8c90',.5);a('hob_iron','#17181a',.7,.2)
     a('brass_m','#c8a56a',.24,1);a('porcelain','#ece7dd',.35)
     a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
     a('stone','#cfc7b8',.55,grain=9);a('stone_d','#6d675e',.6,grain=9);a('linenR','#e3d9c6',.95,bump=70,bs=.4);a('orange','#c8661d',.5,bump=40,bs=.2);a('pome','#7c2b22',.4);a('book1','#d9cfbd',.8);a('book2','#5b4a3b',.8);a('book3','#8a9a8a',.8)
-    a('slx','#c79a5c',.28,1,brush=1,e='#ffb868',en=1.1,ed=.35);a('slx_led','#ffdcae',.4,e='#ffa64a',en=26,ed=7);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
+    a('slx','#c79a5c',.28,1,brush=1,e='#ffb868',en=1.1,ed=.35);a('slx_led','#ffdcae',.4,e='#ff7a1e',en=3,ed=1);a('melt_cu','#e2a07a',.05,1,glow='#ff9a58',en=1.5);a('melt_ch','#d3d5d8',.05,1,glow='#ffe0bd',en=1.0);a('melt_led','#fff0d8',.4,e='#ffbd7a',en=14,ed=0)
     a('gg_steel','#a3a6aa',.27,.9,brush=1);a('gg_smoke','#85888d',.3,.7,brush=1);a('gg_black','#08090a',.35);a('gg_glass','#060708',.04);a('gg_cav','#3a4150',.4,.4);a('gg_cup','#efece6',.2);a('gg_coffee','#8a5630',.4);a('gg_led','#fff0d8',.4,e='#ffd9a8',en=16,ed=1);a('gg_ink','#2a2a2a',.5);a('gg_disp','#ffffff',.5,e='#fff1dc',en=2.2,ed=.6);a('gg_screen','#111317',.1,e='#cfd8e6',en=.25,ed=.05);a('gg_dark','#33353a',.35,.7);a('gg_frame','#232529',.34,.8);a('gg_oak','#8d6b4a',.5);a('gg_btl','#16211a',.12);a('gg_btl2','#2c1512',.12);a('gg_foil','#5a1720',.35,.6);a('gg_foil2','#1b1b1f',.35,.5);a('roast','#8a4a1f',.35);a('glass_smk','#888',.1)
     a('mirror_r','#e8e6e2',.02,1);a('halo','#ffd9a0',.4,e='#ffb765',en=9,ed=.3);a('runner','#a9886a',1,bump=50,bs=.6,sheen=1)
     a('glassware','#dfe6e6',.03);a('tray','#3a2b20',.45);a('bulb','#ffd9a0',.4,e='#ffc37a',en=16,ed=.3,nosamp=1);a('spot','#fff0d8',.4,e='#ffcf96',en=14,ed=.2,nosamp=1);a('pine_l','#3f5a37',.8)
@@ -78,28 +78,24 @@ def branches(b,x,s,z,rnd,n=7,L=2.2,m='euca'):
         a=rnd.random()*6.28;sp=rnd.uniform(.15,.55);P=[(x+sp*L*t**1.4*math.cos(a),s+sp*L*t**1.4*math.sin(a),z+L*t*rnd.uniform(.95,1)) for t in [j/6 for j in range(7)]];b.tube(P,.014,'trunk',5)
         for q in P[1:]:
             for k in range(5):b.sup(q[0]+rnd.uniform(-.16,.16),q[1]+rnd.uniform(-.16,.16),q[2]+rnd.uniform(-.1,.1),.2,.15,.02,m,1,1,rnd.random()*6,(rnd.uniform(-1,1),rnd.uniform(-1,1)),8,4)
-def shell(b,cx,cz,w,h,rot,d,bow,m,ribs=0,nr=90,na=120):
-    """thin curved plate standing d feet off the south wall; bow > 0 domed, < 0 dished; ribs = fine concentric grooves"""
-    V=[];c,q=math.cos(rot),math.sin(rot)
-    for side in(0,1):
-        for j in range(nr+1):
-            k=max(1e-3,j/nr)
-            for i in range(na):
-                a=2*math.pi*i/na;x=k*w/2*math.cos(a)*(1-.16*math.sin(a));z=k*h/2*math.sin(a);X,Z=x*c-z*q,x*q+z*c
-                y=d+bow*(1-k*k)-(.045 if side else 0)+(0 if side or not ribs else .014*abs(math.sin(math.pi*k*ribs))-.012*max(0,k-.97)/.03)
-                V.append((cx+X,-64.3+y,cz+Z))
-    n=(nr+1)*na;I=lambda s_,j,i:s_*n+j*na+i%na
-    FC=[(I(0,j,i),I(0,j,i+1),I(0,j+1,i+1),I(0,j+1,i)) for j in range(nr) for i in range(na)]+[(I(1,j,i),I(1,j+1,i),I(1,j+1,i+1),I(1,j,i+1)) for j in range(nr) for i in range(na)]+[(I(0,nr,i),I(0,nr,i+1),I(1,nr,i+1),I(1,nr,i)) for i in range(na)]
-    b.mesh(V,FC,m)
+def plate(b,c,r,N,m,dish=.12,th=.02,na=30,nr=5,sq=1.):
+    """small dished disc centred at c (blender axes), facing N"""
+    N=Vector(N).normalized();U=N.cross(Vector((0,0,1))).normalized();W=N.cross(U);C=Vector(c);V=[]
+    for sd in(0,1):
+        for k in range(nr+1):
+            q=max(.001,k/nr)
+            for i in range(na):a=2*math.pi*i/na;V.append(C+U*(r*q*math.cos(a)*sq)+W*(r*q*math.sin(a))+N*(r*dish*q*q-th*sd))
+    n=(nr+1)*na;I=lambda s_,k,i:s_*n+k*na+i%na
+    b.mesh(V,[(I(s_,k,i),I(s_,k,i+1),I(s_,k+1,i+1),I(s_,k+1,i)) for s_ in(0,1) for k in range(nr) for i in range(na)]+[(I(0,nr,i),I(0,nr,i+1),I(1,nr,i+1),I(1,nr,i)) for i in range(na)],m)
+def wallart(b):
+    """living room south wall: overlapping discs of tinted glass on brass pins, one of brass"""
+    X,Z=31.05,F+5.35
+    for dx,dz,r,d,m in((-.55,.55,1.75,.16,'glass_smoke2'),(.95,-.55,1.45,.34,'glass_amber'),(-.35,-1.75,1.0,.52,'glass_rose'),(1.15,1.6,.85,.52,'glass_clear2'),(.15,1.05,.55,.7,'brass_m')):
+        c=(X+dx,-64.3+d,Z+dz);plate(b,c,r,(0,1,0),m,.0,.05,96,8)
+        b.tube([(X+dx+r*math.cos(2*math.pi*t/96),64.3-d+.02,Z+dz+r*math.sin(2*math.pi*t/96)) for t in range(97)],.018,'glass_rim' if m!='brass_m' else m,6)
+        plate(b,(c[0],c[1]+.03,c[2]),.06,(0,1,0),'brass_m',0,.03,20,2);b.tube([(c[0],64.3-d,c[2]),(c[0],64.29,c[2])],.02,'brass_m',6)
 def living(b,rnd):
-    # south wall: a sculpture of curved shells floating at different depths, over a low stone and oak bench; tall branches on the open side
-    shell(b,32.75,F+5.75,2.75,5.3,.10,.52,-.44,'plaster_art',34);shell(b,31.45,F+4.35,1.75,3.1,-.22,.56,.36,'char_art')
-    shell(b,31.75,F+7.15,1.35,1.35,0,.62,.2,'bronze_art');shell(b,33.75,F+3.45,1.0,1.75,.35,.60,.26,'sand_art',14)
-    b.box(31.0,63.62,F+1.1,7.0,1.15,.13,'oak_veneer')
-    for x in(28.4,33.6):b.box(x,63.62,F,.42,1.0,1.1,'storm_negro')
-    vase(b,28.6,63.62,F+1.23,'stone',1.15);branches(b,28.6,63.62,F+2.5,rnd,7,3.0)
-    for i,(w,d,m) in enumerate(((1.2,.85,'book1'),(1.05,.75,'book3'))):b.box(30.1,63.62,F+1.23+i*.11,w,d,.1,m,.06+i*.08)
-    b.ball(30.1,63.62,F+1.45+.19,.19,'copper',1,28)
+    wallart(b)
     z=F+1.25        # round oak table top
     for i,(w,d,m) in enumerate(((1.15,.85,'book2'),(1.05,.8,'book1'),(.9,.7,'book3'))):b.box(26.7,52.4,z+i*.11,w,d,.1,m,.2+i*.12)
     vase(b,27.75,53.5,z,'stone',.62);branches(b,27.75,53.5,z+.7,rnd,6,1.4)

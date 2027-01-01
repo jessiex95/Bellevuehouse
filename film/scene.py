@@ -69,7 +69,7 @@ A_=lambda z,f,L:D['lamps'].extend([x,s,z,f,1,1] for x,s in L)
 A_(174.73,164.73,[(24.06,43.9),(29.05,43.9),(34.04,43.9),(24.06,49.85),(34.04,49.85),(24.06,56.9),(34.04,56.9),(24.06,62.7),(29.05,62.7),(34.04,62.7),     # living
  (37.6,45.4),(41.1,45.4),(44.6,45.4),(44.6,41.75),(41.83,49.9),(41.83,53.9),(41.83,57.95),(47.68,47.8),(47.68,50.65),(47.68,53.45),(47.68,60.7),(37.95,65.2),(42.83,65.2),(47.68,65.2),(20.35,1.79),(9.2,8.05)])
 A_(174.73,164.23,[(x,s) for s in(26.7,31.53) for x in(37.81,42.34,46.87)]);A_(174.2,164.2,[(46.84,s) for s in(11.34,15.57,19.79)])
-AIM={(x,31.53):(0,-.36) for x in(37.81,42.34,46.87)}        # the three at the charred wall are wall washers
+AIM={(24.06,49.85):(-.5,0),(24.06,56.9):(-.5,0),(29.05,62.7):(0,-.34),(34.04,62.7):(0,-.34),**{(x,31.53):(0,-.34) for x in(37.81,42.34,46.87)}}        # wall washers: fireplace, south wall, charred entry wall
 # over the island: Stickbulb linear pendant, clear white oak bar, matte black stem and canopy, 36 in above the top, 3000 K
 z_=167.77+3
 for w_,l_,s_,z0,z1,m_ in((.0625,8.33,53.95,z_+.012,z_+.104,'oak_stick'),(.04,8.27,53.95,z_,z_+.012,'led_k'),(.075,.34,53.95,z_+.03,z_+.125,'black_m'),(.031,.031,53.95,z_+.125,174.61,'black_m'),(.458,.625,53.95,174.6,174.73,'black_m')):
@@ -80,7 +80,9 @@ D['parts'][818].update(p=[(21.42,53.8-3.09),(21.53,53.8-3.09),(21.53,53.8+3.09),
 M.MD['rug2']=dict(c='#ffffff',r=1,t='rug',tw=11.8,th=13.2,org=(23.4,47.2,0),bump=60,bs=.12);D['parts'][909].update(p=[(23.4,47.2),(35.2,47.2),(35.2,60.4),(23.4,60.4)],m='rug2')
 # corner window by the fireplace: wall core and outside cladding stood 1.2 in proud of the plaster; now flush up to the frame. Corner post black
 def clampx(i,x):D['parts'][i]['p']=[(min(q[0],x),q[1]) for q in D['parts'][i]['p']]
-for i in(246,252,253,464,474):clampx(i,21.3)
+for i in(464,474):                                 # upstairs corner reached down through the living room ceiling: lower end kept outside
+    q=D['parts'][i];D['parts'].append(dict(q,p=[(min(a[0],21.3),a[1]) for a in q['p']],z=[q['z'][0],174.82]));q['z']=[174.82,q['z'][1]]
+for i in(246,252,253):clampx(i,21.3)
 for i in(243,244,245):clampx(i,21.4)
 for i in(760,761,763):D['parts'][i]['p']=[(q[0],60.5 if q[1]>59.9 and q[0]>21 else q[1]) for q in D['parts'][i]['p']]
 for i in(233,243):D['parts'][i]['m']='steel'
@@ -257,9 +259,10 @@ for q in D['lamps']:
     if lv not in(1,2):continue
     par_=ROOT if lv==1 else L2G;b=d1 if lv==1 else d2;b.lathe(x,s,E(z)-.03,[(.0001,0),(.15,0),(.17,.02)],'spot',14)
     o=light('SPOT','lamp',(x,-s,E(z)-.08),(1,.84,.67) if lv==1 and x>36 and s>42 else WARM,par_,shadow_soft_size=.16,spot_size=2.2,spot_blend=.8)
+    wash=1
     for (ax,as_),(tx,ts) in AIM.items():
-        if lv==1 and abs(ax-x)+abs(as_-s)<.5:o.rotation_euler=Vector((tx,-ts*-1 if ts else 0,-1)).to_track_quat('-Z','Y').to_euler()
-    LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),(.7 if lv==1 and x>36 and s>42 else 1.0 if z<180 else 2.6)))
+        if lv==1 and abs(ax-x)+abs(as_-s)<.1:o.rotation_euler=Vector((tx,ts,-1)).to_track_quat('-Z','Y').to_euler();o.data.spot_size=2.55;o.data.spot_blend=1;o.data.shadow_soft_size=.4;wash=1.7
+    LAMP.append((o,lv,20.7+1.7*clamp((s+2)/68)+.15*rnd.random() if lv==1 else 21.5+1.3*rnd.random(),wash*(.7 if lv==1 and x>36 and s>42 else 1.0 if z<180 else 2.6)))
 # step lights: porch wall 18 in, charred entry wall 12 in, riser between entry and dining
 M.add('step','#ffe2ba',.5,e='#ffc078',en=11,ed=.2,nosamp=1)
 for x,s,z,ew in[(42.17,s_,165.75,1) for s_ in(11.34,15.57,19.79)]+[(x_,33.05,165.23,0) for x_ in(38.86,45.84)]:
