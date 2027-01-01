@@ -9,7 +9,7 @@ def materials(M):
     a('brass','#c08a4f',.25,1);a('copper_m','#c9794c',.3,1);a('champ','#d8bd92',.28,1);a('ivory','#efe6d6',.35);a('ivory_g','#efe6d6',.12)
     a('needle','#3c5a33',.7);a('needle2','#50713f',.7);a('euca','#7d9080',.8);a('trunk','#4a3626',.9);a('basket','#b08d5f',.9,bump=30,bs=.9)
     a('champ_m','#c9b48f',.26,1);a('glass_amber','#fff',.03,tint=(.96,.80,.55));a('glass_rose','#fff',.03,tint=(.93,.82,.76));a('glass_smoke2','#fff',.03,tint=(.64,.62,.61));a('glass_clear2','#fff',.03,tint=(.90,.94,.93));a('glass_rim','#fff',.03,tint=(.55,.6,.56))
-    a('hob_steel','#8f9194',.32,1);a('hob_glass','#070708',.06);a('hob_mark','#8a8c90',.5);a('hob_iron','#17181a',.7,.2)
+    a('knob_st','#c9cacb',.55,.6);a('hob_steel','#b9bbbd',.42,1);a('hob_glass','#070708',.06);a('hob_mark','#8a8c90',.5);a('hob_iron','#17181a',.7,.2)
     a('brass_m','#c8a56a',.24,1);a('porcelain','#ece7dd',.35)
     a('wax','#f0e6d0',.5,e='#ffb060',en=.35,ed=0,nosamp=1);a('flame','#ffcf80',.5,e='#ffa040',en=38,ed=0,nosamp=1);a('fairy','#ffd9a0',.4,e='#ffb055',en=24,ed=0,nosamp=1);a('star','#e9c48c',.3,1,e='#ffbe6a',en=5,ed=0)
     a('kraft','#b4936a',.8);a('wrap_ivory','#e6dccb',.6);a('wrap_green','#2c3b2c',.55);a('wrap_copper','#a7603b',.35,.6);a('ribbon','#c08a5a',.3,.5);a('ribbon_i','#eadfcd',.4)
@@ -121,12 +121,15 @@ def table(b,rnd):
 def hobs(b):
     z=F+3.04;x0,x1=46.75,48.46
     s0,s1=55.33,56.56;b.box((x0+x1)/2,(s0+s1)/2,z,x1-x0,s1-s0,.022,'hob_steel');b.box((x0+x1)/2,(s0+s1)/2,z+.022,x1-x0-.05,s1-s0-.05,.004,'hob_glass')
-    for x,r_ in((47.17,.36),(48.02,.30)):b.tube([(x+r_*math.cos(2*math.pi*i/60),(s0+s1)/2+r_*math.sin(2*math.pi*i/60),z+.027) for i in range(61)],.005,'hob_mark',6)
+    for k in range(7):b.box(x0+.12,(s0+s1)/2-.27+k*.09,z+.0262,.012,.03,.001,'hob_mark')          # display along the front edge
+    for s in(55.78,56.11,56.88,57.2,58.09,58.97,59.29):                                          # solid steel knobs on the cabinet front
+        b.tube([(46.65,s,z-.33),(46.625,s,z-.33)],.115,'hob_iron',28);b.tube([(46.63,s,z-.33),(46.52,s,z-.33)],.098,'knob_st',28);plate(b,(46.52,-s,z-.33),.098,(-1,0,0),'knob_st',0,.004,28,2)
+        b.box(46.515,s,z-.26,.004,.012,.05,'hob_iron')
     s0,s1=56.60,59.57;cx=(x0+x1)/2;b.box(cx,(s0+s1)/2,z,x1-x0,s1-s0,.022,'hob_steel')
     for x,s,w,d in((x0+.02,(s0+s1)/2,.04,s1-s0),(x1-.02,(s0+s1)/2,.04,s1-s0),(cx,s0+.02,x1-x0,.04),(cx,s1-.02,x1-x0,.04)):b.box(x,s,z+.022,w,d,.02,'hob_steel')
     H=z+.125;BR=((47.22,57.14,.15),(47.96,57.14,.11),(47.59,58.09,.19),(47.22,59.02,.11),(47.96,59.02,.15))
     for x,s,r_ in BR:
-        b.lathe(x,s,z+.02,[(.0001,0),(r_*1.25,0),(r_*1.25,.012),(r_,.016),(r_,.05),(.0001,.05)],'brass_m',32);b.lathe(x,s,z+.07,[(.0001,0),(r_*.9,0),(r_*.9,.016),(r_*.8,.024),(.0001,.024)],'hob_iron',32)
+        b.lathe(x,s,z+.02,[(.0001,0),(r_*1.2,0),(r_*1.2,.01),(r_*1.05,.014),(r_*1.05,.04),(r_*.78,.052),(r_*.72,.04),(r_*.6,.04),(r_*.56,.06),(r_*.2,.066),(.0001,.066)],'brass_m',36);b.lathe(x,s,z+.086,[(.0001,0),(r_*.2,0),(r_*.16,.008),(.0001,.008)],'hob_iron',16)
     for a_,c_ in((s0+.07,57.61),(57.65,58.53),(58.57,s1-.07)):                    # three cast iron pan supports
         for x in(x0+.09,x1-.09):b.box(x,(a_+c_)/2,H-.045,.045,c_-a_,.045,'hob_iron')
         for s in(a_+.02,c_-.02):b.box(cx,s,H-.045,x1-x0-.18,.045,.045,'hob_iron')

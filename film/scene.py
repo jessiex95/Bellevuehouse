@@ -86,6 +86,8 @@ for i in(246,252,253):clampx(i,21.3)
 for i in(243,244,245):clampx(i,21.4)
 for i in(760,761,763):D['parts'][i]['p']=[(q[0],60.5 if q[1]>59.9 and q[0]>21 else q[1]) for q in D['parts'][i]['p']]
 for i in(233,243):D['parts'][i]['m']='steel'
+for l in D['lines']:                # the 36 in cabinet sits exactly under the gas hob
+    if abs(l[0]-46.64)<.01 and (abs(l[1]-56.9)<.01 or abs(l[1]-59.9)<.01):l[1]-=.32;l[4]-=.32
 # cooking: the plan has a 36 in five-burner gas hob and a separate 15 in induction module on its sink side (built in props.hobs)
 for i in range(1017,1023):D['parts'][i].update(p=[(47.5,58),(47.52,58),(47.52,58.02),(47.5,58.02)],z=[167.6,167.7])
 # fireplace: light grey plaster wall, Storm Negro hearth, blackened steel panels under a knife-thin steel mantel
