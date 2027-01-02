@@ -64,6 +64,8 @@ class Mats:
         if d.get('sheen'):b.inputs['Sheen Weight'].default_value=.35
         if d.get('bump'):
             nz=t('ShaderNodeTexNoise',{'Scale':d['bump'],'Detail':3.});bp=t('ShaderNodeBump',{'Strength':d.get('bs',.25),'Distance':.02,'Height':nz.outputs[0]});t.l.new(bp.outputs[0],b.inputs['Normal'])
+        if d.get('ht'):          # relief drawn with the texture
+            im=t('ShaderNodeTexImage');im.image=s.image(d['ht']);im.image.colorspace_settings.name='Non-Color';t.l.new(t('ShaderNodeBump',{'Strength':1.,'Distance':d['hd'],'Height':im.outputs[0]}).outputs[0],b.inputs['Normal'])
         if d.get('brush'):       # brushed steel: fine horizontal grain
             mp=t('ShaderNodeMapping',{0:t('ShaderNodeTexCoord').outputs['Object']});mp.inputs['Scale'].default_value=(3,3,420);nz=t('ShaderNodeTexNoise',{0:mp.outputs[0],'Scale':1.,'Detail':2.})
             t.l.new(t.math('MULTIPLY_ADD',nz.outputs[0],.22,d['r']-.11),b.inputs['Roughness'] if False else rough.node.inputs[3]);t.l.new(t('ShaderNodeBump',{'Strength':.05,'Distance':.004,'Height':nz.outputs[0]}).outputs[0],b.inputs['Normal'])
