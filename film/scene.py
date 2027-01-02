@@ -127,7 +127,7 @@ for i in range(1017,1023):D['parts'][i].update(p=[(47.5,58),(47.52,58),(47.52,58
 M.add('subfloor','#c9a56f',.8,clay='#c9a56f')          # plywood shows in the build phase where cabinets, pantry wall and fireplace will stand
 for q_ in((36.3,49.2,33.9,66.95),(17.95,36.3,41.05,60.05),(20.95,36.3,60.05,64.85),(35.35,36.3,64.85,66.95)):D['parts'].append(dict(m='subfloor',g='L1',k='floor',p=[(q_[0],q_[2]),(q_[1],q_[2]),(q_[1],q_[3]),(q_[0],q_[3])],z=[164.6,164.645]))
 M.MD['plaster_fp'].update(c='#f1f3f4');
-if os.environ.get('WALL'):M.MD['plaster_fp'].update(c='#ffffff',t=os.environ['WALL'],ht=os.environ['WALL']+'_h',hd={'lime':.012,'trowel':.022}[os.environ['WALL']],r={'lime':.95,'trowel':.72}[os.environ['WALL']]);M.MD['plaster_fp'].pop('bump',0)
+W_=os.environ.get('WALL','trowel');M.MD['plaster_fp'].update(c='#ffffff',t=W_,ht=W_+'_h',hd={'lime':.012,'trowel':.022}[W_],r={'lime':.95,'trowel':.72}[W_]);M.MD['plaster_fp'].pop('bump',0)          # TV wall and its alcove: hand trowelled plaster (walls.py)
 M.add('plaster_stair','#c3c8d2',.93,t='stucco',tw=18.5,th=18.5,bump=7,bs=.10);M.add('storm_negro','#ffffff',.52,t='storm',tw=5.25,th=10.5);M.add('patina','#4a4b4d',.36,.75,bump=1.1,bs=.05)
 R_=lambda x0,x1,s0,s1:[(x0,s0),(x1,s0),(x1,s1),(x0,s1)]
 D['parts'][816].update(p=R_(21.4,22.6,48.0,59.3),z=[165.13,165.73],m='storm_negro');D['parts'][817].update(p=R_(21.4,22.3,48.2,59.1),m='steel')
